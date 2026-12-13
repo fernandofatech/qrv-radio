@@ -2327,6 +2327,10 @@ bool ui_svc_scan(bool on)
 	changed();
 	return true;
 }
+void ui_svc_speak(const char *text)
+{
+	(void)text;
+}
 bool ui_svc_band_scan(uint32_t lo_hz, uint32_t hi_hz, uint32_t step_hz)
 {
 	(void)hi_hz; (void)step_hz;

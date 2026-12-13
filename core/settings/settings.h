@@ -400,6 +400,7 @@ static inline void settings_set_crash_contact(settings_t *s, uint16_t num)
 }
 
 // settings_t.sound_flags (bits 1..3 reserved, 0)
+#define SETTINGS_VOICE_OFF		0x02u	// voice prompts off (Settings > Sound > Voice prompts; CONFIG_VOICE_PROMPTS)
 #define SETTINGS_KNOB_LOCK		0x01u	// the volume knob does nothing while the keys are locked (Settings > Key lock > Knob when locked Off)
 #define SETTINGS_TONES_OFF_SHIFT	4	// radio_settings_t.tones_off, the radio's own copy of the codeplug's tone keys
 #define SETTINGS_TONES_OFF_MASK		0xF0u

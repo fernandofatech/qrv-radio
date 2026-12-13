@@ -145,6 +145,8 @@ bool ui_svc_save_talk_target(uint32_t id, bool private_call);
 bool ui_svc_scan(bool on);			// on: the zone (in the VFO: the band); off: stop where it is
 // A band preset (Tools > Bands): the VFO opens on lo_hz with that step and scans lo_hz..hi_hz. False if the radio can't
 bool ui_svc_band_scan(uint32_t lo_hz, uint32_t hi_hz, uint32_t step_hz);
+// Speak text (CONFIG_VOICE_PROMPTS): the whole phrase if the pack has it, else word by word; cuts what is playing
+void ui_svc_speak(const char *text);
 bool ui_svc_scan_skip(void);			// nuisance delete of the channel that stopped the scan
 // Dual watch (docs/ux/dual-watch.md): two channels, each a channel of any zone or the VFO. ref[sel] is the selected
 // one: PTT transmits on it (and the watch goes on after), keys and quick settings act on it. NULL refs stop the

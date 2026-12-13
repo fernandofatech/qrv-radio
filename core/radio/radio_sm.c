@@ -27,6 +27,7 @@
 #include "dmr/call/dmr_call.h"
 #include "dmr/ambe/ambeVoice.h"
 #include "codeplug/dmr_iddb.h"
+#include "radio/voice.h"
 #endif
 #if CONFIG_DMR_PRIVACY
 #include "dmr/dmrPrivacy.h"
@@ -9650,6 +9651,7 @@ enum {
 static const uint8_t req_flags[RREQ_COUNT] = {
 	[RREQ_BEEP] = RQ_ALERT,
 	[RREQ_THERMAL_TEST] = RQ_ALERT,
+	[RREQ_SPEAK] = RQ_ALERT,
 	[RREQ_VIBRATE] = RQ_ALERT,
 	[RREQ_VOLUME] = RQ_ALERT,
 	[RREQ_VOLUME_OVERRIDE] = RQ_ALERT,
@@ -10530,6 +10532,13 @@ void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
 		break;
 #endif
 	case RREQ_BEEP: beep_request(sm, req, now_ms); break;
+#if CONFIG_VOICE_PROMPTS
+	case RREQ_SPEAK: {
+		uint8_t lvl = beep_level_now(sm);
+		voice_request((uint8_t)req->arg, req->arg2, lvl < 40 ? 40 : lvl, beep_shared_now());
+		break;
+	}
+#endif
 #if CONFIG_VIBRATE
 	case RREQ_VIBRATE:
 		vibe_play((vibe_t)req->arg);	// dropped at the next poll on a radio without a motor

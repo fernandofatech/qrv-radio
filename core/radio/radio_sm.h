@@ -174,6 +174,7 @@ typedef enum {
 	RREQ_SCAN,		// arg: radio_scan_cmd_t, arg2: dual watch position
 	RREQ_SCAN_VFO,		// arg: low Hz, arg2: high Hz (both 0: the VFO's band)
 	RREQ_BEEP,		// arg: beep_t, arg2: delay in ms (0 = now)
+	RREQ_SPEAK,		// arg: VOICE_OP_*, arg2: the hash of a phrase or word (voice.h)
 	RREQ_TONE_BURST,	// arg: 1 on, 0 off; arg2: the burst's longest time in ms (0 = until off or the TX time-out)
 	RREQ_TONE_BURST_KEY,	// arg: 1 down, 0 up; at least RADIO_BURST_MIN_MS
 	RREQ_SETTINGS,		// radio_task.c: the pending settings were copied with radio_sm_set_settings

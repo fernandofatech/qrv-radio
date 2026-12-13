@@ -311,6 +311,9 @@
 #ifndef CONFIG_BT_PTT
 #define CONFIG_BT_PTT			0
 #endif
+#ifndef CONFIG_VOICE_PROMPTS
+#define CONFIG_VOICE_PROMPTS		0
+#endif
 #ifndef CONFIG_GPS
 #define CONFIG_GPS			1
 #endif

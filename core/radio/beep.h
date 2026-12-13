@@ -37,6 +37,7 @@ typedef enum {
 	BEEP_CALL_ALERT,	// DMR: a call alert paged this radio (the UI asks for it)
 	BEEP_OVERHEAT,		// the radio is too hot (radio/thermal.h): the warning, once as it starts
 	BEEP_BOOT,		// the power-on fanfare (the intro screen)
+	BEEP_VOICE,		// a voice prompt (voice.h): frames from the data flash, not tones
 	BEEP_COUNT
 } beep_t;
 

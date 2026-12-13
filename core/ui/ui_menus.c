@@ -372,7 +372,11 @@ static void act_select(uint16_t i, bool hold)
 			TR(ACT_TOAST_ADD_CONTACTS_IN_QDMR, "Add contacts in qdmr"));
 		break;
 	case A_SPEAK:
+#if CONFIG_VOICE_PROMPTS
+		ui_svc_speak(ui_target.name[0] ? ui_target.name : "");
+#else
 		ui_toast(TR(WHY_VOICE_PROMPTS_NOT_IN_BUILD, "Voice prompts: not in this build"));
+#endif
 		break;
 	case A_SAVE_CHANNEL:
 		if (ui_try_save_channel())
@@ -8492,7 +8496,7 @@ static const char *set_why_not(const set_item_t *s)
 	}
 	switch (s->id) {
 	case UI_SET_VOICE_PROMPTS:
-		return TR(WHY_VOICE_PROMPTS_NOT_IN_BUILD, "Voice prompts: not in this build");
+		return CONFIG_VOICE_PROMPTS ? NULL : TR(WHY_VOICE_PROMPTS_NOT_IN_BUILD, "Voice prompts: not in this build");
 	case UI_SET_TALK_PERMIT:
 		return CONFIG_DMR && CONFIG_BEEP ? NULL :
 			TR(WHY_PERMIT_TONE_NOT_IN_BUILD, "Talk permit tone: not in this build");

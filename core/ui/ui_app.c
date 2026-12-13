@@ -2135,7 +2135,7 @@ void ui_app_init(void)
 					  UI_SET_ALIAS_SHOW, UI_SET_PTT_LOCKED, UI_SET_HEAR_ALL_DEFAULT, UI_SET_MESSAGE_TONE,
 					  UI_SET_UPDOWN_HOME, UI_SET_LABEL_FIRST, UI_SET_LOW_BATTERY, UI_SET_AUTO_OFF_MIN, UI_SET_THEME, UI_SET_ACCENT,
 					  UI_SET_STRIP, UI_SET_VIBRATE, UI_SET_VOLUME, UI_SET_LANGUAGE,
-					  UI_SET_KNOB_WHEN_LOCKED,
+					  UI_SET_KNOB_WHEN_LOCKED, UI_SET_VOICE_PROMPTS,
 #if CONFIG_DUAL_WATCH
 					  UI_SET_DUAL_TALK_BACK,
 #endif
@@ -2213,6 +2213,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
 #endif
 		break;
 	case UI_SET_MESSAGE_TONE: ui_st.message_tone = v != 0; break;
+	case UI_SET_VOICE_PROMPTS: ui_st.voice = CONFIG_VOICE_PROMPTS && v != 0; break;
 	case UI_SET_VIBRATE: ui_st.vibrate = v != 0; break;
 #if CONFIG_DUAL_WATCH
 	case UI_SET_DUAL_TALK_BACK: ui_st.dual.talk_back = v != 0; break;
@@ -2511,7 +2512,11 @@ void ui_app_key(const input_event_t *ev)
 		return;
 	}
 	if (ev->action == ACT_USER_3 && ev->gesture == GESTURE_LONG) {
+#if CONFIG_VOICE_PROMPTS
+		ui_speak_repeat();	// say again what is on the screen
+#else
 		ui_toast(TR(WHY_VOICE_PROMPTS_NOT_IN_BUILD, "Voice prompts: not in this build"));
+#endif
 		return;
 	}
 	// In text entry * and # are the typewriter's keys, not quick settings or a banner's
@@ -3041,6 +3046,11 @@ static bool strip_ok, volbar_top;
 
 static void draw_screen(void);
 
+#if CONFIG_VOICE_PROMPTS
+static void speak_poll(bool force);
+void ui_speak_repeat(void) { speak_poll(true); }
+#endif
+
 void ui_app_draw(void)
 {
 	uint32_t before = ui_strip_draws;
@@ -3056,6 +3066,9 @@ void ui_app_draw(void)
 		ui_draw_volume_bar(&ui_st, volbar_top);
 #endif
 	strip_ok = ui_strip_draws != before;
+#if CONFIG_VOICE_PROMPTS
+	speak_poll(false);
+#endif
 }
 
 static void draw_screen(void)
@@ -3093,6 +3106,63 @@ static const char *focus_label(void)
 	list_item(d, stack[sp].focus, &it);
 	return it.label;
 }
+
+#if CONFIG_VOICE_PROMPTS
+// Voice prompts: the focused row when it changes in a list, the zone and channel (or the VFO frequency) on Home
+static void speak_poll(bool force)
+{
+	static uint8_t last_scr = 0xFF;
+	static uint16_t last_focus = 0xFFFF, last_ch = 0xFFFF, last_pos = 0xFFFF;
+	static uint32_t last_hz;
+	static char last_zone[CODEPLUG_NAME_LEN + 1];
+	if (!ui_st.voice)
+		return;
+	uint8_t scr = stack[sp].scr;
+	const ui_scr_def_t *d = ui_scr[scr];
+	char buf[64];
+	if (scr == SCR_HOME) {
+		bool zone = strcmp(last_zone, view->zone_name) != 0;
+		bool ch = view->vfo ? view->ch.rx_hz != last_hz : (view->channel_number != last_ch || view->zone_pos != last_pos);
+		bool entered = last_scr != scr;
+		last_scr = scr;
+		if (!(force || zone || ch || entered) || view->state != RS_IDLE)
+			return;
+		memcpy(last_zone, view->zone_name, sizeof last_zone);
+		last_ch = view->channel_number;
+		last_pos = view->zone_pos;
+		last_hz = view->ch.rx_hz;
+		sbuf_t b;
+		sb_init(&b, buf, sizeof buf);
+		if (view->vfo) {
+			sb_str(&b, "VFO ");
+			uint32_t khz = view->ch.rx_hz / 1000u;
+			sb_u32(&b, khz / 1000u, 1);
+			sb_chr(&b, '.');
+			sb_u32(&b, khz % 1000u, 3);
+		} else {
+			if (zone && view->zone_name[0]) {
+				sb_str(&b, view->zone_name);
+				sb_str(&b, ", ");
+			}
+			sb_str(&b, view->ch.name);
+		}
+		ui_svc_speak(buf);
+		return;
+	}
+	if (d->draw != NULL) {
+		last_scr = scr;
+		return;
+	}
+	uint16_t f = stack[sp].focus;
+	if (!force && scr == last_scr && f == last_focus)
+		return;
+	last_scr = scr;
+	last_focus = f;
+	if (d->count == NULL || d->count() == 0)
+		return;
+	ui_svc_speak(focus_label());
+}
+#endif
 
 const char *ui_app_focus_label(void)
 {
