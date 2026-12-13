@@ -160,6 +160,7 @@ is `tools/bringup.py list --radio <id>`.
 | `lang_es` | off | off | off | off | off | off | off | ✕ |
 | `lang_it` | off | off | off | off | off | off | off | ✕ |
 | `lang_fr` | off | off | off | off | off | off | off | off |
+| `lang_pt` | off | off | off | off | off | off | off | off |
 | `lang_zh` | off | off | off | off | off | off | off | ✕ |
 | `cjk_glyphs` | off | off | off | off | off | off | off | off |
 | `cjk_font_in_flash` | ✕ | off | ✕ | ✕ | ✕ | off | ✕ | off |
@@ -168,6 +169,7 @@ is `tools/bringup.py list --radio <id>`.
 | `lang_default_es` | off | off | off | off | off | off | off | ✕ |
 | `lang_default_it` | off | off | off | off | off | off | off | ✕ |
 | `lang_default_fr` | off | off | off | off | off | off | off | off |
+| `lang_default_pt` | off | off | off | off | off | off | off | off |
 | `lang_default_zh` | off | off | off | off | off | off | off | ✕ |
 | `radio_controls` | not recorded | not recorded | not recorded | pass (seed) | not recorded | not recorded | pass, needs re-run | partial, needs re-run |
 | `settings_store` | not recorded | not recorded | not recorded | pass (seed) | not recorded | not recorded | pass, needs re-run | pass, needs re-run |
@@ -267,6 +269,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | `LANG_ES` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ✕ |
 | `LANG_IT` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ✕ |
 | `LANG_FR` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| `LANG_PT` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | `LANG_ZH` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ✕ |
 | `CJK_GLYPHS` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | `CJK_FONT_IN_FLASH` | ✕ | ○ | ✕ | ✕ | ✕ | ○ | ✕ | ○ |
@@ -275,6 +278,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | `LANG_DEFAULT_ES` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ✕ |
 | `LANG_DEFAULT_IT` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ✕ |
 | `LANG_DEFAULT_FR` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| `LANG_DEFAULT_PT` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | `LANG_DEFAULT_ZH` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ✕ |
 | `UI_COLOR` | ● | ● | ✕ | ● | ● | ● | ✕ | ✕ |
 | `UI_SETTINGS` | ● | ● | ● | ● | ● | ● | ● | ✕ |
@@ -458,6 +462,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | Spanish on the radio | `LANG_ES` | 28,456 | 28,348 | The first language brings the lookup and the accented letters of every font (about 7.5 KB); the rest is its text. Measured 2026-10-31 |
 | Italian on the radio | `LANG_IT` | 17,304 | 17,304 | Off by default; measured with Spanish on (its text, and the hashes of strings Spanish leaves untranslated). Alone it costs about as much as Spanish |
 | French on the radio | `LANG_FR` | 15,540 | 15,528 | Off by default; measured with Spanish on, as Italian |
+| Brazilian Portuguese on the radio | `LANG_PT` | — | — | Off by default; not measured yet (its text is about the size of Italian's, so expect a similar figure with Spanish on) |
 | Chinese on the radio | `LANG_ZH` | 44,358 | — | Off by default. Not the text alone: about 17 KB of UTF-8 text with the text layer's decoder, plus a CJK face whose cost is the board's. The shared table (`core/ui/cjk_font_data.c`: 802 characters, the catalog's plus a reviewed list of province/city names and repeater words in `tools/cjk_names_zh.txt`) is about 27 KB and draws a box for any other name; a board that names `BOARD_CJK_FACE` carries every GB2312 character instead (179 KB at the 12 px cell, 60 KB at 8 px). The cell must fit the board's lines: 16 px moves the 160 px class's words up to 8x16 while a wide language is in use (2 rows fewer on a 160x120 panel, Home without its zone line), while 12 px matches the 160 px class's 6x12 font and 8 px a 128x64 panel's, so nothing moves. A board without the room in its application region either keeps the bitmaps in the data flash (`CJK_FONT_IN_FLASH`) or leaves `LANG_ZH` off in its `config.mk`. Measured with Spanish on |
 | Chinese glyph table for channel names | `CJK_GLYPHS` | 27,268 | — | The shared table's glyph bitmaps and code points in `LANG_ZH`'s figure, split out so a board too small for Chinese keeps its translated menus without the table (Chinese then draws as boxes). Its size is the table's in-image shape: the catalogs' characters plus the reviewed names list, which `tools/cjkfont.py` writes with `--flash-po`. Defaults to `LANG_ZH`, which it needs. A board with `BOARD_CJK_FACE` links one of the full faces instead (179 KB of 12 px glyphs and 14.9 KB of code points, or 60 KB at 8 px) |
 | Pinyin input (T9) | `PINYIN` | 30,208 | — | Type a reading on the number keys and pick the character: a key stands for its letters (2 = abc), so `64` reaches ni, mi and mian, and `7464` ping and qing. The bar lists the readings first, a reading as long as the run leading, then the characters of the one opened, by Chinese frequency (`tools/pinyin_common_zh.txt`), so `64` offers 你 first and `94664` 中. Tables from `tools/pinyin_table.py`: 400 readings and 6763 GB2312 characters, no RAM. Needs `LANG_ZH`, whose face draws the characters. In the release on every radio whose panel and region can hold it |
@@ -467,6 +472,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | Start in Spanish | `LANG_DEFAULT_ES` | 0 | 0 | The language the radio starts in until the user picks one (needs `LANG_ES`); the web flasher sets it from its Radio language choice |
 | Start in Italian | `LANG_DEFAULT_IT` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_IT`) |
 | Start in French | `LANG_DEFAULT_FR` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_FR`) |
+| Start in Brazilian Portuguese | `LANG_DEFAULT_PT` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_PT`) |
 | Start in Chinese | `LANG_DEFAULT_ZH` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_ZH`) |
 
 ## Storage

@@ -21,7 +21,7 @@ MAXIMAL_VARS := LTO=1
 # over with it on (measured 2026-11-29). Spanish and Italian are left out as well: every switch at once is 7,744 bytes
 # over the region, and in the two of them it is most of it (measured 2026-12-01). The default build has both, and the
 # maximal build keeps English and the radio's other languages' code that its own switches do not depend on
-MAXIMAL_SKIP := NET_PPP APRS_IGATE LANG_FR LANG_ZH LANG_DEFAULT_ZH HOTSPOT_SPLIT LANG_ES LANG_IT LANG_DEFAULT_ES LANG_DEFAULT_IT
+MAXIMAL_SKIP := NET_PPP APRS_IGATE LANG_FR LANG_PT LANG_ZH LANG_DEFAULT_ZH HOTSPOT_SPLIT LANG_ES LANG_IT LANG_DEFAULT_ES LANG_DEFAULT_IT
 
 # What the radio's hardware can't do, one switch per line with the reason (tools/boards.py checks there is one;
 # docs/build-config.md, "Unsupported, not written, unconfirmed"): ci's maximal configuration leaves these off

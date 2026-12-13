@@ -42,5 +42,7 @@ CONFIG_LANG_ES ?= n
 CONFIG_LANG_IT ?= n
 # French: as Italian
 CONFIG_LANG_FR ?= n
+# Brazilian Portuguese: as Italian
+CONFIG_LANG_PT ?= n
 # Chinese: as Italian, and its 16x16 face would cost about 16 KB more
 CONFIG_LANG_ZH ?= n

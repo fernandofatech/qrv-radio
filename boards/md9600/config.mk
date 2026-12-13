@@ -71,7 +71,7 @@ BOARD_UNSUPPORTED += PINYIN_IN_FLASH	# the board's flash map names no pinyin row
 # Supported, but the maximal configuration leaves PPP off: it stands in for the USB network adapter on UART-only radios
 # (docs/spec/ppp.md), and this one has the adapter. The all-feature image exceeds app FLASH with satellite tracking
 # enabled, so only the maximal build turns it off; the default build keeps it on.
-MAXIMAL_SKIP := NET_PPP LANG_ES LANG_IT LANG_FR LANG_ZH LANG_DEFAULT_ZH PINYIN
+MAXIMAL_SKIP := NET_PPP LANG_ES LANG_IT LANG_FR LANG_PT LANG_ZH LANG_DEFAULT_ZH PINYIN
 MAXIMAL_VARS := CONFIG_SATELLITE_TLE=n
 # English only (the owner's choice, 2026-11-03)
 CONFIG_LANG_ES ?= n

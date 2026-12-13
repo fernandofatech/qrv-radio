@@ -225,6 +225,9 @@
 #ifndef CONFIG_LANG_FR
 #define CONFIG_LANG_FR			0
 #endif
+#ifndef CONFIG_LANG_PT
+#define CONFIG_LANG_PT			0
+#endif
 // Chinese brings its own glyphs (core/ui/cjk_font_data.c) and UTF-8 text the text layer decodes (core/ui/gfx.c)
 #ifndef CONFIG_LANG_ZH
 #define CONFIG_LANG_ZH			0
@@ -260,7 +263,7 @@
 #ifndef CONFIG_PINYIN_ADDR
 #define CONFIG_PINYIN_ADDR		0xF6C000
 #endif
-#define CONFIG_LANG_ANY			(CONFIG_LANG_ES || CONFIG_LANG_IT || CONFIG_LANG_FR || CONFIG_LANG_ZH)
+#define CONFIG_LANG_ANY			(CONFIG_LANG_ES || CONFIG_LANG_IT || CONFIG_LANG_FR || CONFIG_LANG_PT || CONFIG_LANG_ZH)
 // The language the radio starts in until the user picks one (CONFIG_LANG_DEFAULT_<CODE>, needs its CONFIG_LANG_<CODE>):
 // all 0 = English
 #ifndef CONFIG_LANG_DEFAULT_ES
@@ -271,6 +274,9 @@
 #endif
 #ifndef CONFIG_LANG_DEFAULT_FR
 #define CONFIG_LANG_DEFAULT_FR		0
+#endif
+#ifndef CONFIG_LANG_DEFAULT_PT
+#define CONFIG_LANG_DEFAULT_PT		0
 #endif
 #ifndef CONFIG_LANG_DEFAULT_ZH
 #define CONFIG_LANG_DEFAULT_ZH		0

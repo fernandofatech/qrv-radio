@@ -110,6 +110,8 @@ void ui_theme_set(uint8_t theme)
 		ui_col.idle = ui_col.hint_bg = NIGHT_R1;
 		ui_col.pill_fg = RGB565(0, 0, 0);	// on the brightest red
 		ui_col.idle_fg = NIGHT_R4;
+		ui_col.who_call = ui_col.who_name = NIGHT_R4;
+		ui_col.who_place = NIGHT_R3;
 		accent_apply();
 		return;
 	}
@@ -126,6 +128,9 @@ void ui_theme_set(uint8_t theme)
 		ui_col.focus = RGB565(64, 128, 232);
 		ui_col.hint_bg = RGB565(224, 224, 224);
 		ui_col.priv = RGB565(0, 72, 200);
+		ui_col.who_call = RGB565(168, 92, 0);
+		ui_col.who_name = RGB565(0, 0, 0);
+		ui_col.who_place = RGB565(0, 112, 136);
 	} else if (theme == UI_THEME_HIGH_CONTRAST) {
 		// High contrast: pure black and white, saturated meaning colors, nothing gray
 		ui_col.bg = RGB565(0, 0, 0);
@@ -138,6 +143,9 @@ void ui_theme_set(uint8_t theme)
 		ui_col.focus = RGB565(0, 0, 255);
 		ui_col.hint_bg = RGB565(0, 0, 0);
 		ui_col.priv = RGB565(0, 255, 255);
+		ui_col.who_call = RGB565(255, 255, 0);
+		ui_col.who_name = RGB565(255, 255, 255);
+		ui_col.who_place = RGB565(0, 255, 255);
 	} else {
 		ui_col.bg = RGB565(0, 0, 0);
 		ui_col.fg = RGB565(255, 255, 255);
@@ -150,6 +158,9 @@ void ui_theme_set(uint8_t theme)
 		ui_col.focus = RGB565(32, 96, 200);
 		ui_col.hint_bg = RGB565(32, 32, 32);
 		ui_col.priv = RGB565(64, 140, 255);
+		ui_col.who_call = RGB565(255, 200, 40);
+		ui_col.who_name = RGB565(255, 255, 255);
+		ui_col.who_place = RGB565(80, 208, 208);
 	}
 	ui_col.idle_fg = ui_col.pill_fg;
 	accent_apply();
@@ -924,6 +935,89 @@ static int draw_wordmark(const font_t *f, int y)
 	gfx_text(f, x, y, "Radio", gfx_bpp() == 1 ? ui_col.fg : AMBER);
 	gfx_text(f, x + w1, y, "Foundry", ui_col.fg);
 	return f->h;
+}
+
+// --- The intro (power-on): a jump through the stars, then the owner's call sign and name from the boot text ---
+static void intro_line(int x0, int y0, int x1, int y1, color_t c)
+{
+	int dx = x1 > x0 ? x1 - x0 : x0 - x1, sx = x0 < x1 ? 1 : -1;
+	int dy = y1 > y0 ? y0 - y1 : y1 - y0, sy = y0 < y1 ? 1 : -1;
+	int e = dx + dy;
+	for (int n = 0; n < 400; n++) {
+		gfx_pixel(x0, y0, c);
+		if (x0 == x1 && y0 == y1)
+			break;
+		int e2 = 2 * e;
+		if (e2 >= dy) {
+			e += dy;
+			x0 += sx;
+		}
+		if (e2 <= dx) {
+			e += dx;
+			y0 += sy;
+		}
+	}
+}
+
+// One frame of the intro at ms since power-on; returns false once the intro has finished (UI_INTRO_MS)
+bool ui_draw_intro(uint32_t ms, const char *version, const char *line1, const char *line2)
+{
+	int w = gfx_width(), h = gfx_height();
+	const ui_layout_t *L = &ui_layout;
+	if (gfx_bpp() == 1 || ms >= UI_INTRO_MS)
+		return false;
+	gfx_clear(RGB565(0, 0, 0));
+	int cx = w / 2, cy = h / 2 - h / 10;
+	// Stars: 48 of them on fixed rays; they speed up into streaks during the jump, then settle as a still field
+	const uint32_t jump = 1300;
+	uint32_t t = ms < jump ? ms : jump;
+	for (int i = 0; i < 48; i++) {
+		uint32_t r0 = (uint32_t)i * 2654435761u;
+		int ang = (int)(r0 >> 8) & 1023;			// 0..1023 = one turn
+		int base = 4 + (int)((r0 >> 20) % 60);		// where the star sits at rest, % of the half-diagonal
+		// cos / sin from a quarter-wave table (Q8)
+		static const uint8_t q[17] = { 0, 25, 50, 74, 98, 121, 142, 162, 181, 198, 213, 226, 237, 245, 251, 255, 255 };
+		int a = ang & 255, quad = ang >> 8;
+		int sn = q[(a * 16) / 256], cs = q[16 - (a * 16) / 256];
+		int vx = quad == 0 ? cs : quad == 1 ? -sn : quad == 2 ? -cs : sn;
+		int vy = quad == 0 ? sn : quad == 1 ? cs : quad == 2 ? -sn : -cs;
+		int half = (w > h ? w : h) * 3 / 4;
+		// distance grows with the square of time during the jump: a streak from r_in to r_out
+		int k = (int)((t * t) / (jump * jump / 100u));		// 0..100
+		int r_out = (base + k * (130 - base) / 100) * half / 100;
+		int r_in = ms < jump ? r_out - (k * k / 100) * half / 300 - 1 : r_out;
+		if (ms >= jump) {	// settled: back to a still field around the title
+			r_out = r_in = base * half / 100;
+		}
+		color_t c = (i % 3 == 0) ? RGB565(120, 180, 255) : (i % 3 == 1) ? RGB565(255, 255, 255) : RGB565(255, 220, 140);
+		int x1 = cx + vx * r_out / 256, y1 = cy + vy * r_out / 256;
+		int x0 = cx + vx * (r_in > 0 ? r_in : 0) / 256, y0 = cy + vy * (r_in > 0 ? r_in : 0) / 256;
+		if (ms >= jump && (x1 < 0 || y1 < 0 || x1 >= w || y1 >= h))
+			continue;
+		intro_line(x0, y0, x1, y1, ms >= jump ? (i % 2 ? RGB565(90, 90, 120) : RGB565(160, 160, 190)) : c);
+	}
+	if (ms < jump - 200)
+		return true;
+	// The title: the call sign large in amber (boot text line 1), the name below (line 2), the radio's name, version
+	const char *call = line1 != NULL && line1[0] ? line1 : "QRV";
+	const char *name = line2 != NULL ? line2 : "";
+	const font_t *cf = gfx_text_width(L->large, call) <= w - 4 ? L->large : L->medium;
+	const font_t *nf = gfx_text_width(L->medium, name) <= w - 4 ? L->medium : L->small;
+	int y = h / 2 - cf->h + 2;
+	// a soft panel behind the text so the stars don't run through it
+	gfx_fill(0, y - 6, w, cf->h + nf->h + 14, RGB565(8, 12, 30));
+	gfx_hline(0, y - 6, w, RGB565(255, 200, 40));
+	gfx_hline(0, y + cf->h + nf->h + 7, w, RGB565(255, 200, 40));
+	gfx_text(cf, (w - gfx_text_width(cf, call)) / 2, y, call, RGB565(255, 200, 40));
+	y += cf->h + 2;
+	if (name[0])
+		gfx_text(nf, (w - gfx_text_width(nf, name)) / 2, y, name, RGB565(255, 255, 255));
+	const char *brand = "QRV RADIO";
+	gfx_text(L->small, (w - gfx_text_width(L->small, brand)) / 2, h - L->small->h - L->tiny->h - 2, brand,
+		RGB565(80, 208, 208));
+	if (version != NULL)
+		gfx_text(L->tiny, (w - gfx_text_width(L->tiny, version)) / 2, h - L->tiny->h, version, RGB565(120, 120, 120));
+	return true;
 }
 
 void ui_draw_splash(const char *board_name, const char *version, const char *line1, const char *line2)
@@ -2279,6 +2373,105 @@ static int call_line(const font_t *f, int y, const char *text, color_t c)
 	return y + f->h;
 }
 
+// An ID database text split for the receive screen: "CALL Name.City.State.Country" (this fork's database) or
+// "CALL Name City ..." (older ones). False when the first word doesn't read as a call sign (a contact's name, say)
+typedef struct {
+	char call[12], name[40], place[64];
+} who_t;
+
+static bool who_split(const char *t, who_t *o)
+{
+	memset(o, 0, sizeof *o);
+	while (*t == ' ')
+		t++;
+	size_t n = 0;
+	bool digit = false, alpha = false;
+	while (t[n] && t[n] != ' ' && t[n] != '.' && n < sizeof o->call - 1) {
+		char c = t[n];
+		if (c >= '0' && c <= '9')
+			digit = true;
+		else if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))
+			alpha = true;
+		else
+			return false;
+		n++;
+	}
+	if (n < 3 || !digit || !alpha || (t[n] && t[n] != ' ' && t[n] != '.'))
+		return false;
+	memcpy(o->call, t, n);
+	t += n;
+	while (*t == ' ')
+		t++;
+	const char *dot = strchr(t, '.');
+	const char *name_end = dot ? dot : strchr(t, ' ');
+	if (name_end == NULL)
+		name_end = t + strlen(t);
+	n = (size_t)(name_end - t);
+	if (n >= sizeof o->name)
+		n = sizeof o->name - 1;
+	memcpy(o->name, t, n);
+	while (n && o->name[n - 1] == ' ')
+		o->name[--n] = 0;
+	const char *p = *name_end ? name_end + 1 : name_end;
+	size_t k = 0;
+	for (; *p && k < sizeof o->place - 3; p++) {
+		if (*p == '.') {	// field separator: "City, State, Country"
+			if (k && o->place[k - 1] != ' ') {
+				o->place[k++] = ',';
+				o->place[k++] = ' ';
+			}
+		} else if (!(*p == ' ' && (k == 0 || o->place[k - 1] == ' '))) {
+			o->place[k++] = *p;
+		}
+	}
+	while (k && (o->place[k - 1] == ' ' || o->place[k - 1] == ','))
+		k--;
+	o->place[k] = 0;
+	return true;
+}
+
+// Receiving with an ID database name: the call sign large in its color, the name, then the place on as many small
+// lines as it needs (never cut with "..."), then ID and timeslot. Returns the y below them
+static int draw_who(const ui_layout_t *L, int y, int w, const who_t *o, uint32_t src, uint8_t ts, color_t call_col)
+{
+	char lines[3][64];
+	const font_t *big = gfx_text_width(L->large, o->call) <= w ? L->large : L->medium;
+	if (y + big->h <= L->hint_y) {
+		gfx_text(big, 0, y, o->call, call_col);
+		// the timeslot at the right of the call sign, small, when it fits there
+		char tsb[8] = "TS";
+		tsb[2] = (char)('0' + (ts ? ts : 1));
+		tsb[3] = 0;
+		int cw = gfx_text_width(big, o->call), tw = gfx_text_width(L->small, tsb);
+		if (cw + tw + 6 <= w)
+			gfx_text(L->small, w - tw, y + big->h - L->small->h, tsb, ui_col.dim);
+		y += big->h;
+	}
+	if (o->name[0]) {
+		const font_t *nf = gfx_text_width(L->medium, o->name) <= w ? L->medium : L->small;
+		int n = wrap_lines(nf, o->name, w, 2, lines, false);
+		for (int i = 0; i < n && y + nf->h <= L->hint_y; i++) {
+			gfx_text(nf, 0, y, lines[i], ui_col.who_name);
+			y += nf->h;
+		}
+	}
+	if (o->place[0]) {
+		// room for the place: keep the talkgroup and signal lines below it
+		int room = (L->hint_y - y) / L->small->h - 1;
+		if (room < 1)
+			room = 1;
+		if (room > 3)
+			room = 3;
+		int n = wrap_lines(L->small, o->place, w, room, lines, false);
+		for (int i = 0; i < n && y + L->small->h <= L->hint_y; i++) {
+			gfx_text(L->small, 0, y, lines[i], ui_col.who_place);
+			y += L->small->h;
+		}
+	}
+	(void)src;
+	return y;
+}
+
 // Receiving and Transmitting: the call takes the screen below the status strip
 static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 {
@@ -2354,6 +2547,28 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 	}
 
 	// Receiving: the caller large, then ID, alias, talkgroup, signal
+	who_t who;
+	bool has_who = CONFIG_UI_COLOR && gfx_bpp() > 1 && d->call.src_info[0] != '\0' && !d->call.emergency &&
+		who_split(d->call.src_info, &who);
+	if (has_who) {
+		y = draw_who(L, y, w, &who, d->call.src, d->rx_ts ? d->rx_ts : d->ts,
+			d->state == RDMR_RX ? ui_col.who_call : ui_col.dim);
+		// the DMR ID, small and dim, with the late entry and privacy markers
+		sb_init(&b, buf, sizeof buf);
+		sb_str(&b, "ID ");
+		sb_u32(&b, d->call.src, 1);
+		if (d->hear_all && d->rx_cc != d->cc) {
+			sb_str(&b, " CC");
+			sb_u32(&b, d->rx_cc, 1);
+		}
+		if (d->late_entry)
+			sb_str(&b, TR(CALL_CHIP_LATE, " late"));
+		if (d->call.encrypted)
+			sb_str(&b, " ENC");
+		if (y + 2 * L->small->h <= L->hint_y)	// only when the signal line still fits below
+			y = call_line(L->small, y, buf, ui_col.dim);
+		goto rx_tail;
+	}
 	sb_init(&b, buf, sizeof buf);
 	sb_caller(&b, &d->call);
 	const font_t *big = gfx_text_width(L->large, buf) <= w ? L->large : L->medium;
@@ -2386,11 +2601,12 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 		sb_chr(&b, '"');
 		sb_str(&b, d->alias);
 		sb_chr(&b, '"');
-		int room = (L->hint_y - y) / L->small->h - 2;	// the talkgroup and signal lines stay
+		int room = (L->hint_y - y) / L->small->h - 1;	// the talkgroup and signal lines stay
 		int n = wrap_lines(L->small, buf, w, room >= 2 ? 2 : 1, lines, false);
 		for (int i = 0; i < n; i++)
 			y = call_line(L->small, y, lines[i], ui_col.fg);
 	}
+rx_tail:
 	if (d->call.gps_valid) {	// the caller's ETSI GPS Info: how far and which way, else where
 		sb_init(&b, buf, sizeof buf);
 		if (d->call.gps_range) {
@@ -2409,7 +2625,7 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 			NULL;
 	if (why != NULL) {
 		y = call_line(L->small, y, why, ui_col.warn);
-	} else {
+	} else if (!has_who) {	// with the caller's card the title line already says where the call goes
 		sb_init(&b, buf, sizeof buf);
 		sb_call_dst(&b, &d->call);
 		y = call_line(L->small, y, buf, ui_col.fg);

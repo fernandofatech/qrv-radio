@@ -9,6 +9,8 @@
 // radio sends or takes on its own); dims to a fifth after the time-out (Settings > Display, default 30 s), off after
 // four times that. When it is off, the first key only wakes the screen (PTT and MONITOR still work: the input layer
 // sends them to the radio directly).
+#include <stdio.h>
+#include <string.h>
 #include "board.h"
 #include "hal_time.h"
 #include "FreeRTOS.h"
@@ -119,10 +121,13 @@ static void ui_task(void *arg)
 	bool have_fb = gfx_init(board.display);
 	input_event_t ev;
 
+	char line1_keep[CODEPLUG_NAME_LEN + 1] = "", line2_keep[CODEPLUG_NAME_LEN + 1] = "";
 	if (have_fb) {
 		ui_layout_init();
 		char line1[CODEPLUG_NAME_LEN + 1], line2[CODEPLUG_NAME_LEN + 1];
 		ui_svc_boot_text(line1, line2);
+		memcpy(line1_keep, line1, sizeof line1_keep);
+		memcpy(line2_keep, line2, sizeof line2_keep);
 		// the release name when this is one (v26.11), else the commit
 		gfx_frame_begin();
 		ui_draw_splash(board.name, RFOUNDRY_RELEASE[0] != '\0' ? RFOUNDRY_RELEASE : RFOUNDRY_GIT, line1, line2);
@@ -136,9 +141,27 @@ static void ui_task(void *arg)
 	// board's splash visible long enough to read, and the bound covers a core that never reports ready (a board whose
 	// radio task cannot start): the UI then opens anyway rather than leaving the radio on the splash for good
 	const uint32_t t0 = hal_millis();
-	while ((uint32_t)(hal_millis() - t0) < SPLASH_MS || !radio_ready()) {
+	bool intro = have_fb && CONFIG_UI_COLOR;
+	bool fanfare = false;
+	char ver[24];
+	snprintf(ver, sizeof ver, "%s", RFOUNDRY_RELEASE[0] != '\0' ? RFOUNDRY_RELEASE : RFOUNDRY_GIT);
+	while ((uint32_t)(hal_millis() - t0) < (intro ? UI_INTRO_MS : SPLASH_MS) || !radio_ready()) {
 		if ((uint32_t)(hal_millis() - t0) >= SPLASH_MAX_MS) {
 			break;
+		}
+		if (intro) {
+			uint32_t ms = hal_millis() - t0;
+			if (!fanfare && radio_ready()) {
+#if CONFIG_BEEP
+				ui_svc_beep(UI_BEEP_BOOT);
+#endif
+				fanfare = true;
+			}
+			gfx_frame_begin();
+			if (ui_draw_intro(ms, ver, line1_keep, line2_keep))
+				gfx_flush();
+			vTaskDelay(pdMS_TO_TICKS(30));
+			continue;
 		}
 		vTaskDelay(1);
 	}

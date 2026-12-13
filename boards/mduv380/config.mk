@@ -26,7 +26,7 @@ MAXIMAL_VARS := LTO=1 CONFIG_YSF_VW=n
 # G models are bought for. The split duplex repeater is what the maximal build leaves out instead: it wants two radios of
 # RAM, and with GPS in the region is already 24,824 bytes over (measured 2026-12-01). Spanish and Italian are left out as
 # well: every switch at once does not fit, and the default build has neither either
-MAXIMAL_SKIP := NET_PPP APRS_IGATE LANG_FR LANG_ZH LANG_DEFAULT_ZH HOTSPOT_SPLIT LANG_ES LANG_IT LANG_DEFAULT_ES LANG_DEFAULT_IT
+MAXIMAL_SKIP := NET_PPP APRS_IGATE LANG_FR LANG_PT LANG_ZH LANG_DEFAULT_ZH HOTSPOT_SPLIT LANG_ES LANG_IT LANG_DEFAULT_ES LANG_DEFAULT_IT
 
 # What the radio's hardware can't do, one switch per line with the reason (tools/boards.py checks there is one;
 # docs/build-config.md, "Unsupported, not written, unconfirmed"): ci's maximal configuration leaves these off
