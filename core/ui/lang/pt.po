@@ -3748,6 +3748,11 @@ msgid " open  Back"
 msgstr " abrir  Voltar"
 
 #: core/ui/ui_menus.c
+msgctxt "TITLE_BANDS"
+msgid "Bands"
+msgstr "Bandas"
+
+#: core/ui/ui_menus.c
 msgctxt "TOOLS_ROW_USB_NETWORK"
 msgid "USB network"
 msgstr "Rede USB"
@@ -4751,6 +4756,96 @@ msgstr "Varredura parada aqui"
 msgctxt "SCAN_TOAST_LISTS_USE_QDMR"
 msgid "Edit scan lists in qdmr"
 msgstr "Edite as listas de varredura no qdmr"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_HAM_2M"
+msgid "Ham 2 m"
+msgstr "Amador 2 m"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_HAM_70CM"
+msgid "Ham 70 cm"
+msgstr "Amador 70 cm"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_HOTSPOTS"
+msgid "Hotspots 70 cm"
+msgstr "Hotspots 70 cm"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SAT_2M"
+msgid "Satellite 2 m"
+msgstr "Satélite 2 m"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SAT_70CM"
+msgid "Satellite 70 cm"
+msgstr "Satélite 70 cm"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_WEATHER_SAT"
+msgid "Weather sat"
+msgstr "Satélite meteor."
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_MARINE"
+msgid "Marine VHF"
+msgstr "Marítimo VHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_VHF"
+msgid "Service VHF"
+msgstr "Serviço VHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_VHF_HI"
+msgid "Service VHF hi"
+msgstr "Serviço VHF alto"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SONDES"
+msgid "Radiosondes"
+msgstr "Radiossondas"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_UHF"
+msgid "Service UHF"
+msgstr "Serviço UHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_ISM_433"
+msgid "ISM/LPD 433"
+msgstr "ISM/LPD 433"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_PMR446"
+msgid "PMR446"
+msgstr "PMR446"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_FRS"
+msgid "FRS/GMRS"
+msgstr "FRS/uso livre"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_UHF_HI"
+msgid "Service UHF hi"
+msgstr "Serviço UHF alto"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_ALL_VHF"
+msgid "All VHF"
+msgstr "Todo VHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_ALL_UHF"
+msgid "All UHF"
+msgstr "Todo UHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BANDS_HINT"
+msgid "OK scan  Back"
+msgstr "OK varre  Voltar"
 
 #: core/ui/ui_menus.c
 msgctxt "LANG_VALUE_IN_USE"

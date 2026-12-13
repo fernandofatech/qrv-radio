@@ -6779,7 +6779,7 @@ void ui_crash_tick(uint32_t now_ms)
 
 // Every tool keeps its number on every radio and build, so a key path (OK 6 7: Diagnostics; tests/hil/test_ui.py and the
 // user guide) is the same everywhere. A build without diagnostics skips 7, and one without satellite skips 9.
-enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_ROOMS,
+enum { T_SCAN, T_BANDS, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_ROOMS,
        T_COUNT };
 
 // A tool this build doesn't have is left out of the list
@@ -6833,7 +6833,7 @@ static uint16_t tools_row(uint16_t row)
 
 static void tools_item(uint16_t row, ui_item_t *it)
 {
-	static const tr_id_t names[] = { TRN(WORD_SCAN, "Scan"), TRN(TITLE_POSITION, "Position"), TRN(TITLE_HOTSPOT, "Hotspot"),
+	static const tr_id_t names[] = { TRN(WORD_SCAN, "Scan"), TRN(TITLE_BANDS, "Bands"), TRN(TITLE_POSITION, "Position"), TRN(TITLE_HOTSPOT, "Hotspot"),
 					 TRN(TOOLS_ROW_USB_NETWORK, "USB network"), TRN(TOOLS_ROW_SFR, "Single-freq repeater"),
 					 TRN(TITLE_ROAMING, "Roaming"), TRN(TITLE_DIAGNOSTICS, "Diagnostics"), TRX(WORD_APRS, "APRS"),
 					 TRN(SATELLITE_2, "Satellite"), TRN(TOOLS_ROW_SHARES_RECEIVED, "Zones/Chs Received"),
@@ -6926,6 +6926,12 @@ static void tools_select(uint16_t row, bool hold)
 			ui_go_home();
 			ui_scan_toggle();	// says what scans: the zone, or the band in the VFO (dual watch ends)
 		}
+		break;
+	case T_BANDS:
+		if (!(feats() & UI_FEAT_SCAN))
+			ui_toast(TR(WHY_SCAN_NOT_IN_BUILD, "Scan: not in this build"));
+		else
+			ui_push(SCR_BANDS, 0);
 		break;
 	case T_POSITION: ui_push(CONFIG_GPS_SKY ? SCR_GPS : SCR_INFO, INFO_POSITION); break;
 	case T_HOTSPOT: ui_push(SCR_INFO, INFO_HOTSPOT); break;
@@ -8529,6 +8535,76 @@ static const ui_scr_def_t scan_screen = {
 	.count = scan_count, .item = scan_item, .select = scan_select,
 };
 
+// ======================= Bands: preset ranges the VFO scans (Tools > Bands) =======================
+
+typedef struct {
+	tr_id_t name;
+	uint32_t lo_khz, hi_khz;
+	uint16_t step_100hz;	// the VFO step, 100 Hz units
+} band_preset_t;
+
+static const band_preset_t band_presets[] = {
+	{ TRN(BAND_HAM_2M, "Ham 2 m"), 144000, 148000, 125 },
+	{ TRN(BAND_HAM_70CM, "Ham 70 cm"), 430000, 440000, 125 },
+	{ TRN(BAND_HOTSPOTS, "Hotspots 70 cm"), 431000, 439000, 125 },
+	{ TRN(BAND_SAT_2M, "Satellite 2 m"), 145800, 146000, 50 },
+	{ TRN(BAND_SAT_70CM, "Satellite 70 cm"), 435000, 438000, 50 },
+	{ TRN(BAND_WEATHER_SAT, "Weather sat"), 137000, 138000, 50 },
+	{ TRN(BAND_MARINE, "Marine VHF"), 156000, 162025, 250 },
+	{ TRN(BAND_SERVICE_VHF, "Service VHF"), 148000, 156000, 125 },
+	{ TRN(BAND_SERVICE_VHF_HI, "Service VHF hi"), 162025, 174000, 125 },
+	{ TRN(BAND_SONDES, "Radiosondes"), 400000, 406000, 100 },
+	{ TRN(BAND_SERVICE_UHF, "Service UHF"), 406100, 430000, 125 },
+	{ TRN(BAND_ISM_433, "ISM/LPD 433"), 433050, 434790, 250 },
+	{ TRN(BAND_PMR446, "PMR446"), 446000, 446200, 125 },
+	{ TRN(BAND_FRS, "FRS/GMRS"), 462550, 467725, 125 },
+	{ TRN(BAND_SERVICE_UHF_HI, "Service UHF hi"), 440000, 480000, 125 },
+	{ TRN(BAND_ALL_VHF, "All VHF"), 136000, 174000, 125 },
+	{ TRN(BAND_ALL_UHF, "All UHF"), 400000, 480000, 125 },
+};
+#define N_BAND_PRESETS	(sizeof band_presets / sizeof band_presets[0])
+
+static uint16_t bands_count(void) { return (uint16_t)N_BAND_PRESETS; }
+
+static void bands_item(uint16_t i, ui_item_t *it)
+{
+	const band_preset_t *b = &band_presets[i];
+	str_copy(it->label, sizeof it->label, tr(b->name));
+	item_num(it, (uint16_t)(i + 1u));
+	sbuf_t sb;
+	sb_init(&sb, it->value, sizeof it->value);
+	sb_u32(&sb, b->lo_khz / 1000u, 1);
+	if (b->lo_khz % 1000u) {
+		sb_chr(&sb, '.');
+		sb_u32(&sb, (b->lo_khz % 1000u) / 100u, 1);
+	}
+	sb_chr(&sb, '-');
+	sb_u32(&sb, b->hi_khz / 1000u, 1);
+}
+
+static void bands_select(uint16_t i, bool hold)
+{
+	(void)hold;
+	const band_preset_t *b = &band_presets[i];
+#if CONFIG_DUAL_WATCH
+	if (ui_st.dual.on)
+		ui_dual_stop();
+#endif
+	if (!ui_svc_band_scan(b->lo_khz * 1000u, b->hi_khz * 1000u, b->step_100hz * 100u)) {
+		ui_toast(TR(WHY_SCAN_NOT_IN_BUILD, "Scan: not in this build"));
+		return;
+	}
+	ui_st.scanning = true;
+	ui_go_home();
+	ui_toast(tr(b->name));
+}
+
+static const ui_scr_def_t bands_screen = {
+	.name = "bands", .flags = SF_LIST | SF_NUMBERED | SF_FIELD, .prefix = TRN(TITLE_BANDS, "Bands"),
+	.hint = TRN(BANDS_HINT, "OK scan  Back"),
+	.count = bands_count, .item = bands_item, .select = bands_select,
+};
+
 // ======================= Screens with their own drawing =======================
 
 static const ui_scr_def_t home_screen = {
@@ -8648,7 +8724,7 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
 #if CONFIG_DMR_TRUNK
 	[SCR_INCOMING_CALL] = &incoming_call_screen,
 #endif
-	[SCR_DIAG] = &diag_screen, [SCR_EMERGENCY] = &emergency_screen, [SCR_SCAN] = &scan_screen,
+	[SCR_DIAG] = &diag_screen, [SCR_EMERGENCY] = &emergency_screen, [SCR_SCAN] = &scan_screen, [SCR_BANDS] = &bands_screen,
 	[SCR_ROAM] = &roam_screen, [SCR_APRS] = &ui_aprs_screen, [SCR_APRS_HEARD] = &ui_aprs_heard_screen,
 	[SCR_APRS_STATION] = &ui_aprs_station_screen,
 #if CONFIG_APRS_RX

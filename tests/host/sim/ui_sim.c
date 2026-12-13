@@ -2284,6 +2284,15 @@ bool ui_svc_scan(bool on)
 	changed();
 	return true;
 }
+bool ui_svc_band_scan(uint32_t lo_hz, uint32_t hi_hz, uint32_t step_hz)
+{
+	(void)hi_hz; (void)step_hz;
+	view.vfo = true;
+	view.ch.rx_hz = view.ch.tx_hz = lo_hz;
+	view.scan = 2;
+	changed();
+	return true;
+}
 // Roaming as the radio core does it, without sites to search: roam now "moves" at once
 bool ui_svc_roam(uint8_t cmd)
 {
