@@ -60,7 +60,7 @@ BOARD_REQUIRED := FM
 # Supported, but the maximal configuration leaves PPP off: it stands in for the USB network adapter on UART-only radios
 # (docs/spec/ppp.md), and this one has the adapter. The all-feature image exceeds app FLASH with satellite tracking
 # enabled, so only the maximal build turns it off; the default build keeps it on.
-MAXIMAL_SKIP := NET_PPP LANG_ES LANG_IT LANG_FR LANG_ZH
+MAXIMAL_SKIP := NET_PPP LANG_ES LANG_IT LANG_FR LANG_PT LANG_ZH
 # The all-feature image is 84 B over RAM with the static Codec 2 workspace: the maximal build leaves it out (the default
 # build has no encoder either)
 MAXIMAL_VARS := CONFIG_SATELLITE_TLE=n CONFIG_M17_STATIC_CODEC=n

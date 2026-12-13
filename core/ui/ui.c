@@ -9,6 +9,8 @@
 // radio sends or takes on its own); dims to a fifth after the time-out (Settings > Display, default 30 s), off after
 // four times that. When it is off, the first key only wakes the screen (PTT and MONITOR still work: the input layer
 // sends them to the radio directly).
+#include <stdio.h>
+#include <string.h>
 #include "board.h"
 #include "hal_time.h"
 #include "FreeRTOS.h"
@@ -167,10 +169,13 @@ static void ui_task(void *arg)
 	bool have_fb = gfx_init(board.display);
 	input_event_t ev;
 
+	char line1_keep[CODEPLUG_NAME_LEN + 1] = "", line2_keep[CODEPLUG_NAME_LEN + 1] = "";
 	if (have_fb) {
 		ui_layout_init();
 		char line1[17], line2[17];
 		ui_svc_boot_text(line1, line2);
+		memcpy(line1_keep, line1, sizeof line1_keep);
+		memcpy(line2_keep, line2, sizeof line2_keep);
 		// the release name when this is one (v26.11), else the commit
 		gfx_frame_begin();
 		ui_draw_splash(board.name, RFOUNDRY_RELEASE[0] != '\0' ? RFOUNDRY_RELEASE : RFOUNDRY_GIT, line1, line2);
@@ -180,6 +185,31 @@ static void ui_task(void *arg)
 	rested = hal_millis();
 	gfx_set_rest(ui_rest);
 	set_backlight(backlight_wake());
+#if CONFIG_UI_COLOR
+	if (have_fb) {
+		// The intro (ui_draw_intro): stars, then the call and name, with the fanfare once the first second is past
+		char ver[24];
+		snprintf(ver, sizeof ver, "%s", RFOUNDRY_RELEASE[0] != '\0' ? RFOUNDRY_RELEASE : RFOUNDRY_GIT);
+		const uint32_t t0 = hal_millis();
+		bool fanfare = false;
+		for (;;) {
+			uint32_t ms = hal_millis() - t0;
+			if (ms >= UI_INTRO_MS)
+				break;
+#if CONFIG_BEEP
+			if (!fanfare && ms >= 1000u) {
+				ui_svc_beep(UI_BEEP_BOOT);
+				fanfare = true;
+			}
+#endif
+			gfx_frame_begin();
+			if (ui_draw_intro(ms, ver, line1_keep, line2_keep))
+				gfx_flush();
+			vTaskDelay(pdMS_TO_TICKS(30));
+		}
+		(void)fanfare;
+	} else
+#endif
 	vTaskDelay(pdMS_TO_TICKS(SPLASH_MS));
 	while (board.boot_busy != NULL && board.boot_busy())
 		vTaskDelay(pdMS_TO_TICKS(SPLASH_POLL_MS));

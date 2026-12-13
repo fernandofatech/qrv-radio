@@ -36,6 +36,7 @@ typedef enum {
 	BEEP_SYSTEM_BACK,	// a trunked system found again, the radio back on it from its fallback channel
 	BEEP_CALL_ALERT,	// DMR: a call alert paged this radio (the UI asks for it)
 	BEEP_OVERHEAT,		// the radio is too hot (radio/thermal.h): the warning, once as it starts
+	BEEP_BOOT,		// the power-on fanfare (the intro screen)
 	BEEP_COUNT
 } beep_t;
 

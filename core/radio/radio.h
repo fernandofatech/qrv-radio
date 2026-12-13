@@ -12,6 +12,8 @@
 #if CONFIG_M17_PACKET
 #include "radio/radio_m17_msg_tx.h"
 #endif
+
+#define RADIO_INFO_LEN	48	// DMR_IDDB_TEXT_MAX: the ID database text kept for the receive screen
 #if CONFIG_SATELLITE_TLE
 #include "satellite/path.h"
 #include "satellite/store.h"
@@ -190,6 +192,7 @@ typedef struct {
 	bool pi_header;		// a PI header was heard (an MI-based scheme: we can't decrypt it)
 	char src_name[CODEPLUG_NAME_LEN + 1];	// codeplug contact, else the DMR ID database's text cut short, "" if unknown
 	char dst_name[CODEPLUG_NAME_LEN + 1];	// talkgroup name, "" if unknown
+	char src_info[RADIO_INFO_LEN + 1];	// the DMR ID database's whole text when src_name came from it, else ""
 	// The caller's position from an ETSI GPS Info LC (CONFIG_DMR_GPS, docs/spec/dmr-voice.md)
 	bool gps_valid;
 	uint8_t gps_err;	// position error code: 0 < 2 m, 1 < 20 m ... 5 <= 200 km, 6 more, 7 unknown

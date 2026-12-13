@@ -50,6 +50,11 @@ static const beep_seg_t p_call_alert[] = { { 1400, 40 }, { 1100, 40 }, { 1400, 4
 // the sweep's), the sweep, a short tail
 static const beep_seg_t p_sweep[] = { { 0, 400 }, { BEEP_HZ_SWEEP, 4000 }, { 0, 200 } };
 
+// Power-on: an original rising "space" fanfare (C major arpeggio up to E6) and a short radio chirp
+static const beep_seg_t p_boot[] = { { 523, 130 }, { 659, 130 }, { 784, 130 }, { 1047, 380 }, { 0, 70 }, { 880, 110 },
+				     { 988, 110 }, { 1047, 110 }, { 1319, 520 }, { 0, 120 }, { 1600, 45 }, { 0, 35 },
+				     { 2000, 60 } };
+
 #define PAT(p)	{ p, sizeof(p) / sizeof(p[0]) }
 static const struct {
 	const beep_seg_t *segs;
@@ -71,6 +76,7 @@ static const struct {
 	[BEEP_SYSTEM_BACK] = PAT(p_system_back),
 	[BEEP_CALL_ALERT] = PAT(p_call_alert),
 	[BEEP_OVERHEAT] = PAT(p_overheat),
+	[BEEP_BOOT] = PAT(p_boot),
 };
 
 // One period of a sine, Q15

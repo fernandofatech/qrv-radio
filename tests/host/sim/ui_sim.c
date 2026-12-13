@@ -1310,8 +1310,16 @@ bool codeplug_listen_list(uint16_t index, listen_list_t *out)
 	return true;
 }
 
+// The ID database's text for a few callers (this fork's "CALL Name.City.State.Country"), for the receive screen
+static const struct { uint32_t id; const char *text; } sim_iddb[] = {
+	{ 7245465, "PU2TQF Fernando.Sao Bernardo Do Campo.SP.Brazil" },
+	{ 3230139, "KF8HWE James.Canal Fulton.Ohio.United States" },
+	{ 7441001, "ZP5ZDM Christian.Asuncion.Paraguay" },
+};
+
 static const char *contact_name(uint32_t id, bool group)
 {
+
 	if (worst) {
 		for (size_t i = 0; i < N_WORST; i++)
 			if (worst_contacts[i].id == id && (worst_contacts[i].type == CONTACT_GROUP) == group)
@@ -1834,6 +1842,11 @@ static void rx_start(uint32_t src, uint32_t dst, bool group, const char *alias)
 	view.dmr.call.group = group;
 	view.dmr.call.to_us = !group;
 	strcpy(view.dmr.call.src_name, contact_name(src, false));
+	for (size_t i = 0; i < sizeof sim_iddb / sizeof sim_iddb[0]; i++)
+		if (sim_iddb[i].id == src) {
+			snprintf(view.dmr.call.src_info, sizeof view.dmr.call.src_info, "%s", sim_iddb[i].text);
+			snprintf(view.dmr.call.src_name, sizeof view.dmr.call.src_name, "%s", sim_iddb[i].text);
+		}
 	if (group)
 		strcpy(view.dmr.call.dst_name, contact_name(dst, true));
 	strncpy(view.dmr.alias, alias != NULL ? alias : "", RADIO_ALIAS_MAX);
@@ -4622,6 +4635,10 @@ static bool run_token(char *t, char *err, size_t len)
 		view.scan = 0;
 		ui_app_init();
 		advance(200);
+		return true;
+	}
+	if (strcmp(t, "intro") == 0) {		// intro:<ms>, the power-on intro at that moment (last in a script)
+		ui_draw_intro(arg != NULL ? (uint32_t)atoi(arg) : 2000, "v26.12.25-pu2tqf", "PU2TQF", "Fernando");
 		return true;
 	}
 	if (strcmp(t, "splash") == 0) {		// the boot screen (last in a script: nothing redraws over it)

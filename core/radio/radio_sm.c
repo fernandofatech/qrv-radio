@@ -2562,6 +2562,17 @@ static void copy_call(radio_sm_t *sm, const dmr_caller_t *c, radio_dmr_call_t *o
 	out->pi_header = c->pi_header;
 	find_name(sm, c->src, false, out->src_name);
 	find_name(sm, c->dst, c->group, out->dst_name);
+	// The whole ID database text for the receive screen (call sign, name, place), looked up once per caller
+	if (c->src != sm->info_id) {
+		sm->info_id = c->src;
+		if (c->src == 0 || !dmr_iddb_lookup(c->src, sm->info_text, sizeof(sm->info_text)))
+			sm->info_text[0] = '\0';
+	}
+	if (out->src_name[0] != '\0' && sm->info_text[0] != '\0' &&
+		strncmp(out->src_name, sm->info_text, strlen(out->src_name)) == 0)
+		memcpy(out->src_info, sm->info_text, sizeof(out->src_info));
+	else
+		out->src_info[0] = '\0';
 	out->gps_valid = false;
 	out->gps_range = false;
 #if !CONFIG_DMR_GPS
