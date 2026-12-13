@@ -1897,15 +1897,22 @@ static void find_name(radio_sm_t *sm, uint32_t id, bool group, char *out)
 	n->id = id;
 	n->group = group;
 	n->name[0] = '\0';
+	sm->lookup_info[n - sm->lookups][0] = '\0';
 	contact_t c;
 	if (codeplug_contact_find(id, group, &c)) {
 		memcpy(n->name, c.name, sizeof(n->name));
 	} else if (!group) {
 		char text[DMR_IDDB_TEXT_MAX + 1];
-		if (dmr_iddb_lookup(id, text, sizeof(text))) {
+		bool hit = dmr_iddb_lookup(id, text, sizeof(text));
+		if (hit) {
 			memcpy(n->name, text, CODEPLUG_NAME_LEN);
 			n->name[CODEPLUG_NAME_LEN] = '\0';
 		}
+		// The whole text for the receive screen too (copy_call): the same read, not a second one
+		char *info = sm->lookup_info[n - sm->lookups];
+		if (hit)
+			memcpy(info, text, RADIO_INFO_LEN);
+		info[hit ? RADIO_INFO_LEN : 0] = '\0';
 	}
 	memcpy(out, n->name, CODEPLUG_NAME_LEN + 1);
 }
@@ -2563,17 +2570,16 @@ static void copy_call(radio_sm_t *sm, const dmr_caller_t *c, radio_dmr_call_t *o
 	out->pi_header = c->pi_header;
 	find_name(sm, c->src, false, out->src_name);
 	find_name(sm, c->dst, c->group, out->dst_name);
-	// The whole ID database text for the receive screen (call sign, name, place), looked up once per caller
-	if (c->src != sm->info_id) {
-		sm->info_id = c->src;
-		if (c->src == 0 || !dmr_iddb_lookup(c->src, sm->info_text, sizeof(sm->info_text)))
-			sm->info_text[0] = '\0';
+	// The whole ID database text for the receive screen (call sign, name, place): kept with the lookup that read it
+	out->src_info[0] = '\0';
+	for (uint8_t i = 0; i < RADIO_LOOKUPS && c->src != 0; i++) {
+		const char *info = sm->lookup_info[i];
+		if (sm->lookups[i].id == c->src && !sm->lookups[i].group && info[0] != '\0' && out->src_name[0] != '\0' &&
+		    strncmp(out->src_name, info, strlen(out->src_name)) == 0) {
+			memcpy(out->src_info, info, sizeof(out->src_info));
+			break;
+		}
 	}
-	if (out->src_name[0] != '\0' && sm->info_text[0] != '\0' &&
-		strncmp(out->src_name, sm->info_text, strlen(out->src_name)) == 0)
-		memcpy(out->src_info, sm->info_text, sizeof(out->src_info));
-	else
-		out->src_info[0] = '\0';
 	out->gps_valid = false;
 	out->gps_range = false;
 #if !CONFIG_DMR_GPS

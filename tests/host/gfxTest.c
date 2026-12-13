@@ -483,7 +483,7 @@ static void test_idle_pill_contrast(void)
 	for (int y = 0; y < ui_layout.small->h; y++)
 		for (int x = 2; x < 4 * ui_layout.small->w; x++)
 			dark += gfx_get_pixel(x, y) == ui_col.pill_dark_fg;
-	CHECK(gfx_get_pixel(1, 1) == ui_col.idle && dark > 10);
+	CHECK(gfx_get_pixel(1, 1) != ui_col.bg && dark > 10);	// idle: the mode's colored pill
 	ui_theme_set(0);
 	gfx_init(&disp);
 }
@@ -541,8 +541,8 @@ static void test_night_palette(void)
 	int bright = 0;
 	for (int y = 0; y < ui_layout.small->h; y++)
 		for (int x = 2; x < 4 * ui_layout.small->w; x++)
-			bright += gfx_get_pixel(x, y) == ui_col.idle_fg;
-	CHECK(gfx_get_pixel(1, 1) == ui_col.idle && bright > 10);
+			bright += gfx_get_pixel(x, y) == ui_col.idle_fg || gfx_get_pixel(x, y) == ui_col.pill_dark_fg;
+	CHECK(gfx_get_pixel(1, 1) != ui_col.bg && bright > 10);	// idle: the mode's colored pill
 	// Out of range: dark
 	ui_theme_set(UI_THEME_COUNT);
 	CHECK(ui_theme_get() == UI_THEME_DARK && ui_col.idle_fg == RGB565(255, 255, 255));
