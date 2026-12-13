@@ -3695,6 +3695,11 @@ msgid "Zones/Chs Received"
 msgstr "收到的区域/信道"
 
 #: core/ui/ui_menus.c
+msgctxt "TOOLS_ROW_ANALYZER"
+msgid "Analyzer"
+msgstr "分析仪"
+
+#: core/ui/ui_menus.c
 msgctxt "WORD_DUAL_WATCH"
 msgid "Dual watch"
 msgstr "双守候"
@@ -3898,6 +3903,31 @@ msgstr "紧急呼叫"
 msgctxt "SET_VALUE_UPDOWN_CHANNEL"
 msgid "Channel"
 msgstr "信道"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_SCAN_RESUME_TIME"
+msgid "Time"
+msgstr "定时"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_SCAN_RESUME_CARRIER"
+msgid "Carrier"
+msgstr "载波"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_SCAN_RESUME_STOP"
+msgid "Stop"
+msgstr "停止"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_BCL_CARRIER"
+msgid "Busy"
+msgstr "占用"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_BCL_TONE"
+msgid "Wrong tone"
+msgstr "亚音不符"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_VALUE_MSGFMT_AUTOMATIC"
@@ -4173,6 +4203,41 @@ msgstr "单频中继接收"
 msgctxt "SET_LABEL_SFR_CW_ID"
 msgid "SFR CW ID"
 msgstr "单频中继 CW ID"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_RESUME"
+msgid "Scan resume"
+msgstr "扫描恢复"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_HOLD"
+msgid "Scan hold"
+msgstr "扫描停留"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_WAIT"
+msgid "Scan wait after"
+msgstr "信号后等待"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_PRIORITY"
+msgid "Scan priority"
+msgstr "扫描优先"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_BCL"
+msgid "Busy lockout"
+msgstr "遇忙禁发"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_ROGER_BEEP"
+msgid "Roger beep"
+msgstr "尾音"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_VOX_LEVEL"
+msgid "VOX sensitivity"
+msgstr "声控灵敏度"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_PRIVACY_KEY_TYPE"
@@ -4700,6 +4765,246 @@ msgid "Edit scan lists in qdmr"
 msgstr "在 qdmr 中编辑扫描列表"
 
 #: core/ui/ui_menus.c
+msgctxt "BAND_HAM_2M"
+msgid "Ham 2 m"
+msgstr "业余 2 米"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_HAM_70CM"
+msgid "Ham 70 cm"
+msgstr "业余 70 厘米"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_HOTSPOTS"
+msgid "Hotspots 70 cm"
+msgstr "热点 70 厘米"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SAT_2M"
+msgid "Satellite 2 m"
+msgstr "卫星 2 米"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SAT_70CM"
+msgid "Satellite 70 cm"
+msgstr "卫星 70 厘米"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_WEATHER_SAT"
+msgid "Weather sat"
+msgstr "气象卫星"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_MARINE"
+msgid "Marine VHF"
+msgstr "海事 VHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_VHF"
+msgid "Service VHF"
+msgstr "业务 VHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_VHF_HI"
+msgid "Service VHF hi"
+msgstr "业务 VHF 高段"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SONDES"
+msgid "Radiosondes"
+msgstr "探空仪"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_UHF"
+msgid "Service UHF"
+msgstr "业务 UHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_ISM_433"
+msgid "ISM/LPD 433"
+msgstr "ISM/LPD 433"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_PMR446"
+msgid "PMR446"
+msgstr "PMR446"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_FRS"
+msgid "FRS/GMRS"
+msgstr "FRS/GMRS"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_UHF_HI"
+msgid "Service UHF hi"
+msgstr "业务 UHF 高段"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_ALL_VHF"
+msgid "All VHF"
+msgstr "全部 VHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_ALL_UHF"
+msgid "All UHF"
+msgstr "全部 UHF"
+
+#: core/ui/ui_menus.c
+msgctxt "TITLE_BANDS"
+msgid "Bands"
+msgstr "频段"
+
+#: core/ui/ui_menus.c
+msgctxt "BANDS_HINT"
+msgid "OK scan  Back"
+msgstr "确认扫描  返回"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_THIS_ZONE"
+msgid "This zone"
+msgstr "本区域"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_ALL_ZONES"
+msgid "All zones"
+msgstr "全部区域"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_ALL_CHANNELS"
+msgid "All channels"
+msgstr "全部信道"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_BAND"
+msgid "A band (VFO)"
+msgstr "频段 (VFO)"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_STOPS"
+msgid "Recent stops"
+msgstr "最近停留"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_THIS_BAND"
+msgid "This band"
+msgstr "本频段"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_TOAST_ALL_ZONES"
+msgid "Scanning all zones"
+msgstr "扫描全部区域"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_TOAST_ALL_CHANNELS"
+msgid "Scanning all channels"
+msgstr "扫描全部信道"
+
+#: core/ui/ui_menus.c
+msgctxt "HINT_1_5_OPEN_BACK"
+msgid "1-5 open  Back"
+msgstr "1-5 打开  返回"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_TOAST_NOT_IN_ZONE"
+msgid "That channel is in no zone"
+msgstr "该信道不在任何区域"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_LOG_HINT"
+msgid "OK go  Back"
+msgstr "确认前往  返回"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_LOG_EMPTY"
+msgid "No stops yet"
+msgstr "暂无停留"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TOAST_NO_VFO"
+msgid "VFO not available"
+msgstr "VFO 不可用"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TOAST_FM_ONLY"
+msgid "FM channels only"
+msgstr "仅限 FM 信道"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TOAST_TONE_KEPT"
+msgid "Tone set, hold OK on Home to save"
+msgstr "已设亚音，长按确认保存"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_MODE_SIGNAL"
+msgid "Signal"
+msgstr "信号"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_MODE_TONE"
+msgid "Tone search"
+msgstr "亚音搜索"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_MODE_SPECTRUM"
+msgid "Spectrum"
+msgstr "频谱"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_MODES"
+msgid "1 2 3 tool  Back"
+msgstr "1 2 3 工具  返回"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_PEAK"
+msgid "Peak "
+msgstr "峰值 "
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_LOW"
+msgid "  Low "
+msgstr "  最低 "
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_BEEP_OFF"
+msgid "OK clicks off  0 peak"
+msgstr "确认关提示音  0 峰值"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_BEEP_ON"
+msgid "OK fox clicks  0 peak"
+msgstr "确认猎狐音  0 峰值"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_READY"
+msgid "OK starts the search"
+msgstr "确认开始搜索"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_NONE"
+msgid "No tone found"
+msgstr "未找到亚音"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_WAITING"
+msgid "Waiting for a signal"
+msgstr "等待信号"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_FOUND"
+msgid "Found! OK keep"
+msgstr "找到了！确认应用"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_TESTING"
+msgid "Testing tones..."
+msgstr "正在测试亚音..."
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_SPECTRUM"
+msgid "Up Dn  OK tune"
+msgstr "方向键  确认调谐"
+
+#: core/ui/ui_menus.c
 msgctxt "LANG_VALUE_IN_USE"
 msgid "In use"
 msgstr "使用中"
@@ -4938,6 +5243,21 @@ msgstr "扫描"
 msgctxt "TOP_CHIP_ROAM"
 msgid "ROAM"
 msgstr "漫游"
+
+#: core/ui/ui_screens.c
+msgctxt "INTRO_HACKED_SHORT"
+msgid "HACKED"
+msgstr "破解版"
+
+#: core/ui/ui_screens.c
+msgctxt "INTRO_HACKED"
+msgid "hacked edition"
+msgstr "破解版"
+
+#: core/ui/ui_screens.c
+msgctxt "INTRO_BASED"
+msgid "based on RadioFoundry"
+msgstr "基于 RadioFoundry"
 
 #: core/ui/ui_screens.c
 msgctxt "HOME_STATE_P25T_HUNT"

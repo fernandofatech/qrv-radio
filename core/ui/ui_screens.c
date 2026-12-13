@@ -1180,8 +1180,8 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
 		int sw = side_w, ww = gfx_text_width(wf, word);
 		int x0 = (w - sw - ww) / 2, row_h = 2 * side_r > wf->h ? 2 * side_r : wf->h;
 		draw_mark(x0 + (sw - 4) / 2, y + row_h / 2, side_r);
-		gfx_text(wf, x0 + sw, y + (row_h - wf->h) / 2, "Radio", gfx_bpp() == 1 ? ui_col.fg : AMBER);
-		gfx_text(wf, x0 + sw + gfx_text_width(wf, "Radio") + 1, y + (row_h - wf->h) / 2, "Foundry", ui_col.fg);
+		gfx_text(wf, x0 + sw, y + (row_h - wf->h) / 2, "QRV", gfx_bpp() == 1 ? ui_col.fg : PEACH);
+		gfx_text(wf, x0 + sw + gfx_text_width(wf, "QRV "), y + (row_h - wf->h) / 2, "Radio", ui_col.fg);
 		y += row_h;
 	} else
 		y += draw_wordmark(wf, y);

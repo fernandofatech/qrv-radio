@@ -3693,6 +3693,11 @@ msgid "Zones/Chs Received"
 msgstr "Zone/Can. ricevuti"
 
 #: core/ui/ui_menus.c
+msgctxt "TOOLS_ROW_ANALYZER"
+msgid "Analyzer"
+msgstr "Analizzatore"
+
+#: core/ui/ui_menus.c
 msgctxt "WORD_DUAL_WATCH"
 msgid "Dual watch"
 msgstr "Doppio ascolto"
@@ -3896,6 +3901,31 @@ msgstr "Emergenza"
 msgctxt "SET_VALUE_UPDOWN_CHANNEL"
 msgid "Channel"
 msgstr "Canale"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_SCAN_RESUME_TIME"
+msgid "Time"
+msgstr "Tempo"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_SCAN_RESUME_CARRIER"
+msgid "Carrier"
+msgstr "Portante"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_SCAN_RESUME_STOP"
+msgid "Stop"
+msgstr "Ferma"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_BCL_CARRIER"
+msgid "Busy"
+msgstr "Occupato"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_BCL_TONE"
+msgid "Wrong tone"
+msgstr "Tono errato"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_VALUE_MSGFMT_AUTOMATIC"
@@ -4171,6 +4201,41 @@ msgstr "Ricezione SFR"
 msgctxt "SET_LABEL_SFR_CW_ID"
 msgid "SFR CW ID"
 msgstr "ID CW SFR"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_RESUME"
+msgid "Scan resume"
+msgstr "Scan ripresa"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_HOLD"
+msgid "Scan hold"
+msgstr "Scan sosta"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_WAIT"
+msgid "Scan wait after"
+msgstr "Scan dopo segnale"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_PRIORITY"
+msgid "Scan priority"
+msgstr "Scan priorità"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_BCL"
+msgid "Busy lockout"
+msgstr "Blocco occupato"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_ROGER_BEEP"
+msgid "Roger beep"
+msgstr "Roger beep"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_VOX_LEVEL"
+msgid "VOX sensitivity"
+msgstr "Sensibilità VOX"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_PRIVACY_KEY_TYPE"
@@ -4698,6 +4763,246 @@ msgid "Edit scan lists in qdmr"
 msgstr "Modifica liste scan in qdmr"
 
 #: core/ui/ui_menus.c
+msgctxt "BAND_HAM_2M"
+msgid "Ham 2 m"
+msgstr "Radioamatori 2 m"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_HAM_70CM"
+msgid "Ham 70 cm"
+msgstr "Radioamatori 70 cm"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_HOTSPOTS"
+msgid "Hotspots 70 cm"
+msgstr "Hotspot 70 cm"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SAT_2M"
+msgid "Satellite 2 m"
+msgstr "Satellite 2 m"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SAT_70CM"
+msgid "Satellite 70 cm"
+msgstr "Satellite 70 cm"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_WEATHER_SAT"
+msgid "Weather sat"
+msgstr "Satellite meteo"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_MARINE"
+msgid "Marine VHF"
+msgstr "Nautica VHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_VHF"
+msgid "Service VHF"
+msgstr "Servizio VHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_VHF_HI"
+msgid "Service VHF hi"
+msgstr "Servizio VHF alto"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SONDES"
+msgid "Radiosondes"
+msgstr "Radiosonde"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_UHF"
+msgid "Service UHF"
+msgstr "Servizio UHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_ISM_433"
+msgid "ISM/LPD 433"
+msgstr "ISM/LPD 433"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_PMR446"
+msgid "PMR446"
+msgstr "PMR446"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_FRS"
+msgid "FRS/GMRS"
+msgstr "FRS/GMRS"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_UHF_HI"
+msgid "Service UHF hi"
+msgstr "Servizio UHF alto"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_ALL_VHF"
+msgid "All VHF"
+msgstr "Tutta la VHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_ALL_UHF"
+msgid "All UHF"
+msgstr "Tutta la UHF"
+
+#: core/ui/ui_menus.c
+msgctxt "TITLE_BANDS"
+msgid "Bands"
+msgstr "Bande"
+
+#: core/ui/ui_menus.c
+msgctxt "BANDS_HINT"
+msgid "OK scan  Back"
+msgstr "OK scansiona  Indietro"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_THIS_ZONE"
+msgid "This zone"
+msgstr "Questa zona"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_ALL_ZONES"
+msgid "All zones"
+msgstr "Tutte le zone"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_ALL_CHANNELS"
+msgid "All channels"
+msgstr "Tutti i canali"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_BAND"
+msgid "A band (VFO)"
+msgstr "Una banda (VFO)"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_STOPS"
+msgid "Recent stops"
+msgstr "Soste recenti"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_THIS_BAND"
+msgid "This band"
+msgstr "Questa banda"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_TOAST_ALL_ZONES"
+msgid "Scanning all zones"
+msgstr "Scansione di tutte le zone"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_TOAST_ALL_CHANNELS"
+msgid "Scanning all channels"
+msgstr "Scansione di tutti i canali"
+
+#: core/ui/ui_menus.c
+msgctxt "HINT_1_5_OPEN_BACK"
+msgid "1-5 open  Back"
+msgstr "1-5 apri  Indietro"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_TOAST_NOT_IN_ZONE"
+msgid "That channel is in no zone"
+msgstr "Canale fuori da ogni zona"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_LOG_HINT"
+msgid "OK go  Back"
+msgstr "OK vai  Indietro"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_LOG_EMPTY"
+msgid "No stops yet"
+msgstr "Ancora nessuna sosta"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TOAST_NO_VFO"
+msgid "VFO not available"
+msgstr "VFO non disponibile"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TOAST_FM_ONLY"
+msgid "FM channels only"
+msgstr "Solo canali FM"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TOAST_TONE_KEPT"
+msgid "Tone set, hold OK on Home to save"
+msgstr "Tono impostato; OK lungo salva"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_MODE_SIGNAL"
+msgid "Signal"
+msgstr "Segnale"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_MODE_TONE"
+msgid "Tone search"
+msgstr "Ricerca tono"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_MODE_SPECTRUM"
+msgid "Spectrum"
+msgstr "Spettro"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_MODES"
+msgid "1 2 3 tool  Back"
+msgstr "1 2 3 strumento  Indietro"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_PEAK"
+msgid "Peak "
+msgstr "Picco "
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_LOW"
+msgid "  Low "
+msgstr "  Min "
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_BEEP_OFF"
+msgid "OK clicks off  0 peak"
+msgstr "OK niente bip  0 picco"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_BEEP_ON"
+msgid "OK fox clicks  0 peak"
+msgstr "OK bip volpe  0 picco"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_READY"
+msgid "OK starts the search"
+msgstr "OK avvia la ricerca"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_NONE"
+msgid "No tone found"
+msgstr "Nessun tono trovato"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_WAITING"
+msgid "Waiting for a signal"
+msgstr "In attesa di segnale"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_FOUND"
+msgid "Found! OK keep"
+msgstr "Trovato! OK applica"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_TESTING"
+msgid "Testing tones..."
+msgstr "Prova dei toni..."
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_SPECTRUM"
+msgid "Up Dn  OK tune"
+msgstr "Frecce  OK sintonizza"
+
+#: core/ui/ui_menus.c
 msgctxt "LANG_VALUE_IN_USE"
 msgid "In use"
 msgstr "In uso"
@@ -4936,6 +5241,21 @@ msgstr "SCAN"
 msgctxt "TOP_CHIP_ROAM"
 msgid "ROAM"
 msgstr "ROAM"
+
+#: core/ui/ui_screens.c
+msgctxt "INTRO_HACKED_SHORT"
+msgid "HACKED"
+msgstr "HACKERATA"
+
+#: core/ui/ui_screens.c
+msgctxt "INTRO_HACKED"
+msgid "hacked edition"
+msgstr "edizione hackerata"
+
+#: core/ui/ui_screens.c
+msgctxt "INTRO_BASED"
+msgid "based on RadioFoundry"
+msgstr "basato su RadioFoundry"
 
 #: core/ui/ui_screens.c
 msgctxt "HOME_STATE_P25T_HUNT"
