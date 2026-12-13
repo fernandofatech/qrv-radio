@@ -4205,22 +4205,22 @@ msgstr "ID CW SFR"
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_SCAN_RESUME"
 msgid "Scan resume"
-msgstr "Varredura retoma"
+msgstr "Varr. retoma"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_SCAN_HOLD"
 msgid "Scan hold"
-msgstr "Varredura espera"
+msgstr "Varr. espera"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_SCAN_WAIT"
 msgid "Scan wait after"
-msgstr "Varredura após sinal"
+msgstr "Varr. após sinal"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_SCAN_PRIORITY"
 msgid "Scan priority"
-msgstr "Varredura prioridade"
+msgstr "Varr. prioridade"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_BCL"
@@ -4999,8 +4999,8 @@ msgstr "Testando tons..."
 
 #: core/ui/ui_menus.c
 msgctxt "AZ_HINT_SPECTRUM"
-msgid "Up Down move  OK tune"
-msgstr "Cima Baixo move  OK sintoniza"
+msgid "Up Dn  OK tune"
+msgstr "Setas  OK sintoniza"
 
 #: core/ui/ui_menus.c
 msgctxt "LANG_VALUE_IN_USE"
