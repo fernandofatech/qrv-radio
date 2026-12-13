@@ -270,6 +270,21 @@ bool ui_svc_scan_skip(void)
 	radio_req_scan(RSCAN_NUISANCE);
 	return true;
 }
+
+bool ui_svc_band_scan(uint32_t lo_hz, uint32_t hi_hz, uint32_t step_hz)
+{
+#if CONFIG_VFO
+	radio_req_scan(RSCAN_STOP);
+	radio_req_vfo(true);
+	radio_req_vfo_step_size(step_hz);
+	radio_req_vfo_set(lo_hz);
+	radio_req_scan_vfo(lo_hz, hi_hz);
+	return true;
+#else
+	(void)lo_hz; (void)hi_hz; (void)step_hz;
+	return false;
+#endif
+}
 #endif
 
 #if CONFIG_DUAL_WATCH
