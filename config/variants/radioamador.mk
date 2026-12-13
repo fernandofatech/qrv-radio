@@ -31,6 +31,8 @@ CONFIG_DMR_TRUNK_TX ?= n
 CONFIG_P25_TRUNK ?= n
 # The DMR IP gateway links a radio fleet to an IP network over PPP or the USB network adapter
 CONFIG_DMR_IP_GATEWAY ?= n
+# PPP is the gateway's link on radios with a serial port only (the USB network adapter stays, for the PC tools)
+CONFIG_NET_PPP ?= n
 # Emergency alarm and call: a dispatcher's feature, with no one listening for it on the amateur bands
 CONFIG_DMR_EMERGENCY ?= n
 # No DM-1701 has a GPS module from the factory: the radioamador-gps image is the one for a radio with one fitted
