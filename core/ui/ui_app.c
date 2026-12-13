@@ -3132,7 +3132,8 @@ static void speak_poll(bool force)
 			last_hz = view->ch.rx_hz;
 			return;
 		}
-		if (!(force || zone || ch || entered) || view->state != RS_IDLE)
+		// Said at once, over a call being received too (the speech mixes into it), but never over our own TX
+		if (!(force || zone || ch || entered) || view->state == RS_TX)
 			return;
 		memcpy(last_zone, view->zone_name, sizeof last_zone);
 		last_ch = view->channel_number;

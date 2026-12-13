@@ -1907,6 +1907,9 @@ static void find_name(radio_sm_t *sm, uint32_t id, bool group, char *out)
 		if (hit) {
 			memcpy(n->name, text, CODEPLUG_NAME_LEN);
 			n->name[CODEPLUG_NAME_LEN] = '\0';
+			char *dot = strchr(n->name, '.');	// "CALL Name.City.State.Country": the lists show call and name
+			if (dot != NULL)
+				*dot = '\0';
 		}
 		// The whole text for the receive screen too (copy_call): the same read, not a second one
 		char *info = sm->lookup_info[n - sm->lookups];
