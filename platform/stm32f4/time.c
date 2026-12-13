@@ -41,6 +41,12 @@ static void fold(void)
 	__set_PRIMASK(primask);
 }
 
+// The core clock is about to change (cpu_speed.c): count the cycles so far at the current rate
+void stm32_time_rebase(void)
+{
+	fold();
+}
+
 void stm32_time_init(void)
 {
 	CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;

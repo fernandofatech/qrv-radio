@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
-"""Build the voice prompt pack (core/radio/voice.h) from the radio's Portuguese catalog and a codeplug's names.
+"""Build the voice prompt pack (core/radio/voice.h) from the radio's catalog and a codeplug's names.
 
     tools/voice_pack.py --po core/ui/lang/pt.po --yaml codeplug.yaml --out voice.bin [--voice Luciana] [--jobs 4]
+    tools/voice_pack.py --lang en --po core/ui/lang/pt.po --out voice-en.bin     (English: the msgids, voice Samantha)
 
 Text to speech is macOS `say`; every recording goes through the firmware's own full-rate encoder
 (tests/host/imbeVoiceGen), so the radio plays exactly what was built. Phrases (the menu texts) are recorded whole;
@@ -62,6 +63,16 @@ SAY = {
     "ponto": "ponto", "sp": "ésse pê", "rj": "erre jota", "mg": "eme gê", "pu2tqf": "pê u dois tê quê efe",
 }
 
+SAY_EN = {
+    "tg": "T G", "dmr": "D M R", "vfo": "V F O", "cc": "C C", "ts": "T S", "fm": "F M", "id": "I D", "ptt": "P T T",
+    "aprs": "A P R S", "ysf": "Y S F", "nxdn": "N X D N", "p25": "P 25", "dbm": "D B M", "mhz": "megahertz",
+    "khz": "kilohertz", "sms": "S M S", "gps": "G P S", "usb": "U S B", "rx": "R X", "tx": "T X", "bm": "Brandmeister",
+    "sfr": "S F R", "ok": "okay", "pmr446": "P M R 4 4 6", "frs": "F R S", "ism": "I S M", "lpd": "L P D", "uhf": "U H F",
+    "vhf": "V H F", "dtmf": "D T M F", "ctcss": "C T C S S", "dcs": "D C S", "qrv": "Q R V", "tot": "T O T", "vox": "vox",
+    "cw": "C W", "lrrp": "L R R P", "ars": "A R S", "aes": "A E S", "tle": "T L E", "ip": "I P", "tftp": "T F T P",
+    "led": "L E D", "ponto": "point", "m17": "M 17", "can": "can",
+}
+
 def speakable(t):
     w = t.strip()
     low = w.lower()
@@ -77,9 +88,9 @@ def phrase_text(t):
         out.append(SAY.get(tok.lower(), tok) if tok.strip() else tok)
     return "".join(out).replace("...", "").replace("…", "")
 
-def po_strings(path):
+def po_strings(path, field="msgstr"):
     text = open(path, encoding="utf-8").read()
-    for m in re.finditer(r'msgstr ((?:"(?:[^"\\]|\\.)*"\s*)+)', text):
+    for m in re.finditer(field + r' ((?:"(?:[^"\\]|\\.)*"\s*)+)', text):
         s = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1)))
         s = bytes(s, "utf-8").decode("unicode_escape").encode("latin-1", "replace").decode("utf-8", "replace") if "\\x" in s else s.replace('\\"', '"').replace("\\n", " ")
         s = first_alt(s).strip()
@@ -118,19 +129,26 @@ def main():
     ap.add_argument("--po", required=True)
     ap.add_argument("--yaml", action="append", default=[])
     ap.add_argument("--out", required=True)
-    ap.add_argument("--voice", default="Luciana")
+    ap.add_argument("--lang", choices=("pt", "en"), default="pt",
+                    help="pt: the catalog's translations (msgstr); en: its English source texts (msgid), for a radio set to English")
+    ap.add_argument("--voice", default=None, help="macOS say voice (Luciana for pt, Samantha for en)")
     ap.add_argument("--rate", type=int, default=190)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--imbegen", default=os.path.join(os.path.dirname(__file__), "..", "tests", "host", "imbeVoiceGen"))
     ap.add_argument("--limit", type=int, default=2 * 1024 * 1024)
     a = ap.parse_args()
+    if a.voice is None:
+        a.voice = "Samantha" if a.lang == "en" else "Luciana"
+    if a.lang == "en":
+        SAY.clear()
+        SAY.update(SAY_EN)	# "ponto" stays the key: the firmware asks for it by that name, the English pack says "point"
 
     items = {}		# hash -> (text, spoken)
     def add(text, spoken):
         k = key(text)
         if k not in items:
             items[k] = (text, spoken)
-    phrases = list(po_strings(a.po))
+    phrases = list(po_strings(a.po, "msgid" if a.lang == "en" else "msgstr"))
     names = list(yaml_names(y) for y in a.yaml)
     names = [n for lst in names for n in lst]
     extra = ["ponto"] + [str(i) for i in range(100)] + [chr(c) for c in range(ord("a"), ord("z") + 1)]

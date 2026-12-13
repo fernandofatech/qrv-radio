@@ -35,6 +35,10 @@ $(if $(APP_BASE),,$(error boards/$(BOARD)/board.mk: APP_BASE, the image address,
 STM32_SYSCLK_MHZ ?= 72
 $(if $(filter 72 144,$(STM32_SYSCLK_MHZ)),,$(error STM32_SYSCLK_MHZ must be 72 or 144, not "$(STM32_SYSCLK_MHZ)"))
 MCU_DEFS += -DSTM32_SYSCLK_MHZ=$(STM32_SYSCLK_MHZ)
+# Variable clock on the 144 MHz profile: 72 MHz unless something holds 144 (cpu_speed.c)
+STM32_CPU_DYNAMIC ?= 0
+$(if $(and $(filter 1,$(STM32_CPU_DYNAMIC)),$(filter 72,$(STM32_SYSCLK_MHZ))),$(error STM32_CPU_DYNAMIC=1 needs STM32_SYSCLK_MHZ=144))
+MCU_DEFS += -DSTM32_CPU_DYNAMIC=$(STM32_CPU_DYNAMIC)
 MCU_DEFS += -DHSE_VALUE=$(HSE_VALUE) -DUSER_VECT_TAB_ADDRESS -DVECT_TAB_OFFSET=$(APP_BASE)u-FLASH_BASE
 # common.ld's CPU-only RAM (CCM: no DMA): zeroed at start-up for RFOUNDRY_CPU_RAM, left alone for _NOINIT
 MCU_DEFS += -DRFOUNDRY_CPU_RAM_SECTION='".ccmbss"' -DRFOUNDRY_CPU_RAM_NOINIT_SECTION='".ccmram"' \

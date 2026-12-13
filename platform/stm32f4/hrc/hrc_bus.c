@@ -21,10 +21,31 @@
 				 BUS_BASE_MHZ - BUS_STEP_CYCLES)
 _Static_assert(BUS_DELAY_NOPS >= BUS_BASE_NOPS, "the HR_C6000 bus runs only at 72 MHz or faster");
 
+#if STM32_SYSCLK_MHZ == 144 && STM32_CPU_DYNAMIC
+// The clock moves between 72 and 144 MHz at run time (cpu_speed.c): each speed gets its own NOP count, so the bus
+// keeps the 72 MHz waveform at both instead of running at half speed when the core slows down
+extern volatile bool stm32_cpu_fast;
+#define BUS_SLOW_NOPS		BUS_BASE_NOPS
+static inline void bus_delay(void)
+{
+	if (stm32_cpu_fast) {
+		__asm volatile (".rept %c0\n\tnop\n\t.endr" : : "i" (BUS_DELAY_NOPS) : "memory");
+	} else {
+		__asm volatile (".rept %c0\n\tnop\n\t.endr" : : "i" (BUS_SLOW_NOPS) : "memory");
+	}
+}
+#define BUS_EXTRA_DELAY()	do { if (stm32_cpu_fast) bus_delay(); } while (0)
+#else
 static inline void bus_delay(void)
 {
 	__asm volatile (".rept %c0\n\tnop\n\t.endr" : : "i" (BUS_DELAY_NOPS) : "memory");
 }
+#if STM32_SYSCLK_MHZ > 72
+#define BUS_EXTRA_DELAY()	bus_delay()
+#else
+#define BUS_EXTRA_DELAY()	do { } while (0)
+#endif
+#endif
 
 static inline void line(GPIO_TypeDef *port, uint16_t pin, bool level)
 {
@@ -54,16 +75,12 @@ static bool cfg_transfer(void *ctx, const uint8_t *hdr, uint8_t hdr_len, const u
 	const stm32_hrc_bus_cfg_t *c = ctx;
 	UBaseType_t mask = portSET_INTERRUPT_MASK_FROM_ISR();
 	line(c->port, c->clk, true);
-#if STM32_SYSCLK_MHZ > 72
 	// Above 72 MHz the call overhead around chip select halves too: one more delay keeps CS high between two
 	// transfers and CS low before the first clock at least as long as at 72 (absent at 72, so that code is unchanged)
-	bus_delay();
-#endif
+	BUS_EXTRA_DELAY();
 	line(c->port, c->cs, false);
 	bus_delay();
-#if STM32_SYSCLK_MHZ > 72
-	bus_delay();
-#endif
+	BUS_EXTRA_DELAY();
 	for (uint8_t i = 0; i < hdr_len; i++) {
 		cfg_byte(c, hdr[i]);
 	}
