@@ -202,11 +202,13 @@ void voice_service(void)
 }
 
 // --- the audio side ---
-static RFOUNDRY_CPU_RAM imbe_dec_state_t d_st;
-static RFOUNDRY_CPU_RAM mbe_params_t d_pr;
-static RFOUNDRY_CPU_RAM mbe_state_t d_ms;
-static RFOUNDRY_CPU_RAM mbe_frame_t d_prev, d_cur;
-static RFOUNDRY_CPU_RAM int32_t d_buf[MBE_BUF_WORDS];
+// The decoder in main RAM, not the CCM: the CCM left over is the RTOS heap (every task stack), and 3.6 KB less there
+// ran the DMR task out of heap during a CPS write (crash log kind 3, 2026-12-13)
+static imbe_dec_state_t d_st;
+static mbe_params_t d_pr;
+static mbe_state_t d_ms;
+static mbe_frame_t d_prev, d_cur;
+static int32_t d_buf[MBE_BUF_WORDS];
 static imbe_mem_t dec;
 
 void voice_audio_reset(void)
