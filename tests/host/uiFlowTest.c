@@ -532,7 +532,7 @@ static const flow_t flows[] = {
 	{ "1 USB serial again: no word", "usbnet:on", "usbnet:off", "hides=IP", 0, false },
 	{ "1 USB network: the PC brings the link up, the arrows appear", "usbnet:on", "usbnet:up", "markafter=IP", 0, false },
 	{ "1 USB network: the link goes down, the arrows go", "usbnet:up", "usbnet:on", "shows=IP nomarkafter=IP", 0, false },
-	{ "1 USB network: SCAN wins the strip's word", "usbnet:on", "ok 6 1", "scanning=1 shows=SCAN hides=IP", 3, false },
+	{ "1 USB network: SCAN wins the strip's word", "usbnet:on", "ok 6 1 1", "scanning=1 shows=SCAN hides=IP", 4, false },
 	{ "1 USB network from Tools: IP", "", "ok 6 4 ok", "usbnet=1 shows=IP", 4, false },
 	{ "2 zone 2 positions away", "", "ok 4 down down ok", "zone=2 screen=home", 5, false },
 	{ "3 one-shot TG, 2nd in picker", "", "tt down ptt", "txid=91 txpriv=0", 3, false },
@@ -700,8 +700,11 @@ static const flow_t flows[] = {
 #if CONFIG_DMR && CONFIG_DMR_PRIVACY
 	{ "10 privacy", "", "quick 6 back", "privacy=1 screen=home", 3, false },
 #endif
-	{ "11 scan start (Tools > Scan)", "", "ok 6 1", "scanning=1", 3, false },
-	{ "11 nuisance skip", "ok 6 1", "ctx 1", "pos=4 scanning=1", 2, false },
+	{ "11 scan start (Tools > Scan)", "", "ok 6 1 1", "scanning=1", 4, false },
+	{ "11 all zones (Tools > Scan > 2)", "", "ok 6 1 2", "scanning=1 toast=Scanning_all_zones screen=home", 4, false },
+	{ "11 all channels (Tools > Scan > 3)", "", "ok 6 1 3", "scanning=1 toast=Scanning_all_channels", 4, false },
+	{ "11 recent stops: empty at first", "", "ok 6 1 5", "screen=scan-log", 4, false },
+	{ "11 nuisance skip", "ok 6 1 1", "ctx 1", "pos=4 scanning=1", 2, false },
 	{ "11 scan stop", "ok 6 1", "back", "scanning=0", 1, false },
 	// Dual watch (docs/ux/dual-watch.md): on in a few presses, PTT on the selected channel, the other one press away
 	{ "11 dual watch: start, B the next channel", "", "quick 7", "dual=1 sel=A pos=3 bpos=4 screen=home", 2, false },
@@ -730,7 +733,7 @@ static const flow_t flows[] = {
 	{ "11 dual watch, two receivers: talk on B", "receivers:2 quick 7 ctx 3 5 ok rxb:9997777,3100,g wait:300 rxbend",
 	  "ctx 1", "dual=1 sel=B last=B uipos=5", 2, false },
 	{ "11 dual watch: long SK2", "quick 7 ctx 3 5 ok back back", "long:user2", "dual=1 sel=A bpos=5", 1, false },
-	{ "11 dual watch: Tools > Scan, a zone scan instead", "quick 7 ctx 3 5 ok", "ok 6 1", "dual=0 scanning=1", 3, false },
+	{ "11 dual watch: Tools > Scan, a zone scan instead", "quick 7 ctx 3 5 ok", "ok 6 1 1", "dual=0 scanning=1", 4, false },
 	{ "11 dual watch: the last B after power off", "quick 7 ctx 3 5 ok back back reboot", "quick 7", "dual=1 sel=A bpos=5",
 	  2, false },
 	// Each pane names its own mode (the strip names the selected one's), every mode the build runs: a VFO pane says
@@ -1411,8 +1414,8 @@ static const flow_t flows[] = {
 	  9, false },
 	{ "S VFO DMR: the mode stays across a channel", "ok 4 up ok quick 4 back ok 4 ok", "ok 4 up ok", "mode=dmr vfo=1", 4,
 	  false },
-	{ "S scan in the VFO: the band", "ok 4 up ok", "ok 6 1", "toast=Scanning_the_band scanning=1", 3, false },
-	{ "S scan on a channel: the zone", "", "ok 6 1", "toast=Scanning_this_zone scanning=1", 3, false },
+	{ "S scan in the VFO: the band", "ok 4 up ok", "ok 6 1 1", "toast=Scanning_the_band scanning=1", 4, false },
+	{ "S scan on a channel: the zone", "", "ok 6 1 1", "toast=Scanning_this_zone scanning=1", 4, false },
 	{ "S USB network on", "", "ok 6 4 ok", "usbnet=1 toast=USB_is_a_network screen=home", 4, false },
 	{ "S USB network off", "ok 6 4 ok", "ok 6 4 ok", "usbnet=0 toast=USB_is_a_serial", 4, false },
 	{ "S message failed text", "", "", "screen=home", 0, false },

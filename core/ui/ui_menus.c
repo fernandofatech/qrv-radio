@@ -7374,7 +7374,7 @@ void ui_crash_tick(uint32_t now_ms)
 
 // Every tool keeps its number on every radio and build, so a key path (OK 6 7: Diagnostics; tests/hil/test_ui.py and the
 // user guide) is the same everywhere. A build without diagnostics skips 7, and one without satellite skips 9.
-enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_BANDS, T_COUNT };
+enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_COUNT };
 
 // A tool this build doesn't have is left out of the list
 static bool tool_shown(uint16_t i)
@@ -7429,7 +7429,7 @@ static void tools_item(uint16_t row, ui_item_t *it)
 	static const tr_id_t names[] = { TRN(WORD_SCAN, "Scan"), TRN(TITLE_POSITION, "Position"), TRN(TITLE_HOTSPOT, "Hotspot"),
 					 TRN(TOOLS_ROW_USB_NETWORK, "USB network"), TRN(TOOLS_ROW_SFR, "Single-freq repeater"),
 					 TRN(TITLE_ROAMING, "Roaming"), TRN(TITLE_DIAGNOSTICS, "Diagnostics"), TRX(WORD_APRS, "APRS"),
-					 TRN(SATELLITE_2, "Satellite"), TRN(TOOLS_ROW_SHARES_RECEIVED, "Zones/Chs Received") , TRN(TITLE_BANDS, "Bands") };
+					 TRN(SATELLITE_2, "Satellite"), TRN(TOOLS_ROW_SHARES_RECEIVED, "Zones/Chs Received") };
 	uint16_t i = tools_row(row);
 	if (i >= T_COUNT)
 		return;
@@ -7507,15 +7507,13 @@ static void tools_select(uint16_t row, bool hold)
 		if (!(feats() & UI_FEAT_SCAN)) {
 			ui_toast(TR(WHY_SCAN_NOT_IN_BUILD, "Scan: not in this build"));
 		} else {
-			ui_go_home();
-			ui_scan_toggle();	// says what scans: the zone, or the band in the VFO (dual watch ends)
+			if (ui_st.scanning) {
+				ui_go_home();
+				ui_scan_toggle();	// stops it where it is
+			} else {
+				ui_push(SCR_SCAN_MENU, 0);	// what to scan: this zone, all zones, all channels, a band
+			}
 		}
-		break;
-	case T_BANDS:
-		if (!(feats() & UI_FEAT_SCAN))
-			ui_toast(TR(WHY_SCAN_NOT_IN_BUILD, "Scan: not in this build"));
-		else
-			ui_push(SCR_BANDS, 0);
 		break;
 	case T_POSITION: ui_push(CONFIG_GPS_SKY ? SCR_GPS : SCR_INFO, INFO_POSITION); break;
 	case T_HOTSPOT: ui_push(SCR_INFO, INFO_HOTSPOT); break;
@@ -9671,10 +9669,172 @@ static void bands_select(uint16_t i, bool hold)
 }
 
 static const ui_scr_def_t bands_screen = {
-	.name = "bands", .flags = SF_LIST | SF_NUMBERED | SF_FIELD, .prefix = TRN(TITLE_BANDS, "Bands"),
+	.name = "bands", .flags = SF_LIST | SF_NUMBERED, .prefix = TRN(TITLE_BANDS, "Bands"),
 	.hint = TRN(BANDS_HINT, "OK scan  Back"),
 	.count = bands_count, .item = bands_item, .select = bands_select,
 };
+
+// ======================= Scan menu (Tools > Scan) and the stops it made =======================
+#if CONFIG_SCAN
+typedef struct {
+	uint32_t ms;
+	uint32_t hz;
+	uint16_t number;	// codeplug channel number, 0: the VFO
+	uint16_t zone;		// the zone it was in (where Go to looks first)
+	char ch[CODEPLUG_NAME_LEN + 1];
+	char who[CODEPLUG_NAME_LEN + 1];	// a DMR caller heard there, "" none yet
+} scanlog_t;
+#define SCANLOG_MAX	12
+static scanlog_t scanlog[SCANLOG_MAX];	// newest first
+static uint8_t scanlog_n;
+
+// Every hold of a zone or VFO scan, and who was talking (DMR) once the call says. True when a row changed
+bool ui_scanlog_poll(const radio_view_t *v, uint32_t now_ms)
+{
+	static uint8_t last_phase = 0xFF;
+	static uint16_t last_ch;
+	static uint32_t last_hz;
+	bool scanning = v->scan == 1 || v->scan == 2;
+	bool hold = scanning && v->scan_phase == 2;	// scan_phase_t SCAN_PH_HOLD
+	bool changed_any = false;
+	uint16_t num = v->vfo ? 0 : v->channel_number;
+	if (hold && (last_phase != 2 || num != last_ch || v->ch.rx_hz != last_hz)) {
+		memmove(&scanlog[1], &scanlog[0], sizeof scanlog[0] * (SCANLOG_MAX - 1u));
+		if (scanlog_n < SCANLOG_MAX)
+			scanlog_n++;
+		scanlog_t *e = &scanlog[0];
+		memset(e, 0, sizeof *e);
+		e->ms = now_ms;
+		e->hz = v->ch.rx_hz;
+		e->number = num;
+		e->zone = v->zone_index;
+		str_copy(e->ch, sizeof e->ch, v->ch.name);
+		last_ch = num;
+		last_hz = v->ch.rx_hz;
+		changed_any = true;
+	}
+#if CONFIG_DMR
+	if (hold && scanlog_n && scanlog[0].who[0] == '\0' && v->dmr.active && v->dmr.call.src != 0) {
+		sbuf_t b;
+		sb_init(&b, scanlog[0].who, sizeof scanlog[0].who);
+		if (v->dmr.call.src_name[0])
+			sb_str(&b, v->dmr.call.src_name);
+		else
+			sb_u32(&b, v->dmr.call.src, 1);
+		changed_any = true;
+	}
+#endif
+	last_phase = scanning ? v->scan_phase : 0xFF;
+	return changed_any;
+}
+
+enum { SM_HERE, SM_ZONES, SM_CHANNELS, SM_BAND, SM_LOG, SM_COUNT };
+
+static uint16_t scanmenu_count(void) { return SM_COUNT; }
+
+static void scanmenu_item(uint16_t i, ui_item_t *it)
+{
+	static const tr_id_t names[] = { TRN(SCAN_ROW_THIS_ZONE, "This zone"), TRN(SCAN_ROW_ALL_ZONES, "All zones"),
+					 TRN(SCAN_ROW_ALL_CHANNELS, "All channels"), TRN(SCAN_ROW_BAND, "A band (VFO)"),
+					 TRN(SCAN_ROW_STOPS, "Recent stops") };
+	if (i >= SM_COUNT)
+		return;
+	str_copy(it->label, sizeof it->label,
+		 i == SM_HERE && ui_view()->vfo ? TR(SCAN_ROW_THIS_BAND, "This band") : tr(names[i]));
+	item_num(it, (uint16_t)(i + 1u));
+	sbuf_t b;
+	sb_init(&b, it->value, sizeof it->value);
+	if (i == SM_LOG && scanlog_n)
+		sb_u32(&b, scanlog_n, 1);
+}
+
+static void scanmenu_select(uint16_t i, bool hold)
+{
+	(void)hold;
+	switch (i) {
+	case SM_HERE:
+		ui_go_home();
+		if (!ui_st.scanning)
+			ui_scan_toggle();	// the zone, or the band in the VFO
+		break;
+	case SM_ZONES:
+	case SM_CHANNELS:
+#if CONFIG_DUAL_WATCH
+		if (ui_st.dual.on)
+			ui_dual_stop();
+#endif
+		ui_svc_scan_wide(i == SM_ZONES ? 1 : 2);
+		ui_st.scanning = true;
+		ui_go_home();
+		ui_toast(i == SM_ZONES ? TR(SCAN_TOAST_ALL_ZONES, "Scanning all zones") :
+			 TR(SCAN_TOAST_ALL_CHANNELS, "Scanning all channels"));
+		break;
+	case SM_BAND:
+		ui_push(SCR_BANDS, 0);
+		break;
+	case SM_LOG:
+		ui_push(SCR_SCAN_LOG, 0);
+		break;
+	default:
+		break;
+	}
+}
+
+static const ui_scr_def_t scan_menu_screen = {
+	.name = "scan-menu", .flags = SF_LIST | SF_NUMBERED | SF_FIELD, .prefix = TRN(WORD_SCAN, "Scan"),
+	.hint = TRN(HINT_1_5_OPEN_BACK, "1-5 open  Back"),
+	.count = scanmenu_count, .item = scanmenu_item, .select = scanmenu_select,
+};
+
+static uint16_t scanlog_count(void) { return scanlog_n; }
+
+static void scanlog_item(uint16_t i, ui_item_t *it)
+{
+	if (i >= scanlog_n)
+		return;
+	const scanlog_t *e = &scanlog[i];
+	sbuf_t b;
+	sb_init(&b, it->label, sizeof it->label);
+	if (e->number) {
+		sb_str(&b, e->ch);
+	} else {
+		uint32_t khz = e->hz / 1000u;
+		sb_u32(&b, khz / 1000u, 1);
+		sb_chr(&b, '.');
+		sb_u32(&b, khz % 1000u, 3);
+	}
+	if (e->who[0]) {
+		sb_chr(&b, ' ');
+		sb_str(&b, e->who);
+	}
+	sbuf_t vb;
+	sb_init(&vb, it->value, sizeof it->value);
+	sb_age(&vb, ui_st.now_ms - e->ms);
+}
+
+static void scanlog_select(uint16_t i, bool hold)
+{
+	(void)hold;
+	if (i >= scanlog_n)
+		return;
+	const scanlog_t *e = &scanlog[i];
+	if (ui_st.scanning) {
+		ui_svc_scan(false);
+		ui_st.scanning = false;
+	}
+	if (!ui_svc_goto_channel(e->number, e->hz, e->zone)) {
+		ui_toast(TR(SCAN_TOAST_NOT_IN_ZONE, "That channel is in no zone"));
+		return;
+	}
+	ui_go_home();
+}
+
+static const ui_scr_def_t scan_log_screen = {
+	.name = "scan-log", .flags = SF_LIST, .prefix = TRN(SCAN_ROW_STOPS, "Recent stops"),
+	.hint = TRN(SCAN_LOG_HINT, "OK go  Back"), .empty = TRN(SCAN_LOG_EMPTY, "No stops yet"),
+	.count = scanlog_count, .item = scanlog_item, .select = scanlog_select,
+};
+#endif
 
 // ======================= Screens with their own drawing =======================
 
@@ -9797,6 +9957,10 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
 	[SCR_INCOMING_CALL] = &incoming_call_screen,
 #endif
 	[SCR_DIAG] = &diag_screen, [SCR_EMERGENCY] = &emergency_screen, [SCR_SCAN] = &scan_screen, [SCR_BANDS] = &bands_screen,
+#if CONFIG_SCAN
+	[SCR_SCAN_MENU] = &scan_menu_screen, [SCR_SCAN_LOG] = &scan_log_screen,
+#endif
+
 #if CONFIG_THERMAL
 	[SCR_OVERHEAT] = &overheat_screen,
 #endif

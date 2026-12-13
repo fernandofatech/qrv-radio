@@ -9953,6 +9953,74 @@ static void test_nxdn_scan(void)
 // opens the FM squelch, so the FM stop (first in the zone) sees each call as a signal: the scan checks the frequency's
 // digital channels in turn and holds on the one whose call it is, never on FM. A plain FM signal (no digital mode
 // heard on any of them) holds the FM stop
+
+// A scan past its zone: all zones (each channel once a round, one in two zones too) and all channels (by number, then
+// back in a real zone), CANCEL back to the start
+static void test_scan_wide(void)
+{
+	setup_codeplug();
+	zones[1].count = 2;
+	zones[1].channels[1] = 2;	// channel 2 in zones Local and Two
+	start();
+	req(RREQ_ZONE, 0);
+	req(RREQ_ZONE_POS, 0);
+	run(50);
+	CHECK(sm.view.zone_index == 0 && sm.view.channel_number == 1);
+	req(RREQ_SCAN, RSCAN_ALL_ZONES);
+	run(20);
+	CHECK(sm.view.scan == SCAN_ZONE && sm.view.scan_wide == 1);
+	// One round: every channel of every zone, none twice, until channel 1 again
+	uint8_t seen[NCH + 1] = { 0 };
+	uint8_t zones_seen = 0;
+	uint16_t last = 1, stops = 0;
+	bool twice = false, round = false;
+	for (int t = 0; t < 4000 && !round; t++) {
+		run(10);
+		uint16_t c = sm.view.channel_number;
+		if (c == last)
+			continue;
+		last = c;
+		if (c == 1) {
+			round = true;
+			break;
+		}
+		stops++;
+		if (c <= NCH) {
+			twice |= seen[c] != 0;
+			seen[c] = 1;
+		}
+		zones_seen |= (uint8_t)(1u << sm.view.zone_index);
+	}
+	CHECK(round && !twice && zones_seen == 0x07);
+	CHECK(seen[2] && seen[6] && seen[7] && seen[8]);
+	CHECK(sm.view.scan == SCAN_ZONE && sm.view.scan_wide == 1);
+	// CANCEL: back to zone Local, position 0
+	run(300);
+	req(RREQ_SCAN, RSCAN_CANCEL);
+	run(20);
+	CHECK(sm.view.scan == 0 && sm.view.scan_wide == 0 && sm.view.zone_index == 0 && sm.view.zone_pos == 0 &&
+	      sm.view.channel_number == 1);
+
+	// All channels: the group is named for its numbers; a stop lands in a real zone that has the channel
+	req(RREQ_SCAN, RSCAN_ALL_CHANNELS);
+	run(20);
+	CHECK(sm.view.scan == SCAN_ZONE && sm.view.scan_wide == 2 && strncmp(sm.view.zone_name, "CH 1-", 5) == 0);
+	memset(seen, 0, sizeof(seen));
+	for (int t = 0; t < 3000; t++) {
+		run(10);
+		if (sm.view.channel_number <= NCH)
+			seen[sm.view.channel_number] = 1;
+	}
+	CHECK(seen[2] && seen[6] && seen[7] && seen[8]);	// channel 3 isn't scannable in every variant
+	while (sm.view.channel_number != 7)
+		run(5);
+	req(RREQ_SCAN, RSCAN_STOP);
+	run(20);
+	CHECK(sm.view.scan == 0 && sm.view.channel_number == 7 && sm.view.zone_index == 2 &&
+	      strcmp(sm.view.zone_name, "Tones") == 0 && zones[2].channels[sm.view.zone_pos] == 7);
+	setup_codeplug();
+}
+
 static void test_scan_every_mode(void)
 {
 	enum { M_FM, M_DMR, M_P25, M_NXDN, M_N };
@@ -10384,6 +10452,7 @@ static void test_nxdn(void)
 	test_nxdn_scan();
 #if CONFIG_P25
 	test_scan_every_mode();
+	test_scan_wide();
 #endif
 #if CONFIG_DUAL_WATCH
 	test_nxdn_dual();

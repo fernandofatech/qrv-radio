@@ -872,8 +872,9 @@ void ui_draw_hint(const char *text, bool toast)
 // with no bitmap. Six flat colors fit the 16-entry palette of a 4 bpp panel. On a 1 bpp panel the hexagon is solid ink
 // with the radio and arcs cut out of it, and a small mark has one arc a side, so the strokes stay a pixel or more
 
-static const color_t ORANGE = RGB565(242, 96, 31), SKY = RGB565(203, 74, 24), CREAM = RGB565(255, 243, 220),
-	BROWN = RGB565(59, 23, 9), AMBER = RGB565(255, 179, 71), PEACH = RGB565(255, 217, 168);
+// QRV's colors on the mark: violet hexagon, deep violet skyline, cyan signal arcs
+static const color_t ORANGE = RGB565(124, 58, 237), SKY = RGB565(76, 29, 149), CREAM = RGB565(255, 243, 220),
+	BROWN = RGB565(30, 16, 60), AMBER = RGB565(255, 179, 71), PEACH = RGB565(80, 230, 255);
 
 static bool in_rrect(int px, int py, int x, int y, int w, int h, int r)
 {
@@ -940,39 +941,42 @@ static void draw_mark(int cx, int cy, int r)
 	}
 }
 
-// The wordmark: "Radio" in the accent color, "Foundry" in the text color, centered; returns its height
+// The wordmark: "QRV" in the accent color, "Radio" in the text color, centered; returns its height
 static int draw_wordmark(const font_t *f, int y)
 {
-	int w1 = gfx_text_width(f, "Radio") + 1, w = w1 + gfx_text_width(f, "Foundry");
+	int w1 = gfx_text_width(f, "QRV") + gfx_text_width(f, " "), w = w1 + gfx_text_width(f, "Radio");
 	int x = (gfx_width() - w) / 2;
-	gfx_text(f, x, y, "Radio", gfx_bpp() == 1 ? ui_col.fg : AMBER);
-	gfx_text(f, x + w1, y, "Foundry", ui_col.fg);
+	gfx_text(f, x, y, "QRV", gfx_bpp() == 1 ? ui_col.fg : PEACH);
+	gfx_text(f, x + w1, y, "Radio", ui_col.fg);
 	return f->h;
 }
 
-// --- The intro (power-on): a jump through the stars, then the owner's call sign and name from the boot text ---
-static void intro_line(int x0, int y0, int x1, int y1, color_t c)
+#ifndef QRV_EDITION
+#define QRV_EDITION	"QRV 1.0"	// the edition's own number, shown with the build (Makefile QRV_EDITION=)
+#endif
+
+// A pseudo-random number per (seed, i): the same every frame, so a flicker is a choice, not noise
+static uint32_t intro_rand(uint32_t seed, uint32_t i)
 {
-	int dx = x1 > x0 ? x1 - x0 : x0 - x1, sx = x0 < x1 ? 1 : -1;
-	int dy = y1 > y0 ? y0 - y1 : y1 - y0, sy = y0 < y1 ? 1 : -1;
-	int e = dx + dy;
-	for (int n = 0; n < 400; n++) {
-		gfx_pixel(x0, y0, c);
-		if (x0 == x1 && y0 == y1)
-			break;
-		int e2 = 2 * e;
-		if (e2 >= dy) {
-			e += dy;
-			x0 += sx;
-		}
-		if (e2 <= dx) {
-			e += dx;
-			y0 += sy;
-		}
-	}
+	uint32_t x = seed * 2654435761u ^ (i + 0x9E3779B9u) * 40503u;
+	x ^= x >> 15;
+	x *= 2246822519u;
+	return x ^ (x >> 13);
 }
 
-// One frame of the intro at ms since power-on; returns false once the intro has finished (UI_INTRO_MS)
+// Text drawn three times, magenta left and cyan right of white: a broken-signal logo. off: the split in pixels
+static void intro_glitch_text(const font_t *f, int x, int y, const char *s, int off)
+{
+	if (off) {
+		gfx_text(f, x - off, y, s, RGB565(255, 40, 200));
+		gfx_text(f, x + off, y, s, RGB565(40, 230, 255));
+	}
+	gfx_text(f, x, y, s, RGB565(255, 255, 255));
+}
+
+// One frame of the intro at ms since power-on; returns false once the intro has finished (UI_INTRO_MS). Three acts:
+// a boot terminal typing out the edition, the build and what the radio speaks; a spectrum of bars that jump like a
+// band full of signals under a glitched QRV; then the owner's call and name with the edition and the build
 bool ui_draw_intro(uint32_t ms, const char *version, const char *line1, const char *line2)
 {
 	int w = gfx_width(), h = gfx_height();
@@ -980,56 +984,123 @@ bool ui_draw_intro(uint32_t ms, const char *version, const char *line1, const ch
 	if (gfx_bpp() == 1 || ms >= UI_INTRO_MS)
 		return false;
 	gfx_clear(RGB565(0, 0, 0));
-	int cx = w / 2, cy = h / 2 - h / 10;
-	// Stars: 48 of them on fixed rays; they speed up into streaks during the jump, then settle as a still field
-	const uint32_t jump = 1300;
-	uint32_t t = ms < jump ? ms : jump;
-	for (int i = 0; i < 48; i++) {
-		uint32_t r0 = (uint32_t)i * 2654435761u;
-		int ang = (int)(r0 >> 8) & 1023;			// 0..1023 = one turn
-		int base = 4 + (int)((r0 >> 20) % 60);		// where the star sits at rest, % of the half-diagonal
-		// cos / sin from a quarter-wave table (Q8)
-		static const uint8_t q[17] = { 0, 25, 50, 74, 98, 121, 142, 162, 181, 198, 213, 226, 237, 245, 251, 255, 255 };
-		int a = ang & 255, quad = ang >> 8;
-		int sn = q[(a * 16) / 256], cs = q[16 - (a * 16) / 256];
-		int vx = quad == 0 ? cs : quad == 1 ? -sn : quad == 2 ? -cs : sn;
-		int vy = quad == 0 ? sn : quad == 1 ? cs : quad == 2 ? -sn : -cs;
-		int half = (w > h ? w : h) * 3 / 4;
-		// distance grows with the square of time during the jump: a streak from r_in to r_out
-		int k = (int)((t * t) / (jump * jump / 100u));		// 0..100
-		int r_out = (base + k * (130 - base) / 100) * half / 100;
-		int r_in = ms < jump ? r_out - (k * k / 100) * half / 300 - 1 : r_out;
-		if (ms >= jump) {	// settled: back to a still field around the title
-			r_out = r_in = base * half / 100;
-		}
-		color_t c = (i % 3 == 0) ? RGB565(120, 180, 255) : (i % 3 == 1) ? RGB565(255, 255, 255) : RGB565(255, 220, 140);
-		int x1 = cx + vx * r_out / 256, y1 = cy + vy * r_out / 256;
-		int x0 = cx + vx * (r_in > 0 ? r_in : 0) / 256, y0 = cy + vy * (r_in > 0 ? r_in : 0) / 256;
-		if (ms >= jump && (x1 < 0 || y1 < 0 || x1 >= w || y1 >= h))
-			continue;
-		intro_line(x0, y0, x1, y1, ms >= jump ? (i % 2 ? RGB565(90, 90, 120) : RGB565(160, 160, 190)) : c);
-	}
-	if (ms < jump - 200)
-		return true;
-	// The title: the call sign large in amber (boot text line 1), the name below (line 2), the radio's name, version
 	const char *call = line1 != NULL && line1[0] ? line1 : "QRV";
 	const char *name = line2 != NULL ? line2 : "";
+	const color_t green = RGB565(80, 255, 120), dim = RGB565(30, 110, 50);
+	const uint32_t act2 = 1200, act3 = 2100;
+
+	if (ms < act2) {
+		// Act 1: the terminal. Each line types at 1 character per 12 ms once the one above is done
+		const font_t *f = L->tiny;
+		char lines[6][32];
+		sbuf_t b;
+		sb_init(&b, lines[0], sizeof lines[0]);
+		sb_str(&b, "> QRV RADIO // ");
+		sb_str(&b, TR(INTRO_HACKED_SHORT, "HACKED"));
+		sb_init(&b, lines[1], sizeof lines[1]);
+		sb_str(&b, "> ");
+		sb_str(&b, QRV_EDITION);
+		sb_chr(&b, ' ');
+		sb_str(&b, call);
+		sb_init(&b, lines[2], sizeof lines[2]);
+		sb_str(&b, "> fw ");
+		sb_str(&b, version != NULL ? version : "?");
+		str_copy(lines[3], sizeof lines[3], "> FM DMR YSF P25 NXDN M17");
+		str_copy(lines[4], sizeof lines[4], "> RF..OK  AMBE..OK  C2..OK");
+		str_copy(lines[5], sizeof lines[5], "> READY_");
+		for (int sy = 0; sy < h; sy += 3)	// scanlines under the text
+			gfx_hline(0, sy, w, RGB565(0, 18, 6));
+		if (gfx_text_width(L->small, lines[3]) <= w - 4 && 6 * (L->small->h + 1) + 2 <= h)
+			f = L->small;	// the larger face where six lines of it fit
+		uint32_t budget = ms / 12u;
+		int y = 2;
+		for (int i = 0; i < 6 && y + f->h <= h; i++) {
+			size_t n = strlen(lines[i]);
+			char part[32];
+			size_t k = budget < n ? budget : n;
+			memcpy(part, lines[i], k);
+			part[k] = '\0';
+			gfx_text(f, 2, y, part, i == 0 ? RGB565(40, 230, 255) : green);
+			if (k < n) {	// the cursor where it types
+				if ((ms / 120u) % 2u == 0u)
+					gfx_fill(2 + gfx_text_width(f, part), y, f->w ? f->w : 4, f->h, green);
+				break;
+			}
+			budget -= (uint32_t)n;
+			y += f->h + 1;
+		}
+		// now and then, a torn band
+		if ((ms / 70u) % 6u == 0u) {
+			uint32_t r = intro_rand(ms / 70u, 1);
+			int by = (int)(r % (uint32_t)h), bh = 2 + (int)((r >> 8) % 4u);
+			gfx_fill(0, by, w, bh, (r >> 16) & 1u ? RGB565(255, 40, 200) : RGB565(40, 230, 255));
+		}
+		(void)dim;
+		return true;
+	}
+
+	if (ms < act3) {
+		// Act 2: a band full of signals. Bars rise from the bottom, peaks drift, a cursor sweeps the band
+		uint32_t t = ms - act2;
+		int bars = w / 5, base = h - 2, top = h / 2;
+		for (int i = 0; i < bars; i++) {
+			uint32_t r = intro_rand(t / 90u, (uint32_t)i);
+			int peak = (int)((intro_rand(7, (uint32_t)i) % 5u) == 0u ? 85 : 25);	// a few channels busy
+			int lvl = peak + (int)(r % 30u);
+			int bh = (base - top) * lvl / 100 * (int)(t < 400 ? t : 400) / 400;
+			color_t c = lvl > 80 ? RGB565(255, 80, 60) : lvl > 50 ? RGB565(255, 200, 40) : RGB565(60, 200, 120);
+			gfx_fill(i * 5 + 1, base - bh, 4, bh, c);
+		}
+		int sweep = (int)(t * (uint32_t)w / (act3 - act2));
+		gfx_vline(sweep, top - 6, base - top + 6, RGB565(255, 255, 255));
+		const font_t *lf = L->large;
+		const char *logo = "QRV";
+		int lx = (w - gfx_text_width(lf, logo)) / 2, ly = top / 2 - lf->h / 2;
+		int off = (t / 60u) % 4u == 0u ? 2 : (t / 60u) % 7u == 0u ? 3 : 1;
+		intro_glitch_text(lf, lx, ly, logo, t > 700 ? 0 : off);
+		const char *tag = TR(INTRO_HACKED, "hacked edition");
+		gfx_text(L->tiny, (w - gfx_text_width(L->tiny, tag)) / 2, ly + lf->h + 1, tag, RGB565(255, 40, 200));
+		return true;
+	}
+
+	// Act 3: the owner. A slow star field, the card sliding in from the left, the edition and the build
+	uint32_t t = ms - act3;
+	for (int i = 0; i < 40; i++) {
+		uint32_t r = intro_rand(3, (uint32_t)i);
+		int sx = (int)((r % (uint32_t)w + t / (8u + (r >> 28))) % (uint32_t)w);
+		int sy = (int)((r >> 10) % (uint32_t)h);
+		gfx_pixel(sx, sy, (r >> 5) & 1u ? RGB565(90, 90, 130) : RGB565(170, 170, 210));
+	}
 	const font_t *cf = gfx_text_width(L->large, call) <= w - 4 ? L->large : L->medium;
 	const font_t *nf = gfx_text_width(L->medium, name) <= w - 4 ? L->medium : L->small;
 	int y = h / 2 - cf->h + 2;
-	// a soft panel behind the text so the stars don't run through it
+	int slide = t < 250 ? (int)(250 - t) * w / 250 : 0;
 	gfx_fill(0, y - 6, w, cf->h + nf->h + 14, RGB565(8, 12, 30));
 	gfx_hline(0, y - 6, w, RGB565(255, 200, 40));
 	gfx_hline(0, y + cf->h + nf->h + 7, w, RGB565(255, 200, 40));
-	gfx_text(cf, (w - gfx_text_width(cf, call)) / 2, y, call, RGB565(255, 200, 40));
+	gfx_text(cf, (w - gfx_text_width(cf, call)) / 2 - slide, y, call, RGB565(255, 200, 40));
 	y += cf->h + 2;
 	if (name[0])
-		gfx_text(nf, (w - gfx_text_width(nf, name)) / 2, y, name, RGB565(255, 255, 255));
-	const char *brand = "QRV RADIO";
-	gfx_text(L->small, (w - gfx_text_width(L->small, brand)) / 2, h - L->small->h - L->tiny->h - 2, brand,
-		RGB565(80, 208, 208));
-	if (version != NULL)
-		gfx_text(L->tiny, (w - gfx_text_width(L->tiny, version)) / 2, h - L->tiny->h, version, RGB565(120, 120, 120));
+		gfx_text(nf, (w - gfx_text_width(nf, name)) / 2 + slide, y, name, RGB565(255, 255, 255));
+	// The edition chip above the card
+	const char *tag = TR(INTRO_HACKED, "hacked edition");
+	int tw = gfx_text_width(L->tiny, tag) + 6, ty = h / 2 - cf->h - 6 - L->tiny->h - 4;
+	if (ty >= 0) {
+		gfx_fill((w - tw) / 2, ty, tw, L->tiny->h + 2, RGB565(200, 30, 160));
+		gfx_text(L->tiny, (w - tw) / 2 + 3, ty + 1, tag, RGB565(255, 255, 255));
+	}
+	// Footer: the edition with the build, then where it comes from
+	char foot[48];
+	sbuf_t b;
+	sb_init(&b, foot, sizeof foot);
+	sb_str(&b, QRV_EDITION);
+	if (version != NULL && version[0]) {
+		sb_chr(&b, ' ');
+		sb_str(&b, version);
+	}
+	const char *based = TR(INTRO_BASED, "based on RadioFoundry");
+	gfx_text(L->tiny, (w - gfx_text_width(L->tiny, foot)) / 2, h - 2 * L->tiny->h - 1, foot, RGB565(80, 208, 208));
+	gfx_text(L->tiny, (w - gfx_text_width(L->tiny, based)) / 2, h - L->tiny->h, based, RGB565(110, 110, 110));
 	return true;
 }
 
@@ -1039,7 +1110,7 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
 	const ui_layout_t *L = &ui_layout;
 	gfx_clear(ui_col.bg);
 
-	const char *word = "RadioFoundry";
+	const char *word = "QRV Radio";
 	const font_t *wf = gfx_text_width(L->large, word) <= w - 4 ? L->large :
 		gfx_text_width(L->medium, word) <= w - 4 ? L->medium : L->small;
 	// The owner's lines (the CPS boot text): as large as fits, never dropped

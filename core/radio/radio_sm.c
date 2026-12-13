@@ -4904,12 +4904,19 @@ static bool scan_listens(const channel_t *ch, uint16_t number)
 	return true;
 }
 
+static bool bit_get(const uint8_t *b, uint16_t n) { return n >= 1u && n <= CODEPLUG_CHANNELS_MAX && (b[(n - 1u) / 8u] & (1u << ((n - 1u) % 8u))); }
+static void bit_set(uint8_t *b, uint16_t n) { if (n >= 1u && n <= CODEPLUG_CHANNELS_MAX) b[(n - 1u) / 8u] |= (uint8_t)(1u << ((n - 1u) % 8u)); }
+
 static bool scan_usable(uint16_t pos, void *ctx)
 {
 	const radio_sm_t *sm = ctx;
 	channel_t ch;
-	return pos < sm->zone.count && channel_read(sm->zone.channels[pos], &ch) && !ch.scan_skip &&
-	       scan_listens(&ch, sm->zone.channels[pos]);
+	if (pos >= sm->zone.count)
+		return false;
+	uint16_t n = sm->zone.channels[pos];
+	if (sm->scan_wide && (bit_get(sm->scan_seen, n) || bit_get(sm->scan_mute, n)))
+		return false;	// stopped on this round already (another zone has it too), or skipped
+	return channel_read(n, &ch) && !ch.scan_skip && scan_listens(&ch, n);
 }
 
 // Dual watch (SCAN_DUAL): the receiver alternates between two channels, dual[0] and dual[1], skip flags ignored. With
@@ -5310,7 +5317,10 @@ static void rx2_release(radio_sm_t *sm) { (void)sm; }
 static void scan_publish(radio_sm_t *sm)
 {
 	const scan_t *sc = &sm->scan;
-	if (sm->view.scan != sc->kind || sm->view.scan_phase != sc->phase || sm->view.scan_skipped != sc->skipped) {
+	uint8_t wide = sc->kind == SCAN_ZONE ? sm->scan_wide : 0;
+	if (sm->view.scan != sc->kind || sm->view.scan_phase != sc->phase || sm->view.scan_skipped != sc->skipped ||
+	    sm->view.scan_wide != wide) {
+		sm->view.scan_wide = wide;
 		sm->view.scan = sc->kind;
 		sm->view.scan_phase = sc->phase;
 		sm->view.scan_skipped = sc->skipped;
@@ -5318,6 +5328,146 @@ static void scan_publish(radio_sm_t *sm)
 		sm->view.scan_synced = (uint16_t)sc->stats_synced;
 		changed(sm);
 	}
+}
+
+// --- A zone scan past its zone (RSCAN_ALL_ZONES, RSCAN_ALL_CHANNELS) ---
+static uint16_t wide_sources(const radio_sm_t *sm)
+{
+	if (sm->scan_wide == 1)
+		return codeplug_zone_count();
+	return (uint16_t)((codeplug_channel_count() + CODEPLUG_ZONE_MAX - 1u) / CODEPLUG_ZONE_MAX);
+}
+
+static char *put_u16(char *p, uint16_t v)
+{
+	char t[6];
+	int n = 0;
+	do {
+		t[n++] = (char)('0' + v % 10u);
+		v /= 10u;
+	} while (v);
+	while (n)
+		*p++ = t[--n];
+	return p;
+}
+
+// Source k as a zone: zone k, or channel numbers k * CODEPLUG_ZONE_MAX + 1 on, named for them ("CH 81-160")
+static bool wide_source(const radio_sm_t *sm, uint16_t k, zone_t *z)
+{
+	if (sm->scan_wide == 1)
+		return read_zone(k, z);
+	uint16_t total = codeplug_channel_count(), first = (uint16_t)(k * CODEPLUG_ZONE_MAX + 1u);
+	if (first > total)
+		return false;
+	memset(z, 0, sizeof(*z));
+	uint16_t n = 0;
+	for (uint16_t c = first; c <= total && n < CODEPLUG_ZONE_MAX; c++)
+		z->channels[n++] = c;
+	z->count = n;
+	char *q = z->name;
+	*q++ = 'C';
+	*q++ = 'H';
+	*q++ = ' ';
+	q = put_u16(q, first);
+	*q++ = '-';
+	q = put_u16(q, (uint16_t)(first + n - 1u));
+	*q = '\0';
+	return true;
+}
+
+// Make source k the scan's zone; its sweep starts at its first position
+static bool wide_load(radio_sm_t *sm, uint16_t k)
+{
+	zone_t z;
+	sm->scan_wide_src = k;
+	if (!wide_source(sm, k, &z) || z.count == 0)
+		return false;
+	set_zone(sm, sm->scan_wide == 1 ? k : sm->scan_origin_zone, &z);
+	sm->scan.sweep_pos = (uint16_t)(z.count - 1u);	// scan_next_pos looks from the one after it: position 0
+	memset(sm->scan.skip, 0, sizeof(sm->scan.skip));	// nuisance by position is per zone; scan_mute keeps them
+	sm->scan_wide_fresh = true;
+	return true;
+}
+
+// The next stop of a wide scan: on in this source, else the next sources in turn (a round back at the first lets
+// every channel stop again). False when none of them has a channel to stop on
+static bool wide_step(radio_sm_t *sm, uint32_t now_ms)
+{
+	scan_t *sc = &sm->scan;
+	uint16_t nsrc = wide_sources(sm);
+	bool here = true;	// the zone in sm->zone is source scan_wide_src
+	for (uint32_t tries = 0; nsrc != 0 && tries <= 2u * nsrc + 1u; tries++) {
+		if (here) {
+			uint16_t prev = sc->sweep_pos;
+			int pos = scan_next_pos(sc, sm->zone.count, scan_usable, sm);
+			channel_t ch;
+			if (pos >= 0 && (sm->scan_wide_fresh || pos > prev) && channel_read(sm->zone.channels[pos], &ch)) {
+				sm->scan_wide_fresh = false;
+				bit_set(sm->scan_seen, sm->zone.channels[pos]);
+				set_channel(sm, (uint16_t)pos, &ch);
+				tune(sm, now_ms);
+				return true;
+			}
+		}
+		uint16_t k = (uint16_t)((sm->scan_wide_src + 1u) % nsrc);
+		if (k == sm->scan_wide_first)
+			memset(sm->scan_seen, 0, sizeof(sm->scan_seen));	// a round ends
+		here = wide_load(sm, k);
+	}
+	return false;
+}
+
+// Start a wide scan from the current channel: the round begins in its source, after it
+static void wide_begin(radio_sm_t *sm)
+{
+	memset(sm->scan_seen, 0, sizeof(sm->scan_seen));
+	memset(sm->scan_mute, 0, sizeof(sm->scan_mute));
+	sm->scan_origin_zone = sm->view.zone_index;
+	if (sm->scan_wide == 1) {
+		sm->scan_wide_src = sm->scan_wide_first = sm->view.zone_index;
+		sm->scan.sweep_pos = sm->view.zone_pos;
+	} else {
+		uint16_t c = sm->view.channel_number ? (uint16_t)(sm->view.channel_number - 1u) : 0u;
+		sm->scan_wide_first = (uint16_t)(c / CODEPLUG_ZONE_MAX);
+		wide_load(sm, sm->scan_wide_first);
+		sm->scan.sweep_pos = (uint16_t)(c % CODEPLUG_ZONE_MAX);
+	}
+	sm->scan_wide_fresh = false;
+	bit_set(sm->scan_seen, sm->view.channel_number);
+}
+
+// Back to the zone and channel the wide scan started on
+static void wide_restore(radio_sm_t *sm, uint32_t now_ms)
+{
+	zone_t z;
+	channel_t ch;
+	uint16_t p = sm->scan.origin_pos;
+	if (read_zone(sm->scan_origin_zone, &z) && p < z.count && channel_read(z.channels[p], &ch)) {
+		set_zone(sm, sm->scan_origin_zone, &z);
+		set_channel(sm, p, &ch);
+		tune(sm, now_ms);
+	}
+}
+
+// An all-channels scan ended on a channel: the first zone that holds it, else back where it started
+static void wide_land(radio_sm_t *sm, uint32_t now_ms)
+{
+	uint16_t num = sm->view.channel_number, zones = codeplug_zone_count();
+	zone_t z;
+	channel_t ch;
+	for (uint16_t i = 0; i < zones; i++) {
+		if (!read_zone(i, &z))
+			continue;
+		for (uint16_t p = 0; p < z.count; p++) {
+			if (z.channels[p] == num && channel_read(num, &ch)) {
+				set_zone(sm, i, &z);
+				set_channel(sm, p, &ch);
+				tune(sm, now_ms);
+				return;
+			}
+		}
+	}
+	wide_restore(sm, now_ms);
 }
 
 // End the scan: stay where it is, or (cancel) go back to where it started
@@ -5355,6 +5505,8 @@ static void scan_stop(radio_sm_t *sm, bool cancel, uint32_t now_ms)
 				vfo_set_hz(sm, sc->origin_hz);
 				tune(sm, now_ms);
 			}
+		} else if (sm->scan_wide) {
+			wide_restore(sm, now_ms);
 		} else if (sm->view.zone_pos != sc->origin_pos) {
 			channel_t ch;
 			if (channel_read(sm->zone.channels[sc->origin_pos], &ch)) {
@@ -5362,7 +5514,10 @@ static void scan_stop(radio_sm_t *sm, bool cancel, uint32_t now_ms)
 				tune(sm, now_ms);
 			}
 		}
+	} else if (kind == SCAN_ZONE && sm->scan_wide == 2) {
+		wide_land(sm, now_ms);	// a group of channel numbers is no zone: the real one that has the channel
 	}
+	sm->scan_wide = 0;
 #if CONFIG_DMR
 	// A scan with digital monitor leaves it on, latched on the channel it ends on (the stack still hears all)
 	sm->scan_hear_all = false;
@@ -5474,6 +5629,11 @@ static bool scan_step(radio_sm_t *sm, uint32_t now_ms)
 		}
 		vfo_set_hz(sm, hz);
 		tune(sm, now_ms);
+	} else if (sm->scan_wide) {
+		if (!wide_step(sm, now_ms)) {
+			scan_stop(sm, false, now_ms);
+			return false;
+		}
 	} else {
 		int pos = scan_next_pos(sc, sm->zone.count, scan_usable, sm);
 		channel_t ch;
@@ -5502,7 +5662,7 @@ static void scan_config(const radio_sm_t *sm, uint8_t kind, scan_cfg_t *cfg)
 	cfg->hold_ms = (uint16_t)(sm->set.scan_hold_s * 1000u);
 	cfg->delay_ms = sm->set.scan_delay_ms;
 	cfg->resume = sm->set.scan_resume;
-	cfg->priority = sm->set.scan_priority;
+	cfg->priority = sm->set.scan_priority && !sm->scan_wide;	// the start channel is in one zone of many
 	if (kind == SCAN_DUAL && cfg->resume == SCAN_RESUME_STOP) {
 		cfg->resume = SCAN_RESUME_CARRIER;	// a signal holds dual watch; it doesn't end it
 	}
@@ -5558,7 +5718,9 @@ static void scan_start(radio_sm_t *sm, uint8_t kind, uint32_t lo_hz, uint32_t hi
 	sc->lo_hz = lo_hz;
 	sc->hi_hz = hi_hz;
 	scan_begin(sc, kind, &cfg, now_ms);
-	if (kind != SCAN_VFO) {
+	if (kind == SCAN_ZONE && sm->scan_wide) {
+		wide_begin(sm);
+	} else if (kind != SCAN_VFO) {
 		// Nothing to scan when no other channel qualifies
 		scan_t probe = *sc;
 		int next = scan_next_pos(&probe, sm->zone.count, scan_usable, sm);
@@ -5902,6 +6064,16 @@ static void scan_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms
 	case RSCAN_VFO:
 		scan_start(sm, SCAN_VFO, 0, 0, now_ms);
 		break;
+	case RSCAN_ALL_ZONES:
+	case RSCAN_ALL_CHANNELS:
+		if (scan_on(&sm->scan))
+			scan_stop_asked(sm, false, now_ms);
+		sm->scan_wide = req->arg == RSCAN_ALL_ZONES ? 1 : 2;
+		scan_start(sm, SCAN_ZONE, 0, 0, now_ms);
+		if (!scan_on(&sm->scan))
+			sm->scan_wide = 0;
+		scan_publish(sm);
+		break;
 	case RSCAN_DUAL: {
 		// The current channel (selected) and position arg2 of the current zone
 		radio_dual_ref_t ref[2] = {
@@ -5922,6 +6094,8 @@ static void scan_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms
 		if (scan_on(&sm->scan) && !dual_running(sm)) {	// dual watch: both channels were picked
 			bool ok = sm->scan.kind == SCAN_VFO ? scan_nuisance_hz(&sm->scan, sm->view.ch.rx_hz)
 				: scan_nuisance_pos(&sm->scan, sm->view.zone_pos);
+			if (sm->scan_wide)
+				bit_set(sm->scan_mute, sm->view.channel_number);	// in every zone, every round
 			if (ok) {
 				scan_step(sm, now_ms);
 			}

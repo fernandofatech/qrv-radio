@@ -452,7 +452,7 @@ uint8_t debuglink_radio_feature_op(uint8_t op, const uint8_t *a, uint16_t len)
 			radio_req_dual(vfos, 0);
 			return DL_ST_OK;
 		}
-		if (len < 1 || a[0] > RSCAN_TOGGLE) {
+		if (len < 1 || a[0] > RSCAN_ALL_CHANNELS) {
 			return DL_ST_BAD_ARG;
 		}
 		if (!CONFIG_SCAN) {
