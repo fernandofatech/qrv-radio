@@ -2445,7 +2445,16 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 			sb_str(&b, TR(PART_OF, " of "));	// the time-out
 			sb_mmss(&b, v->tot_s);
 		}
-		call_line(L->small, y, buf, ui_col.fg);
+		y = call_line(L->small, y, buf, ui_col.fg);
+		if (v->tot_s && gfx_bpp() > 1 && y + 6 <= L->hint_y) {
+			// The time-out as a bar: green, amber in the last 20 %, red in the last 10 %
+			uint32_t el = v->tx_elapsed_ms / 1000u, tot = v->tot_s;
+			int bw = w - 2, fill = (int)((el >= tot ? tot : el) * (uint32_t)bw / tot);
+			color_t c = el * 10u >= tot * 9u ? ui_col.tx : el * 10u >= tot * 8u ? ui_col.warn : ui_col.rx;
+			gfx_rect(0, y + 1, w, 5, ui_col.line);
+			if (fill > 0)
+				gfx_fill(1, y + 2, fill, 3, c);
+		}
 		ui_draw_hint(d->state == RDMR_TX_ENDING ? TR(CALL_HINT_FINISHING, "Finishing the call") :
 			TR(CALL_HINT_RELEASE_PTT, "Release PTT to stop"), false);
 		return;
