@@ -167,7 +167,11 @@ bool ui_svc_scan(bool on);			// on: the zone (in the VFO: the band); off: stop w
 bool ui_svc_band_scan(uint32_t lo_hz, uint32_t hi_hz, uint32_t step_hz);
 // Speak text (CONFIG_VOICE_PROMPTS): the whole phrase if the pack has it, else word by word; cuts what is playing
 void ui_svc_speak(const char *text);
-bool ui_svc_scan_skip(void);			// nuisance delete of the channel that stopped the scan
+bool ui_svc_scan_skip(void);
+bool ui_svc_scan_wide(uint8_t wide);		// 1: every zone in turn, 2: every channel by number (leaves the VFO)
+bool ui_svc_goto_channel(uint16_t number, uint32_t hz, uint16_t from_zone);	// channel number (0: the VFO at hz),
+						// in the first zone from from_zone that has it; false when none does
+			// nuisance delete of the channel that stopped the scan
 // Dual watch (docs/ux/dual-watch.md): two channels, each a channel of any zone or the VFO. ref[sel] is the selected
 // one: PTT transmits on it (and the watch goes on after), keys and quick settings act on it. NULL refs stop the
 // watch on the selected one. False: the radio can't watch this pair (today's radio core: two channels of one zone)

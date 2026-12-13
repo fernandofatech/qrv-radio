@@ -380,6 +380,13 @@ typedef struct {
 	uint16_t scan_twin_fm;
 	uint16_t scan_fm_heard;
 	bool scan_twin_digital;
+	// A zone scan past its zone (RSCAN_ALL_ZONES / ALL_CHANNELS): the reach (view.scan_wide), the source being swept (a
+	// zone index, or a group of channel numbers), the one the round began on, the zone and position to go back to, and
+	// the channels already stopped on this round and the ones skipped until the scan ends (bit per channel number)
+	uint8_t scan_wide;
+	bool scan_wide_fresh;
+	uint16_t scan_wide_src, scan_wide_first, scan_origin_zone;
+	uint8_t scan_seen[CODEPLUG_CHANNELS_MAX / 8], scan_mute[CODEPLUG_CHANNELS_MAX / 8];
 #if CONFIG_DUAL_WATCH
 	bool rx2_on;			// the second receiver (board.rx2) holds the other channel; the main one stays on dual_sel
 	// Each channel's changes for now (P7), kept while the receiver is on the other one: a hop reloads the channel

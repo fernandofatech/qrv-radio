@@ -2783,6 +2783,10 @@ bool ui_app_tick(const radio_view_t *v, uint32_t now_ms)
 	if (ui_dual_tick(v, now_ms))
 		dirty = true;
 #endif
+#if CONFIG_SCAN
+	if (ui_scanlog_poll(v, now_ms))
+		dirty = true;
+#endif
 	if (scanning != ui_st.scanning && (ui_svc_features() & UI_FEAT_SCAN)) {
 		ui_st.scanning = scanning;
 		dirty = true;

@@ -2281,8 +2281,22 @@ bool ui_svc_save_channel(void)
 bool ui_svc_scan(bool on)
 {
 	view.scan = on ? (view.vfo ? 2 : 1) : 0;	// scan_kind_t: zone, VFO
+	view.scan_wide = 0;
 	changed();
 	return true;
+}
+bool ui_svc_scan_wide(uint8_t wide)
+{
+	view.vfo = false;
+	view.scan = 1;
+	view.scan_wide = wide;
+	changed();
+	return true;
+}
+bool ui_svc_goto_channel(uint16_t number, uint32_t hz, uint16_t from_zone)
+{
+	(void)hz; (void)from_zone;
+	return number != 0;
 }
 void ui_svc_speak(const char *text)
 {

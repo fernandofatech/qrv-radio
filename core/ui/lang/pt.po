@@ -3748,11 +3748,6 @@ msgid " open  Back"
 msgstr " abrir  Voltar"
 
 #: core/ui/ui_menus.c
-msgctxt "TITLE_BANDS"
-msgid "Bands"
-msgstr "Bandas"
-
-#: core/ui/ui_menus.c
 msgctxt "TOOLS_ROW_USB_NETWORK"
 msgid "USB network"
 msgstr "Rede USB"
@@ -4843,9 +4838,74 @@ msgid "All UHF"
 msgstr "Todo UHF"
 
 #: core/ui/ui_menus.c
+msgctxt "TITLE_BANDS"
+msgid "Bands"
+msgstr "Bandas"
+
+#: core/ui/ui_menus.c
 msgctxt "BANDS_HINT"
 msgid "OK scan  Back"
 msgstr "OK varre  Voltar"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_THIS_ZONE"
+msgid "This zone"
+msgstr "Esta zona"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_ALL_ZONES"
+msgid "All zones"
+msgstr "Todas as zonas"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_ALL_CHANNELS"
+msgid "All channels"
+msgstr "Todos os canais"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_BAND"
+msgid "A band (VFO)"
+msgstr "Uma banda (VFO)"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_STOPS"
+msgid "Recent stops"
+msgstr "Paradas recentes"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_ROW_THIS_BAND"
+msgid "This band"
+msgstr "Esta banda"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_TOAST_ALL_ZONES"
+msgid "Scanning all zones"
+msgstr "Varrendo todas as zonas"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_TOAST_ALL_CHANNELS"
+msgid "Scanning all channels"
+msgstr "Varrendo todos os canais"
+
+#: core/ui/ui_menus.c
+msgctxt "HINT_1_5_OPEN_BACK"
+msgid "1-5 open  Back"
+msgstr "1-5 abrir  Voltar"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_TOAST_NOT_IN_ZONE"
+msgid "That channel is in no zone"
+msgstr "Canal fora de qualquer zona"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_LOG_HINT"
+msgid "OK go  Back"
+msgstr "OK ir  Voltar"
+
+#: core/ui/ui_menus.c
+msgctxt "SCAN_LOG_EMPTY"
+msgid "No stops yet"
+msgstr "Nenhuma parada ainda"
 
 #: core/ui/ui_menus.c
 msgctxt "LANG_VALUE_IN_USE"
@@ -5221,6 +5281,21 @@ msgstr "ROAM"
 msgctxt "TOP_CHIP_MON"
 msgid "MON"
 msgstr "MON"
+
+#: core/ui/ui_screens.c
+msgctxt "INTRO_HACKED_SHORT"
+msgid "HACKED"
+msgstr "HACKEADA"
+
+#: core/ui/ui_screens.c
+msgctxt "INTRO_HACKED"
+msgid "hacked edition"
+msgstr "edição hackeada"
+
+#: core/ui/ui_screens.c
+msgctxt "INTRO_BASED"
+msgid "based on RadioFoundry"
+msgstr "base RadioFoundry"
 
 #: core/ui/ui_screens.c
 msgctxt "DSTAR_UR_LINK"

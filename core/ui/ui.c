@@ -157,6 +157,8 @@ static void ui_task(void *arg)
 #endif
 				fanfare = true;
 			}
+			if (ms > 300u && radio_ready() && input_next(&ev, 0))
+				break;	// a key skips the rest once the radio is up (the fanfare too, if it hasn't played)
 			gfx_frame_begin();
 			if (ui_draw_intro(ms, ver, line1_keep, line2_keep))
 				gfx_flush();

@@ -16,6 +16,7 @@
 #include "radio/ref_trim.h"
 #include "radio/radio_cwid.h"
 #include "radio/radio_bcast.h"
+#include "codeplug/codeplug.h"
 #include "codeplug/codeplug_modes.h"	// channel kinds: a trunked one is never watched
 #include "ysf/ysf_codeplug.h"		// the Fusion channel's record: the quick tiles write it back
 #include "input/input.h"
@@ -427,6 +428,39 @@ bool ui_svc_scan(bool on)
 {
 	radio_req_scan(on ? RSCAN_TOGGLE : RSCAN_STOP);
 	return true;
+}
+
+bool ui_svc_scan_wide(uint8_t wide)
+{
+	radio_req_vfo(false);	// a channel scan; the request after this one waits for it
+	radio_req_scan(wide == 1 ? RSCAN_ALL_ZONES : wide == 2 ? RSCAN_ALL_CHANNELS : RSCAN_ZONE);
+	return true;
+}
+
+bool ui_svc_goto_channel(uint16_t number, uint32_t hz, uint16_t from_zone)
+{
+	if (number == 0) {
+		if (hz == 0)
+			return false;
+		radio_req_vfo_set(hz);	// enters the VFO there
+		return true;
+	}
+	uint16_t zones = codeplug_zone_count();
+	static zone_t z;	// 180 bytes: not on the UI task's stack
+	for (uint16_t k = 0; k < zones; k++) {
+		uint16_t i = (uint16_t)((from_zone + k) % zones);
+		if (!codeplug_zone(i, &z))
+			continue;
+		for (uint16_t p = 0; p < z.count && p < CODEPLUG_ZONE_MAX; p++) {
+			if (z.channels[p] == number) {
+				radio_req_vfo(false);
+				radio_req_zone(i);
+				radio_req_zone_pos(p);
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 bool ui_svc_scan_skip(void)

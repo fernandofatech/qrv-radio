@@ -278,7 +278,7 @@ bool ui_list_body_fits(const ui_state_t *s, const ui_list_t *l);
 
 // The boot screen: the mark, the name, the owner's two boot text lines (empty: left out), board and version
 void ui_draw_splash(const char *board_name, const char *version, const char *line1, const char *line2);
-#define UI_INTRO_MS	3200	// the power-on intro (stars, then the call sign): its length
+#define UI_INTRO_MS	3600	// the power-on intro (stars, then the call sign): its length
 bool ui_draw_intro(uint32_t ms, const char *version, const char *line1, const char *line2);
 void ui_draw_home(const radio_view_t *v, const ui_state_t *s);
 #if CONFIG_DUAL_WATCH
