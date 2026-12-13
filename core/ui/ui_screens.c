@@ -2407,7 +2407,23 @@ static void place_fit(const font_t *f, const char *place, int w, char *out, size
 			break;
 		*comma = '\0';
 	}
-	gfx_text_fit(f, tmp, w, out, cap);
+	// Still too long: cut at the end, so a place name reads from its start ("Sirohi..."), not from both ends
+	if (gfx_text_width(f, tmp) > w) {
+		size_t k = strlen(tmp);
+		while (k > 0) {
+			tmp[k - 1] = GLYPH_ELLIPSIS[0];
+			tmp[k] = '\0';
+			if (gfx_text_width(f, tmp) <= w)
+				break;
+			k--;
+		}
+		while (k > 1 && tmp[k - 2] == ' ') {	// no space before the ellipsis
+			tmp[k - 2] = GLYPH_ELLIPSIS[0];
+			tmp[k - 1] = '\0';
+			k--;
+		}
+	}
+	str_copy(out, cap, tmp);
 }
 
 static void draw_last_heard(const radio_view_t *v, const ui_state_t *s, int y)

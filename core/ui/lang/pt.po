@@ -5860,7 +5860,7 @@ msgstr "Solte o PTT para parar"
 #: core/ui/ui_screens.c
 msgctxt "CALL_CHIP_LATE"
 msgid " late"
-msgstr " atrasado"
+msgstr " em curso"
 
 #: core/ui/ui_screens.c
 msgctxt "CALL_CHIP_EMERGENCY"
