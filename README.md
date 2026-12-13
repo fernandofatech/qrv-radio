@@ -1,3 +1,18 @@
+> ## 📻 QRV Radio 1.0, community edition for the Baofeng DM-1701
+>
+> This fork ships **QRV Radio**, a community edition of RadioFoundry for the DM-1701 / Retevis RT84: M17 voice,
+> Fusion/YSF, P25, NXDN, Portuguese voice prompts, scanning across all zones and channels, and a signal Analyzer
+> (fox-hunt meter, CTCSS/DCS tone search, band spectrum).
+>
+> - **Docs, manual, browser simulator and videos (6 languages):** https://qrv-radio.moretes.com
+> - **Download v26.12.13 (M17, Fusion or eco image):** https://github.com/fernandofatech/qrv-radio/releases/latest
+> - **Community (WhatsApp, group "📻 QRV Radio · DM-1701 Firmware"):** https://chat.whatsapp.com/IT51wceyIJd1NWHyiN18g8
+> - **Source:** branch [`qrv-m17`](https://github.com/fernandofatech/qrv-radio/tree/qrv-m17) (M17) and
+>   [`tela-chamador`](https://github.com/fernandofatech/qrv-radio/tree/tela-chamador) (Fusion)
+>
+> Unofficial and not endorsed by the RadioFoundry project. Back up your radio, calibration included, before flashing.
+> The upstream README follows.
+
 # RadioFoundry
 
 **English** · [简体中文](README.zh.md)
