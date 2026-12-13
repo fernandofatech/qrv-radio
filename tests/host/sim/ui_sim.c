@@ -3397,6 +3397,13 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	ui_svc_setting_set(UI_SET_MIC_AGC, 0);
 	ui_svc_setting_set(UI_SET_UPDOWN_HOME, 0);
 	ui_svc_setting_set(UI_SET_VFO_STEP, 0);
+	ui_svc_setting_set(UI_SET_SCAN_RESUME, 1);	// the radio core's defaults (radio_settings_default)
+	ui_svc_setting_set(UI_SET_SCAN_HOLD_S, 5);
+	ui_svc_setting_set(UI_SET_SCAN_DELAY_MS, 2000);
+	ui_svc_setting_set(UI_SET_SCAN_PRIORITY, 0);
+	ui_svc_setting_set(UI_SET_BCL, 0);
+	ui_svc_setting_set(UI_SET_ROGER, 0);
+	ui_svc_setting_set(UI_SET_VOX_LEVEL, 5);
 	sim_step = 0;
 	for (uint8_t k = UI_SET_KEY_FIRST; k <= UI_SET_KEY_LAST; k++)
 		ui_svc_setting_set(k, 0);	// the side keys as the board has them

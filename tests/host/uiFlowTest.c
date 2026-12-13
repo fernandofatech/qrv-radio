@@ -704,6 +704,8 @@ static const flow_t flows[] = {
 	{ "11 all zones (Tools > Scan > 2)", "", "ok 6 1 2", "scanning=1 toast=Scanning_all_zones screen=home", 4, false },
 	{ "11 all channels (Tools > Scan > 3)", "", "ok 6 1 3", "scanning=1 toast=Scanning_all_channels", 4, false },
 	{ "11 recent stops: empty at first", "", "ok 6 1 5", "screen=scan-log", 4, false },
+	{ "11 analyzer (Tools, Up from the top)", "", "ok 6 up ok", "screen=analyzer", 4, false },
+	{ "11 analyzer back to Tools", "ok 6 up ok 3", "back", "screen=tools", 1, false },
 	{ "11 nuisance skip", "ok 6 1 1", "ctx 1", "pos=4 scanning=1", 2, false },
 	{ "11 scan stop", "ok 6 1", "back", "scanning=0", 1, false },
 	// Dual watch (docs/ux/dual-watch.md): on in a few presses, PTT on the selected channel, the other one press away

@@ -3693,6 +3693,11 @@ msgid "Zones/Chs Received"
 msgstr "Zonas/Can recebidos"
 
 #: core/ui/ui_menus.c
+msgctxt "TOOLS_ROW_ANALYZER"
+msgid "Analyzer"
+msgstr "Analisador"
+
+#: core/ui/ui_menus.c
 msgctxt "WORD_DUAL_WATCH"
 msgid "Dual watch"
 msgstr "Escuta dupla"
@@ -3896,6 +3901,31 @@ msgstr "Emergência"
 msgctxt "SET_VALUE_UPDOWN_CHANNEL"
 msgid "Channel"
 msgstr "Canal"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_SCAN_RESUME_TIME"
+msgid "Time"
+msgstr "Tempo"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_SCAN_RESUME_CARRIER"
+msgid "Carrier"
+msgstr "Portadora"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_SCAN_RESUME_STOP"
+msgid "Stop"
+msgstr "Parar"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_BCL_CARRIER"
+msgid "Busy"
+msgstr "Ocupado"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_BCL_TONE"
+msgid "Wrong tone"
+msgstr "Tom errado"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_VALUE_MSGFMT_AUTOMATIC"
@@ -4171,6 +4201,41 @@ msgstr "Recepção SFR"
 msgctxt "SET_LABEL_SFR_CW_ID"
 msgid "SFR CW ID"
 msgstr "ID CW SFR"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_RESUME"
+msgid "Scan resume"
+msgstr "Varredura retoma"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_HOLD"
+msgid "Scan hold"
+msgstr "Varredura espera"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_WAIT"
+msgid "Scan wait after"
+msgstr "Varredura após sinal"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_PRIORITY"
+msgid "Scan priority"
+msgstr "Varredura prioridade"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_BCL"
+msgid "Busy lockout"
+msgstr "Bloqueio ocupado"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_ROGER_BEEP"
+msgid "Roger beep"
+msgstr "Roger beep"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_VOX_LEVEL"
+msgid "VOX sensitivity"
+msgstr "Sensibilidade VOX"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_PRIVACY_KEY_TYPE"
@@ -4851,6 +4916,91 @@ msgstr "OK ir  Voltar"
 msgctxt "SCAN_LOG_EMPTY"
 msgid "No stops yet"
 msgstr "Nenhuma parada ainda"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TOAST_NO_VFO"
+msgid "VFO not available"
+msgstr "VFO indisponível"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TOAST_FM_ONLY"
+msgid "FM channels only"
+msgstr "Só em canal FM"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TOAST_TONE_KEPT"
+msgid "Tone set, hold OK on Home to save"
+msgstr "Tom aplicado; OK longo salva"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_MODE_SIGNAL"
+msgid "Signal"
+msgstr "Sinal"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_MODE_TONE"
+msgid "Tone search"
+msgstr "Busca de tom"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_MODE_SPECTRUM"
+msgid "Spectrum"
+msgstr "Espectro"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_MODES"
+msgid "1 2 3 tool  Back"
+msgstr "1 2 3 ferramenta  Voltar"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_PEAK"
+msgid "Peak "
+msgstr "Pico "
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_LOW"
+msgid "  Low "
+msgstr "  Mín "
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_BEEP_OFF"
+msgid "OK clicks off  0 peak"
+msgstr "OK sem bipe  0 pico"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_BEEP_ON"
+msgid "OK fox clicks  0 peak"
+msgstr "OK bipe raposa  0 pico"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_READY"
+msgid "OK starts the search"
+msgstr "OK inicia a busca"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_NONE"
+msgid "No tone found"
+msgstr "Nenhum tom achado"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_WAITING"
+msgid "Waiting for a signal"
+msgstr "Aguardando sinal"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_FOUND"
+msgid "Found! OK keep"
+msgstr "Achou! OK aplica"
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_TONE_TESTING"
+msgid "Testing tones..."
+msgstr "Testando tons..."
+
+#: core/ui/ui_menus.c
+msgctxt "AZ_HINT_SPECTRUM"
+msgid "Up Down move  OK tune"
+msgstr "Cima Baixo move  OK sintoniza"
 
 #: core/ui/ui_menus.c
 msgctxt "LANG_VALUE_IN_USE"

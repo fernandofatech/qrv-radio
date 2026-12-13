@@ -2949,6 +2949,8 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
 #if CONFIG_SCAN
 	if (ui_scanlog_poll(v, now_ms))
 		dirty = true;
+	if (ui_analyzer_poll(v, now_ms))
+		dirty = true;
 #endif
 	if (scanning != ui_st.scanning && (ui_svc_features() & UI_FEAT_SCAN)) {
 		ui_st.scanning = scanning;

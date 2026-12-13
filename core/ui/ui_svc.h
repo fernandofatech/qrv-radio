@@ -503,6 +503,11 @@ typedef enum {
 	// UI_SIG_STEP(event, step, Hz, ms). Write only
 	UI_SET_SIG_STEP,
 	UI_SET_BLUETOOTH,	// use the Bluetooth module or ignore it, powered either way (CONFIG_BT_PTT; bt_off inverted)
+	// Settings > Scan and talk options (last, so the ids before keep their numbers) kept in radio_settings_t that had no menu: the scan's resume (scan_resume_t),
+	// its hold on a signal in s, its wait after a signal in ms, the priority channel; busy channel lockout
+	// (radio_bcl_t), the FM roger beep, VOX sensitivity 1..10
+	UI_SET_SCAN_RESUME, UI_SET_SCAN_HOLD_S, UI_SET_SCAN_DELAY_MS, UI_SET_SCAN_PRIORITY, UI_SET_BCL, UI_SET_ROGER,
+	UI_SET_VOX_LEVEL,
 	UI_SET_COUNT
 } ui_setting_t;
 

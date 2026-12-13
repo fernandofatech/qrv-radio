@@ -7374,7 +7374,7 @@ void ui_crash_tick(uint32_t now_ms)
 
 // Every tool keeps its number on every radio and build, so a key path (OK 6 7: Diagnostics; tests/hil/test_ui.py and the
 // user guide) is the same everywhere. A build without diagnostics skips 7, and one without satellite skips 9.
-enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_COUNT };
+enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_ANALYZER, T_COUNT };
 
 // A tool this build doesn't have is left out of the list
 static bool tool_shown(uint16_t i)
@@ -7383,7 +7383,8 @@ static bool tool_shown(uint16_t i)
 	if (i == T_ZONE_OFFER)
 		return offer_waiting();	// 0 on the keypad: only while another radio's zone waits
 #endif
-	return (i != T_DIAG || CONFIG_DIAG) && i != T_ZONE_OFFER && (i != T_SATELLITE || CONFIG_SATELLITE_TLE);
+	return (i != T_DIAG || CONFIG_DIAG) && i != T_ZONE_OFFER && (i != T_SATELLITE || CONFIG_SATELLITE_TLE) &&
+	       (i != T_ANALYZER || CONFIG_SCAN);
 }
 
 static uint16_t tools_last;	// the highest tool's number, found on each count (the list counts before the hint)
@@ -7429,12 +7430,14 @@ static void tools_item(uint16_t row, ui_item_t *it)
 	static const tr_id_t names[] = { TRN(WORD_SCAN, "Scan"), TRN(TITLE_POSITION, "Position"), TRN(TITLE_HOTSPOT, "Hotspot"),
 					 TRN(TOOLS_ROW_USB_NETWORK, "USB network"), TRN(TOOLS_ROW_SFR, "Single-freq repeater"),
 					 TRN(TITLE_ROAMING, "Roaming"), TRN(TITLE_DIAGNOSTICS, "Diagnostics"), TRX(WORD_APRS, "APRS"),
-					 TRN(SATELLITE_2, "Satellite"), TRN(TOOLS_ROW_SHARES_RECEIVED, "Zones/Chs Received") };
+					 TRN(SATELLITE_2, "Satellite"), TRN(TOOLS_ROW_SHARES_RECEIVED, "Zones/Chs Received"),
+					 TRN(TOOLS_ROW_ANALYZER, "Analyzer") };
 	uint16_t i = tools_row(row);
 	if (i >= T_COUNT)
 		return;
 	str_copy(it->label, sizeof it->label, tr(names[i]));
-	item_num(it, (uint16_t)(i + 1u));	// the tool's own number, not its row (see the enum)
+	if (i != T_ANALYZER)
+		item_num(it, (uint16_t)(i + 1u));	// the tool's own number, not its row (see the enum)
 	sbuf_t b;
 	sb_init(&b, it->value, sizeof it->value);
 	switch (i) {
@@ -7524,6 +7527,9 @@ static void tools_select(uint16_t row, bool hold)
 	case T_APRS: ui_push(SCR_APRS, 0); break;
 	case T_ZONE_OFFER: ui_push(SCR_OFFER, 0); break;
 	case T_SATELLITE: ui_push(SCR_SATELLITE_PASSES, 0); break;
+#if CONFIG_SCAN
+	case T_ANALYZER: ui_push(SCR_ANALYZER, 0); break;
+#endif
 	default: break;
 	}
 }
@@ -7720,6 +7726,17 @@ static const int16_t v_bcast_step[] = { 200, 100 };	// kHz
 static const tr_id_t n_bcast_step[] = { TRX(VALUE_200_KHZ, "200 kHz"), TRX(VALUE_100_KHZ, "100 kHz") };
 #endif
 #if CONFIG_DUAL_WATCH
+static const int16_t v_resume[] = { 0, 1, 2 };	// scan_resume_t
+static const tr_id_t n_resume[] = { TRN(VALUE_SCAN_RESUME_TIME, "Time"), TRN(VALUE_SCAN_RESUME_CARRIER, "Carrier"),
+				    TRN(VALUE_SCAN_RESUME_STOP, "Stop") };
+static const int16_t v_hold[] = { 3, 5, 10, 15, 30 };	// s
+static const tr_id_t n_hold[] = { TRX(VALUE_3_S, "3 s"), TRX(VALUE_5_S, "5 s"), TRX(VALUE_10_S, "10 s"),
+				  TRX(VALUE_15_S, "15 s"), TRX(VALUE_30_S, "30 s") };
+static const int16_t v_scan_wait[] = { 500, 1000, 2000, 3000, 5000 };	// ms
+static const tr_id_t n_scan_wait[] = { TRX(VALUE_0_5_S, "0.5 s"), TRX(VALUE_1_S, "1 s"), TRX(VALUE_2_S, "2 s"),
+				       TRX(VALUE_3_S, "3 s"), TRX(VALUE_5_S, "5 s") };
+static const int16_t v_bcl[] = { 0, 1, 2 };	// radio_bcl_t
+static const tr_id_t n_bcl[] = { TRN(VALUE_OFF, "Off"), TRN(VALUE_BCL_CARRIER, "Busy"), TRN(VALUE_BCL_TONE, "Wrong tone") };
 static const int16_t v_dual_wait[] = { 500, 1000, 1500, 2000, 3000, 5000 };	// ms
 static const tr_id_t n_dual_wait[] = { TRX(VALUE_0_5_S, "0.5 s"), TRX(VALUE_1_S, "1 s"), TRX(VALUE_1_5_S, "1.5 s"),
 	TRX(VALUE_2_S, "2 s"), TRX(VALUE_3_S, "3 s"), TRX(VALUE_5_S, "5 s") };
@@ -7878,6 +7895,21 @@ static const set_item_t s_talk[] = {
 #if CONFIG_SFR_CWID
 	LIST(TRN(SET_LABEL_SFR_CW_ID, "SFR CW ID"), "single frequency repeater morse callsign identify",
 		UI_SET_SFR_CWID, v_sfrcwid, n_sfrcwid),
+#endif
+#if CONFIG_SCAN
+	LIST(TRN(SET_LABEL_SCAN_RESUME, "Scan resume"), "scan continue after signal carrier time stop", UI_SET_SCAN_RESUME,
+		v_resume, n_resume),
+	LIST(TRN(SET_LABEL_SCAN_HOLD, "Scan hold"), "scan time on a signal", UI_SET_SCAN_HOLD_S, v_hold, n_hold),
+	LIST(TRN(SET_LABEL_SCAN_WAIT, "Scan wait after"), "scan delay after signal ends", UI_SET_SCAN_DELAY_MS,
+		v_scan_wait, n_scan_wait),
+	TOGGLE(TRN(SET_LABEL_SCAN_PRIORITY, "Scan priority"), "scan revisit start channel priority", UI_SET_SCAN_PRIORITY),
+#endif
+	LIST(TRN(SET_LABEL_BCL, "Busy lockout"), "busy channel lockout BCL PTT", UI_SET_BCL, v_bcl, n_bcl),
+#if CONFIG_FM_TX_TONES
+	TOGGLE(TRN(SET_LABEL_ROGER_BEEP, "Roger beep"), "FM end of transmission tone", UI_SET_ROGER),
+#endif
+#if CONFIG_VOX
+	NUMBER(TRN(SET_LABEL_VOX_LEVEL, "VOX sensitivity"), "voice operated level", UI_SET_VOX_LEVEL, 1, 10, 1, NULL),
 #endif
 };
 #if CONFIG_DMR && CONFIG_DMR_PRIVACY
@@ -9834,6 +9866,325 @@ static const ui_scr_def_t scan_log_screen = {
 	.hint = TRN(SCAN_LOG_HINT, "OK go  Back"), .empty = TRN(SCAN_LOG_EMPTY, "No stops yet"),
 	.count = scanlog_count, .item = scanlog_item, .select = scanlog_select,
 };
+
+// ======================= Analyzer =======================
+// Three tools on one screen, after the HackRF's: 1 a signal meter with a peak and fox hunt clicks that speed up as the
+// signal grows, 2 a search through the CTCSS tones and DCS codes for the one a station sends, 3 a band spectrum from
+// stepping the VFO and reading the RSSI. What a tool changes (the RX tone, the VFO) comes back when it ends, unless the
+// user keeps it (OK on a tone found, OK on a peak)
+enum { AZ_METER, AZ_TONE, AZ_SPECTRUM };
+enum { AZ_T_IDLE, AZ_T_WAIT, AZ_T_FOUND, AZ_T_NONE };
+#define AZ_BINS		40
+#define AZ_CARRIER_DBM	(-118)	// a tone search moves on only while something is heard
+#define AZ_TONE_MS	320u	// per tone: the chip's detector settles in about 200 ms
+#define AZ_BIN_MS	70u	// per spectrum step: the retune and two RSSI polls
+
+static struct {
+	uint8_t mode, tstate, bin;
+	bool on, beep, tone_set, vfo_opened, sweeping;
+	int16_t peak, low;
+	uint16_t tidx;
+	uint32_t next_ms, click_ms, lo_hz, step_hz, vfo_hz, peak_hz;
+	uint8_t vfo_mode;
+	subtone_t orig;
+	int16_t lvl[AZ_BINS];
+} az;
+
+static void az_end_tool(bool keep)
+{
+	const radio_view_t *v = ui_view();
+	if (az.tone_set && !keep)
+		radio_req_tone(RADIO_TONE_RX, az.orig);
+	az.tone_set = false;
+	az.tstate = AZ_T_IDLE;
+	if (az.sweeping) {
+		if (az.vfo_mode != RADIO_MODE_FM)
+			ui_svc_mode(az.vfo_mode);
+		if (az.vfo_opened && !keep)
+			radio_req_vfo(false);	// back to the channel it came from
+		else
+			radio_req_vfo_set(keep && az.peak_hz ? az.peak_hz : az.vfo_hz);
+	}
+	az.sweeping = false;
+	(void)v;
+}
+
+static void az_mode(uint8_t m)
+{
+	az_end_tool(false);
+	az.mode = m;
+	az.peak = -200;
+	az.low = 0;
+	if (m == AZ_SPECTRUM) {
+		const radio_view_t *v = ui_view();
+		az.vfo_opened = v->channel_number != 0;
+		if (az.vfo_opened && ui_svc_vfo_copy(v) != 0) {
+			ui_toast(TR(AZ_TOAST_NO_VFO, "VFO not available"));
+			az.mode = AZ_METER;
+			return;
+		}
+		az.vfo_hz = v->ch.rx_hz;
+		az.vfo_mode = v->ch.mode;
+		if (az.vfo_mode != RADIO_MODE_FM)
+			ui_svc_mode(RADIO_MODE_FM);	// a DMR receiver holds its level; FM reads it as it is
+		az.step_hz = v->vfo_step_hz ? v->vfo_step_hz : 12500u;
+		az.lo_hz = az.vfo_hz - az.step_hz * (AZ_BINS / 2);
+		az.bin = 0;
+		az.peak_hz = 0;
+		for (int i = 0; i < AZ_BINS; i++)
+			az.lvl[i] = -140;
+		az.sweeping = true;
+		az.next_ms = 0;
+	}
+}
+
+static void az_enter(void)
+{
+	memset(&az, 0, sizeof az);
+	az.on = true;
+	az_mode(AZ_METER);
+}
+
+bool ui_analyzer_poll(const radio_view_t *v, uint32_t now_ms)
+{
+	if (!az.on)
+		return false;
+	if (ui_frame()->scr != SCR_ANALYZER) {	// left by Back, Home or another screen: undo what a tool changed
+		az_end_tool(false);
+		az.on = false;
+		return false;
+	}
+	int16_t dbm = v->rssi_dbm;
+	if (dbm > az.peak)
+		az.peak = dbm;
+	if (az.low == 0 || dbm < az.low)
+		az.low = dbm;
+	switch (az.mode) {
+	case AZ_METER:
+		if (az.beep && dbm > -126) {	// fox hunt: from a click a second far away to eight close in
+			uint32_t gap = (uint32_t)(1000 - (dbm + 126) * 14);
+			if (gap < 120u || gap > 1000u)
+				gap = gap > 1000u ? 1000u : 120u;
+			if (now_ms - az.click_ms >= gap) {
+				az.click_ms = now_ms;
+				ui_svc_beep(UI_BEEP_KEY);
+			}
+		}
+		break;
+	case AZ_TONE:
+		if (az.tstate != AZ_T_WAIT || (int32_t)(now_ms - az.next_ms) < 0)
+			break;
+		if (v->ch.mode != RADIO_MODE_FM)
+			break;
+		if (dbm < AZ_CARRIER_DBM && v->state != RS_RX) {
+			az.next_ms = now_ms + 100u;	// nothing heard: wait on this tone
+			break;
+		}
+		if (az.tidx && v->tone_ok && v->ch.rx_tone.type != TONE_NONE) {
+			az.tstate = AZ_T_FOUND;
+			ui_svc_beep(UI_BEEP_MESSAGE);
+			break;
+		}
+		if (++az.tidx >= TONES_PICKER_COUNT) {
+			az.tstate = AZ_T_NONE;
+			radio_req_tone(RADIO_TONE_RX, az.orig);
+			az.tone_set = false;
+			break;
+		}
+		radio_req_tone(RADIO_TONE_RX, tones_picker(az.tidx));
+		az.tone_set = true;
+		az.next_ms = now_ms + AZ_TONE_MS;
+		break;
+	case AZ_SPECTRUM:
+		if (!az.sweeping || (int32_t)(now_ms - az.next_ms) < 0)
+			break;
+		if (az.next_ms != 0 && v->ch.rx_hz == az.lo_hz + az.step_hz * az.bin)
+			az.lvl[az.bin] = dbm;	// this step's reading, once the receiver is there
+		az.bin = (uint8_t)((az.bin + 1u) % AZ_BINS);
+		radio_req_vfo_set(az.lo_hz + az.step_hz * az.bin);
+		az.next_ms = now_ms + AZ_BIN_MS;
+		break;
+	default:
+		break;
+	}
+	return true;
+}
+
+static bool az_key(const input_event_t *ev)
+{
+	bool press = ev->gesture == GESTURE_PRESS, hold = ev->gesture == GESTURE_LONG;
+	if (press && ev->action >= ACT_DIGIT_1 && ev->action <= ACT_DIGIT_3) {
+		az_mode((uint8_t)(ev->action - ACT_DIGIT_1));
+		return true;
+	}
+	if (ev->action == ACT_DIGIT_0 && press) {
+		az.peak = -200;
+		az.low = 0;
+		return true;
+	}
+	if (ev->action == ACT_SELECT && (press || hold)) {
+		switch (az.mode) {
+		case AZ_METER:
+			az.beep = !az.beep;
+			break;
+		case AZ_TONE:
+			if (ui_view()->ch.mode != RADIO_MODE_FM) {
+				ui_toast(TR(AZ_TOAST_FM_ONLY, "FM channels only"));
+			} else if (az.tstate == AZ_T_FOUND) {	// keep it: RX and TX, then save with a long OK
+				subtone_t t = ui_view()->ch.rx_tone;
+				radio_req_tone(RADIO_TONE_BOTH, t);
+				az.tone_set = false;
+				az.tstate = AZ_T_IDLE;
+				if (hold)
+					ui_try_save_channel();
+				else
+					ui_toast(TR(AZ_TOAST_TONE_KEPT, "Tone set, hold OK on Home to save"));
+			} else if (az.tstate == AZ_T_WAIT) {
+				az_end_tool(false);
+			} else {
+				az.orig = ui_view()->ch.rx_tone;
+				az.tidx = 0;
+				az.tstate = AZ_T_WAIT;
+				az.next_ms = 0;
+			}
+			break;
+		case AZ_SPECTRUM:
+			if (az.peak_hz) {
+				az_end_tool(true);	// the VFO stays on the peak
+				ui_go_home();
+			}
+			break;
+		default:
+			break;
+		}
+		return true;
+	}
+	if (az.mode == AZ_SPECTRUM && az.sweeping && press &&
+	    (ev->action == ACT_NAV_UP || ev->action == ACT_NAV_DOWN)) {
+		int32_t move = (int32_t)az.step_hz * (AZ_BINS / 4) * (ev->action == ACT_NAV_UP ? 1 : -1);
+		az.lo_hz = (uint32_t)((int32_t)az.lo_hz + move);
+		for (int i = 0; i < AZ_BINS; i++)
+			az.lvl[i] = -140;
+		az.bin = 0;
+		az.peak_hz = 0;
+		return true;
+	}
+	return false;
+}
+
+// S-units from dBm, S9 = -93 dBm on VHF / UHF, 6 dB a unit
+static void az_sunits(sbuf_t *b, int16_t dbm)
+{
+	int s = (dbm + 147) / 6;
+	sb_chr(b, 'S');
+	if (s <= 9) {
+		sb_chr(b, (char)('0' + (s < 0 ? 0 : s)));
+	} else {
+		sb_str(b, "9+");
+		sb_i32(b, dbm + 93);
+	}
+}
+
+static void az_draw(void)
+{
+	const ui_layout_t *L = &ui_layout;
+	const radio_view_t *v = ui_view();
+	static const tr_id_t names[3] = { TRN(AZ_MODE_SIGNAL, "Signal"), TRN(AZ_MODE_TONE, "Tone search"),
+					  TRN(AZ_MODE_SPECTRUM, "Spectrum") };
+	gfx_clear(ui_col.bg);
+	int y = ui_draw_top(v, &ui_st, TR(TOOLS_ROW_ANALYZER, "Analyzer"), tr(names[az.mode])) + 2;
+	int w = gfx_width(), bottom = L->hint_y - 1;
+	char buf[40];
+	sbuf_t b;
+	sb_init(&b, buf, sizeof buf);
+	const char *hint = TR(AZ_HINT_MODES, "1 2 3 tool  Back");
+	if (az.mode == AZ_METER) {
+		int16_t dbm = v->rssi_dbm;
+		sb_i32(&b, dbm);
+		sb_str(&b, " dBm");
+		gfx_text(L->large, 2, y, buf, ui_col.fg);
+		sb_init(&b, buf, sizeof buf);
+		az_sunits(&b, dbm);
+		gfx_text(L->medium, w - gfx_text_width(L->medium, buf) - 2, y + L->large->h - L->medium->h, buf, ui_col.focus);
+		y += L->large->h + 3;
+		// the bar, -130 to -50 dBm, with the peak as a tick
+		int bh = (bottom - y) / 3, bw = w - 4;
+		int fill = (dbm + 130) * bw / 80, pk = (az.peak + 130) * bw / 80;
+		fill = fill < 0 ? 0 : fill > bw ? bw : fill;
+		pk = pk < 0 ? 0 : pk > bw - 2 ? bw - 2 : pk;
+		gfx_fill(2, y, bw, bh, ui_col.line);
+		gfx_fill(2, y, fill, bh, dbm > -80 ? RGB565(255, 80, 60) : dbm > -100 ? RGB565(255, 200, 40) : RGB565(60, 200, 120));
+		gfx_fill(2 + pk, y - 2, 2, bh + 4, ui_col.fg);
+		y += bh + 3;
+		sb_init(&b, buf, sizeof buf);
+		sb_str(&b, TR(AZ_PEAK, "Peak "));
+		sb_i32(&b, az.peak > -200 ? az.peak : 0);
+		sb_str(&b, TR(AZ_LOW, "  Low "));
+		sb_i32(&b, az.low);
+		gfx_text(L->small, 2, y, buf, ui_col.dim);
+		hint = az.beep ? TR(AZ_HINT_BEEP_OFF, "OK clicks off  0 peak") : TR(AZ_HINT_BEEP_ON, "OK fox clicks  0 peak");
+	} else if (az.mode == AZ_TONE) {
+		const char *line = NULL;
+		color_t c = ui_col.fg;
+		if (v->ch.mode != RADIO_MODE_FM)
+			line = TR(AZ_TOAST_FM_ONLY, "FM channels only");
+		else if (az.tstate == AZ_T_IDLE)
+			line = TR(AZ_TONE_READY, "OK starts the search");
+		else if (az.tstate == AZ_T_NONE)
+			line = TR(AZ_TONE_NONE, "No tone found");
+		else if (az.tstate == AZ_T_WAIT && v->rssi_dbm < AZ_CARRIER_DBM && v->state != RS_RX)
+			line = TR(AZ_TONE_WAITING, "Waiting for a signal");
+		if (az.tstate == AZ_T_WAIT || az.tstate == AZ_T_FOUND) {
+			sb_tone(&b, &v->ch.rx_tone);
+			gfx_text(L->large, (w - gfx_text_width(L->large, buf)) / 2, y + 4, buf,
+				 az.tstate == AZ_T_FOUND ? RGB565(80, 255, 120) : ui_col.fg);
+			y += L->large->h + 8;
+			if (az.tstate == AZ_T_FOUND) {
+				line = TR(AZ_TONE_FOUND, "Found! OK keep");
+				c = RGB565(80, 255, 120);
+			} else if (line == NULL) {
+				// progress through the picker's 208 entries
+				int bw = w - 4, fill = az.tidx * bw / TONES_PICKER_COUNT;
+				gfx_fill(2, y, bw, 4, ui_col.line);
+				gfx_fill(2, y, fill, 4, ui_col.focus);
+				y += 8;
+				line = TR(AZ_TONE_TESTING, "Testing tones...");
+			}
+		}
+		if (line != NULL)
+			gfx_text(L->small, (w - gfx_text_width(L->small, line)) / 2, y, line, c);
+	} else {
+		// bars from the floor up, the strongest marked; the center (where the VFO was) as a dotted line
+		int top = y, bh = bottom - L->small->h - 2 - top, bw = w / AZ_BINS;
+		int best = 0;
+		for (int i = 0; i < AZ_BINS; i++) {
+			if (az.lvl[i] > az.lvl[best])
+				best = i;
+			int lv = az.lvl[i] < -130 ? -130 : az.lvl[i] > -50 ? -50 : az.lvl[i];
+			int hh = (lv + 130) * bh / 80;
+			color_t c = i == az.bin ? ui_col.fg : lv > -80 ? RGB565(255, 80, 60) : lv > -105 ? RGB565(255, 200, 40) :
+				RGB565(60, 200, 120);
+			gfx_fill(i * bw + (w - bw * AZ_BINS) / 2, top + bh - hh, bw > 2 ? bw - 1 : bw, hh, c);
+		}
+		az.peak_hz = az.lvl[best] > -125 ? az.lo_hz + az.step_hz * (uint32_t)best : 0;
+		uint32_t show = az.peak_hz ? az.peak_hz : az.lo_hz + az.step_hz * (AZ_BINS / 2);
+		sb_u32(&b, show / 1000000u, 1);
+		sb_chr(&b, '.');
+		sb_u32(&b, (show / 1000u) % 1000u, 3);
+		if (az.peak_hz) {
+			sb_chr(&b, ' ');
+			sb_i32(&b, az.lvl[best]);
+		}
+		gfx_text(L->small, 2, bottom - L->small->h, buf, az.peak_hz ? ui_col.focus : ui_col.dim);
+		hint = TR(AZ_HINT_SPECTRUM, "Up Down move  OK tune");
+	}
+	ui_draw_hint(hint, false);
+}
+
+static const ui_scr_def_t analyzer_screen = {
+	.name = "analyzer", .flags = 0, .key = az_key, .draw = az_draw, .enter = az_enter,
+};
+
 #endif
 
 // ======================= Screens with their own drawing =======================
@@ -9958,7 +10309,7 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
 #endif
 	[SCR_DIAG] = &diag_screen, [SCR_EMERGENCY] = &emergency_screen, [SCR_SCAN] = &scan_screen, [SCR_BANDS] = &bands_screen,
 #if CONFIG_SCAN
-	[SCR_SCAN_MENU] = &scan_menu_screen, [SCR_SCAN_LOG] = &scan_log_screen,
+	[SCR_SCAN_MENU] = &scan_menu_screen, [SCR_SCAN_LOG] = &scan_log_screen, [SCR_ANALYZER] = &analyzer_screen,
 #endif
 
 #if CONFIG_THERMAL
