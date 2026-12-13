@@ -32,12 +32,16 @@
 //   p25rx:<src>,<dst>[,u|e|o]   a P25 call (CONFIG_P25 builds): u a unit call, e encrypted, o another talk group
 //                       (both not played); p25rxend ends it
 //   nxdnrx:<src>,<dst>[,e|p]    an NXDN call: e scrambled and muted, p scrambled and played
-//   chkind:<n>,p25|nxdn|aes|m17[,<name>]  a stored tagged channel (0 = current), with an optional name (_ = space)
+//   chkind:<n>,p25|nxdn|aes|m17|dstar|ysf[,<name>]  a stored tagged channel (0 = current), with an optional name (_ = space)
 //   p25t:<state>[,<tg>[,<reg>[,<tx>[,<why>[,<p2>]]]]]  the channel on view is a trunked P25 one (CONFIG_P25_TRUNK
 //                       builds), its follower in state 1 finding the system, 2 on the control channel, 3 following
 //                       talk group tg; reg the registration state (p25_reg_t, 8 blocked); tx 1 turns the transmit side
 //                       on; why a PTT the radio just refused, for that reason (RADIO_TRUNK_WHY_*, 11 blocked); p2 1 a
 //                       wanted call just skipped as Phase 2
+//   ysf                 the channel is a Fusion one (kind 7, DG-ID sent 0), our callsign G4XYZ; ysfnocall: none set
+//   ysfrx:<src>[,dn|vw|vd1[,<dgid>[,<radio id>]]]   a Fusion transmission is heard (DN unless said), from DG-ID 0
+//                       unless given; src - : joined late, no callsigns heard (and no destination), only the radio ID
+//                       if given; ysfrxend ends it. ysfvw: the channel sends VW (after ysf)
 //   rx:<src>,<dst>,g|p[,name]   a DMR call starts (g = group, p = private to us); rxend ends it
 //   call:<src>,<dst>,g|p        a 2 s call, then 1 s of quiet
 //   m17messages         enable the M17 packet receive capability
@@ -83,11 +87,14 @@
 //   splash:loader       the same splash as the stub entry draws it, while the flashing tools have the radio
 //   shot:<name>         save the screen (sim_set_shot_dir)
 //   expect:<key>=<value>   check (see check()); value "*" = anything; shows=<text> / hides=<text>: a drawn
-//                          text contains it / none does; markafter=<text> / nomarkafter=<text>: a mark is drawn just right of it / none is;
+//                          text contains it / none does; strip=<text> / nostrip=<text>: one in the status strip does /
+//                          none does (the channel row's DMon is not the strip's MON);
+//                          markafter=<text> / nomarkafter=<text>: a mark is drawn just right of it / none is;
 //                          centered=<text>: a text that contains it is centered on the screen, to a character cell
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "codeplug/codeplug_modes.h"
 #include "ui_sim.h"
 #if CONFIG_SATELLITE_TLE
 #include "satellite/store.h"
@@ -109,7 +116,9 @@
 #include "hotspot/hotspot.h"
 #include "stubentry/stub_entry.h"
 #include "ui/ui_svc_aprs.h"
+#include "aprs/aprs_fmt.h"		// aprs_distance_m, aprs_bearing_deg: the APRS range, as the radio computes it
 #include "codeplug/codeplug_tag.h"
+#include "ysf/ysf_codeplug.h"		// the Fusion record the Rooms page saves a room in
 #if CONFIG_P25
 #include "p25/p25_codeplug.h"
 #include "radio/radio_p25.h"
@@ -557,6 +566,9 @@ static struct {
 	bool no_pos;		// "aprs:nopos": no position of our own (no GPS fix, no fixed position)
 	aprs_cfg_t cfg;
 	uint32_t sent;
+	uint32_t pos_serial;	// "aprs:position": a position just heard, so the popup comes up
+	bool rf_active;		// "aprstx": our packet is on the APRS frequency now (the TX banner)
+	bool dmr;		// "aprs:dmr": the station with a position came over DMR, so its panel says DMR
 } aprs_sim;
 static void aprs_sim_reset(void)
 {
@@ -565,7 +577,11 @@ static void aprs_sim_reset(void)
 	aprs_sim.cfg.ssid = 7;
 	aprs_sim.cfg.path = APRS_PATH_WIDE1_WIDE2;
 	aprs_sim.cfg.level = 50;
+	aprs_sim.cfg.after_ptt = true;	// settings_defaults' default (docs/spec/aprs.md 6.1)
 }
+// Our own position: what the APRS view reports and what the popup's range measures from
+#define SIM_POS_LAT	337000000	// 33.7 N
+#define SIM_POS_LON	(-841000000)	// 84.1 W
 bool ui_svc_aprs_view(aprs_view_t *v)
 {
 	static const uint32_t hz[APRS_REGION_COUNT] = { 144390000, 144800000, 145175000, 144575000, 144640000, 144640000, 0 };
@@ -578,13 +594,36 @@ bool ui_svc_aprs_view(aprs_view_t *v)
 	v->freq_hz = aprs_sim.cfg.region == APRS_REGION_CUSTOM ? aprs_sim.cfg.freq_hz : hz[aprs_sim.cfg.region % APRS_REGION_COUNT];
 	v->pos_valid = !aprs_sim.no_call && !aprs_sim.no_pos;
 	v->pos_src = POSITION_SRC_FIXED;
-	v->lat = 337000000;
-	v->lon = -841000000;
+	v->lat = SIM_POS_LAT;
+	v->lon = SIM_POS_LON;
 	v->next_s = aprs_sim.cfg.tx_on ? 245 : 0xFFFFu;
 	v->rf_sent = aprs_sim.sent;
+	v->rf_active = aprs_sim.rf_active;
 	v->stations = 2;
 	v->messages = aprs_sim.message ? 1 : 0;
 	v->unread = aprs_sim.message && !aprs_sim.message_read ? 1 : 0;
+#if CONFIG_APRS_RX
+	// A position just heard: the popup's trigger (aprs.md 10.1). pos:heard bumps it once, so the flow sees the popup
+	v->pos_serial = aprs_sim.pos_serial;
+	if (aprs_sim.pos_serial != 0) {
+		strcpy(v->last_pos_call, "Q1SIM-9");
+		v->last_pos_lat = 338000000;
+		v->last_pos_lon = -840000000;
+		v->last_pos_ms = 1000;
+		v->last_pos_dmr = aprs_sim.dmr;
+	}
+#endif
+	return true;
+}
+// The range and the way from our position (SIM_POS_LAT / _LON, the view's) to the given one, by the engine's own math
+// (core/aprs/aprs_fmt.c): the popup, the station pages and the heard rows all read the same figures
+bool ui_svc_aprs_range_at(int32_t lat, int32_t lon, uint32_t *m, uint16_t *deg)
+{
+	if (aprs_sim.no_pos) {
+		return false;	// "aprs:nopos": no position of our own, so nothing to measure from
+	}
+	*m = aprs_distance_m(SIM_POS_LAT, SIM_POS_LON, lat, lon);
+	*deg = aprs_bearing_deg(SIM_POS_LAT, SIM_POS_LON, lat, lon);
 	return true;
 }
 void ui_svc_aprs_cfg(aprs_cfg_t *c) { *c = aprs_sim.cfg; }
@@ -597,6 +636,8 @@ bool ui_svc_aprs_send_now(void)
 	return true;
 }
 uint8_t ui_svc_aprs_station_count(void) { return aprs_sim.off || aprs_sim.evicted ? 0 : 2; }
+// The APRS frequency the stations were heard on (aprs_mute_hz on the radio): a channel there gives # to the list
+uint32_t ui_svc_aprs_heard_hz(void) { return aprs_sim.off ? 0u : 144390000u; }
 bool ui_svc_aprs_station(uint8_t i, aprs_station_t *out)
 {
 	static const char *const calls[] = { "Q4WABC-15", "QJ4XYZ" };	// the longest call there is, and one without a position
@@ -616,7 +657,7 @@ bool ui_svc_aprs_station(uint8_t i, aprs_station_t *out)
 	out->sym_code = i == 0 ? '>' : 0;
 	out->count = 3;
 	strcpy(out->text, aprs_sim.empty_text ? "" : aprs_sim.long_text ? "12345678901234567890123" :
-	       i == 0 ? "On the road" : "At home");
+	       aprs_sim.dmr && i == 0 ? "DMR" : i == 0 ? "On the road" : "At home");
 	out->pos_ms = aprs_sim.same_age ? out->heard_ms : 0;	// the position heard at start, the packets since (heard_ms) without one
 	return true;
 }
@@ -628,14 +669,13 @@ bool ui_svc_aprs_station_find(const char *call, aprs_station_t *out)
 	}
 	return false;
 }
-// The engine's range for station 0 from our position (the sim has no aprs_fmt.c: the figures, not the math)
+// The engine's range for a station (the heard list's row and its detail page): the same service the radio's
+// ui_svc_aprs_range is, over the station's coordinates
 bool ui_svc_aprs_range(const aprs_station_t *s, uint32_t *m, uint16_t *deg)
 {
-	if (aprs_sim.off || aprs_sim.no_call || aprs_sim.no_pos || !s->has_pos)
+	if (aprs_sim.off || aprs_sim.no_call || !s->has_pos)
 		return false;
-	*m = 14461;
-	*deg = 40;
-	return true;
+	return ui_svc_aprs_range_at(s->lat, s->lon, m, deg);
 }
 uint8_t ui_svc_aprs_msg_count(void) { return aprs_sim.message ? 1 : 0; }
 bool ui_svc_aprs_msg(uint8_t i, aprs_msg_t *out, bool read)
@@ -1336,6 +1376,10 @@ static const char *contact_name(uint32_t id, bool group)
 
 static radio_view_t view;
 static uint32_t serial;
+#if CONFIG_YSF
+static ysf_wx_t sim_wx;		// the rooms page's reply (docs/spec/ysf-modem.md 6.3)
+static uint32_t sim_saved_room;	// the Fusion record's saved room, as the Rooms page reads and writes it
+#endif
 #if CONFIG_SATELLITE_TLE
 static radio_satellite_view_t satellite_view;
 #endif
@@ -1525,6 +1569,9 @@ static void load_channel(void)
 	view.dmr.ts = view.ch.timeslot;
 	view.dmr.reply_active = false;
 	reply_until = 0;
+#if CONFIG_DSTAR
+	memset(&view.dstar, 0, sizeof view.dstar);	// a channel change leaves D-STAR ("dstar" makes one)
+#endif
 	default_target();
 	changed();
 }
@@ -1557,6 +1604,11 @@ static void set_temp(uint8_t bit)
 
 static void retune(void);
 static void to_selected(void);
+const ysf_wx_t *ui_svc_ysf_wx_reply(void)
+{
+	return &sim_wx;
+}
+
 void radio_req_channel_step(int8_t dir)
 {
 	retune();
@@ -1683,14 +1735,22 @@ void radio_req_monitor(bool down)
 {
 	if (down)
 		to_selected();
-	// As the radio core (#19): on DMR a short press toggles digital monitor on its release; FM holds it open
-	if (view.ch.mode == RADIO_MODE_DMR && !view.monitor) {
-		if (!down) {
-			view.dmr.hear_all_latch = !view.dmr.hear_all_latch;
-			view.dmr.hear_all = view.dmr.hear_all_latch;
-		}
-	} else {
-		view.monitor = down;
+	// As the radio core: the key held hears all on every mode. On DMR it ORs with the latch (quick tile 5, Monitor by
+	// default), which it does not touch
+	view.monitor = down;
+	if (view.ch.mode == RADIO_MODE_DMR)
+		view.dmr.hear_all = view.monitor || view.dmr.hear_all_latch;
+	changed();
+}
+static void rx_end(void);
+
+void radio_req_dmr_rx_stop(void)
+{
+	// As the radio core: the call being played goes silent, the caller stays the last heard, and no reply window
+	// opens (a call cut off is not one to answer)
+	if (view.dmr.state == RDMR_RX) {
+		rx_end();
+		view.dmr.reply_active = false;
 	}
 	changed();
 }
@@ -1717,6 +1777,12 @@ void radio_req_clear_temporary(void)
 	if (view.vfo)
 		return;
 	view.ch = ch_saved;
+#if CONFIG_DSTAR
+	if (view.dstar.on) {
+		view.ch.mode = RADIO_MODE_FM;	// still the D-STAR channel "dstar" made
+		view.ch.kind = CODEPLUG_KIND_DSTAR;
+	}
+#endif
 	view.power = board.power_default;
 	view.squelch = 5;
 	view.temp = 0;
@@ -1799,6 +1865,14 @@ static void ptt(bool down)
 			}
 		}
 #endif
+#if CONFIG_DSTAR
+		if (view.dstar.on && view.dstar.no_call) {
+			view.state = RS_TX_DENIED;
+			view.tx_deny = TXDENY_NO_CALL;
+			changed();
+			return;
+		}
+#endif
 		view.state = RS_TX;
 		view.tx_elapsed_ms = 0;
 		if (view.scan != 3)
@@ -1825,10 +1899,142 @@ static void ptt(bool down)
 		view.state = RS_IDLE;
 		view.dmr.state = RDMR_IDLE;
 		view.dtmf_digits[0] = 0;
+#if CONFIG_DSTAR
+		if (view.dstar.on && view.dstar.ur_mode >= RDSTAR_UR_LINK)
+			radio_req_dstar_ur(RDSTAR_UR_CHANNEL, NULL);	// a reflector command goes out once
+#endif
 	}
 	changed();
 }
 void radio_req_ptt(bool down) { ptt(down); }
+
+#if CONFIG_DSTAR
+// D-STAR (radio_dstar.h): a channel made D-STAR by the "dstar" token, the station typed on the radio, UR's choices as
+// the radio core keeps them (for now, one over), and an over heard ("dstarrx")
+static char dstar_station[3][24];
+
+static void dstar_routing(void)
+{
+	radio_dstar_view_t *d = &view.dstar;
+	const char *my = dstar_station[0][0] != '\0' ? dstar_station[0] : "Q1ABC";
+	snprintf(d->tx_my, sizeof d->tx_my, "%.8s", worst ? "Q1WWWW/P" : my);
+	snprintf(d->tx_suffix, sizeof d->tx_suffix, "%.4s", dstar_station[1][0] != '\0' ? dstar_station[1] : "");
+	d->no_call = d->tx_my[0] == '\0';
+}
+
+static void sim_dstar_on(const char *arg)
+{
+	radio_dstar_view_t *d = &view.dstar;
+	memset(d, 0, sizeof *d);
+	d->on = true;
+	view.ch.mode = RADIO_MODE_FM;	// as radio_sm.c's set_channel: FM to the rest of the core
+	view.ch.bw = RADIO_BW_12K5;
+	view.ch.rx_tone = view.ch.tx_tone = (subtone_t){ TONE_NONE, 0 };
+	view.ch.kind = CODEPLUG_KIND_DSTAR;
+	view.dmr.active = false;
+	strcpy(d->tx_ur, "CQCQCQ");
+	if (arg != NULL && strcmp(arg, "rpt") == 0) {
+		d->tx_repeater = true;
+		strcpy(d->tx_rpt1, "Q1RPT  B");
+		strcpy(d->tx_rpt2, "Q1RPT  G");
+	} else {
+		strcpy(d->tx_rpt1, "DIRECT");
+		strcpy(d->tx_rpt2, "DIRECT");
+	}
+	dstar_routing();
+	if (arg != NULL && strcmp(arg, "nocall") == 0) {
+		d->tx_my[0] = '\0';
+		d->no_call = true;
+	}
+	if (arg != NULL && strcmp(arg, "noram") == 0)
+		d->voice_off = RDSTAR_VOICE_NO_RAM;
+	changed();
+}
+
+void radio_req_dstar_ur(uint8_t mode, const char *ref)
+{
+	radio_dstar_view_t *d = &view.dstar;
+	if (!d->on)
+		return;
+	d->ur_mode = mode;
+	switch (mode) {
+	case RDSTAR_UR_REPLY: snprintf(d->tx_ur, sizeof d->tx_ur, "%s", d->my); break;
+	case RDSTAR_UR_LINK: {
+		char r[8] = "       ";
+		size_t n = strlen(ref != NULL ? ref : "");
+		if (n >= 2 && n <= 7) {
+			memcpy(r, ref, n - 1u);
+			r[6] = ref[n - 1u];
+		}
+		snprintf(d->tx_ur, sizeof d->tx_ur, "%.7sL", r);
+		break;
+	}
+	case RDSTAR_UR_UNLINK: strcpy(d->tx_ur, "       U"); break;
+	case RDSTAR_UR_ECHO: strcpy(d->tx_ur, "       E"); break;
+	case RDSTAR_UR_INFO: strcpy(d->tx_ur, "       I"); break;
+	default: strcpy(d->tx_ur, "CQCQCQ"); break;
+	}
+	changed();
+}
+
+void radio_req_dstar_reload(void)
+{
+	dstar_routing();
+	changed();
+}
+
+bool ui_svc_dstar_station(uint8_t field, char *out, uint8_t cap)
+{
+	if (field > 2)
+		return false;
+	snprintf(out, cap, "%s", dstar_station[field]);
+	return true;
+}
+
+bool ui_svc_dstar_station_set(uint8_t field, const char *text)
+{
+	if (field > 2)
+		return false;
+	snprintf(dstar_station[field], sizeof dstar_station[field], "%s", text);
+	radio_req_dstar_reload();
+	return true;
+}
+
+void ui_svc_dstar_ur(uint8_t mode, const char *ref) { radio_req_dstar_ur(mode, ref); }
+
+// "dstarrx:CALL,SUFFIX,UR,MESSAGE" (underscores are spaces): an over heard, playing until dstarend
+static void sim_dstar_rx(char *arg)
+{
+	radio_dstar_view_t *d = &view.dstar;
+	char *f[4] = { arg, NULL, NULL, NULL };
+	for (int i = 1; i < 4 && f[i - 1] != NULL; i++) {
+		char *c = strchr(f[i - 1], ',');
+		if (c != NULL) {
+			*c = 0;
+			f[i] = c + 1;
+		}
+	}
+	for (int i = 0; i < 4; i++) {
+		for (char *p = f[i]; p != NULL && *p != 0; p++) {
+			if (*p == '_')
+				*p = ' ';
+		}
+	}
+	snprintf(d->my, sizeof d->my, "%s", f[0] != NULL ? f[0] : "");
+	snprintf(d->suffix, sizeof d->suffix, "%s", f[1] != NULL ? f[1] : "");
+	snprintf(d->ur, sizeof d->ur, "%s", f[2] != NULL ? f[2] : "CQCQCQ");
+	snprintf(d->msg, sizeof d->msg, "%s", f[3] != NULL ? f[3] : "");
+	strcpy(d->rpt1, d->tx_repeater ? d->tx_rpt1 : "DIRECT");
+	strcpy(d->rpt2, d->tx_repeater ? d->tx_rpt2 : "DIRECT");
+	d->heard = true;
+	d->rx = RDSTAR_RX_HEADER;
+	d->playing = true;
+	d->heard_ms = now_ms != 0 ? now_ms : 1;
+	view.state = RS_RX;
+	view.rssi_dbm = -83;
+	changed();
+}
+#endif
 
 static void rx_start(uint32_t src, uint32_t dst, bool group, const char *alias)
 {
@@ -1905,7 +2111,8 @@ static bool no_sms;
 // The broadcast receiver (Settings > Talk & listen > FM broadcast step) only with the "bcast" token, the same way
 static bool bcast_rx;
 // P25 on this radio (UI_FEAT_P25: the VFO's mode tile offers it) only with the "p25" token; NXDN with "nxdn";
-// M17 with "m17". The feature word starts as every bit, so a new mode stays off until its token
+// M17 with "m17"; C4FM with "c4fm" (the "ysf" token fakes a call instead, so the two do not share a name). The
+// feature word starts as every bit, so a new mode stays off until its token
 static bool p25_radio;
 static bool nxdn_radio;
 static bool m17_radio;
@@ -1990,6 +2197,10 @@ bool m17_chan_load(uint16_t number, const channel_t *ch, m17_chan_t *out)
 	return true;
 }
 #endif
+#if CONFIG_YSF
+static bool ysf_radio;
+bool radio_ysf_fits(void) { return ysf_radio; }
+#endif
 // Hardware options (Settings > Advanced > Hardware, hal_hwopt.h) only with the "hwopt" token: a revision that starts
 // unset and a plain option
 static int8_t hwopt_val[2];
@@ -2015,6 +2226,9 @@ uint32_t ui_svc_features(void)
 	       ~(ref_trim ? 0 : UI_FEAT_REF_TRIM) &
 	       ~(knob_radio ? 0 : UI_FEAT_VOLUME_KNOB) & ~(p25_radio ? 0 : UI_FEAT_P25) &
 	       ~(nxdn_radio ? 0 : UI_FEAT_NXDN) & ~(m17_radio ? 0 : UI_FEAT_M17) &
+#if CONFIG_YSF
+	       ~(ysf_radio ? 0 : UI_FEAT_YSF) &
+#endif
 #if CONFIG_M17 && CONFIG_M17_PACKET
 	       ~(m17_messages ? 0 : UI_FEAT_M17_PACKET);
 #else
@@ -2022,14 +2236,14 @@ uint32_t ui_svc_features(void)
 #endif
 }
 // My radio's names (ui_svc_name_*): placeholders, as the user's own would be; a save writes at once
-static char sim_names[UI_NAME_COUNT][17];
+static char sim_names[UI_NAME_COUNT][CODEPLUG_NAME_LEN + 1];
 static void sim_names_reset(void)
 {
 	strcpy(sim_names[UI_NAME_RADIO], "Q0TEST");
 	strcpy(sim_names[UI_NAME_BOOT1], "Q0TEST");
 	strcpy(sim_names[UI_NAME_BOOT2], "Jamie Thompson");
 }
-void ui_svc_name_get(uint8_t which, char out[17])
+void ui_svc_name_get(uint8_t which, char out[CODEPLUG_NAME_LEN + 1])
 {
 	strcpy(out, which < UI_NAME_COUNT ? sim_names[which] : "");
 }
@@ -2037,8 +2251,8 @@ bool ui_svc_name_set(uint8_t which, const char *text)
 {
 	if (which >= UI_NAME_COUNT)
 		return false;
-	strncpy(sim_names[which], text, 16);
-	sim_names[which][16] = '\0';
+	strncpy(sim_names[which], text, CODEPLUG_NAME_LEN);
+	sim_names[which][CODEPLUG_NAME_LEN] = '\0';
 	sim_rec.codeplug_writes++;
 	return true;
 }
@@ -2108,7 +2322,7 @@ bool ui_svc_m17_call_set(const char *text)
 	return true;
 }
 #endif
-void ui_svc_boot_text(char line1[17], char line2[17])
+void ui_svc_boot_text(char line1[CODEPLUG_NAME_LEN + 1], char line2[CODEPLUG_NAME_LEN + 1])
 {
 	strcpy(line1, sim_names[UI_NAME_BOOT1]);
 	strcpy(line2, sim_names[UI_NAME_BOOT2]);
@@ -2248,6 +2462,50 @@ bool ui_svc_dmr_timeslot(uint8_t ts)
 	}
 	return true;
 }
+#if CONFIG_YSF
+// Fusion's DG-ID sent, as the radio core would take it: the view and the settings the next start reads
+bool ui_svc_ysf_dgid(uint8_t dgid)
+{
+	if (dgid > 99) {
+		return false;
+	}
+	view.ysf.tx_dgid = dgid;
+	changed();
+	return true;
+}
+
+bool ui_svc_ysf_dest(const char *dest)
+{
+	// The real one keeps a callsign field's characters and pads it, then the mode reads it back: the view is what the
+	// tile shows, so the simulator does the same here
+	memset(view.ysf.tx_dest, 0, sizeof view.ysf.tx_dest);
+	uint8_t n = 0;
+	for (const char *p = dest != NULL ? dest : ""; *p != '\0' && n < YSF_CALLSIGN_LEN; p++) {
+		char c = *p >= 'a' && *p <= 'z' ? (char)(*p - 'a' + 'A') : *p;
+		if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '/' || c == '-') {
+			view.ysf.tx_dest[n++] = c;
+		}
+	}
+	changed();
+	return true;
+}
+
+// The saved room: the codeplug record's, as the Rooms page reads and writes it. Kept for the session, as a write
+// would be
+uint32_t ui_svc_ysf_room_get(void)
+{
+	return sim_saved_room;
+}
+
+bool ui_svc_ysf_room_set(uint32_t id)
+{
+	if (id > YSF_CP_ROOM_ID_MAX) {
+		return false;
+	}
+	sim_saved_room = id;
+	return true;
+}
+#endif
 bool ui_svc_dmr_color_code(uint8_t cc)
 {
 	retune();
@@ -3230,6 +3488,13 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 {
 	emergency_on = false;
 	sim_foreign = sim_held = false;
+	// A token lasts one case: the mode tile's tiles are per radio, and a case that asked for C4FM must not leave it
+	// on for the next one (which expects a plain FM radio)
+	p25_radio = nxdn_radio = false;
+#if CONFIG_YSF
+	ysf_radio = false;
+	sim_saved_room = 0;
+#endif
 	disp.width = g->w;
 	disp.height = g->h;
 	disp.bpp = g->bpp;
@@ -3529,6 +3794,7 @@ static bool press(const char *name, bool lng, char *err, size_t len)
 			ev.gesture = GESTURE_UP;
 			radio_req_monitor(false);
 			ui_app_key(&ev);
+			advance(PRESS_MS / 2);	// the release's frame, as a key press gets: the latch it toggled is drawn
 			return true;
 		}
 		input_event_t ev = { a, (uint8_t)(lng ? GESTURE_LONG : GESTURE_PRESS), 0 };
@@ -3730,6 +3996,21 @@ static bool check(const char *kv, char *err, size_t len)
 			if (strstr(live[i].s, want) != NULL)
 				snprintf(got, sizeof got, "shown in \"%s\"", live[i].s);
 	}
+	else if (strcmp(key, "strip") == 0) {	// a text in the status strip that contains the value (not the channel row)
+		snprintf(got, sizeof got, "not in the strip");
+		for (int i = 0; i < live_n; i++) {
+			if (live[i].y1 > ui_layout.strip_h || strstr(live[i].s, want) == NULL)
+				continue;
+			snprintf(got, sizeof got, "%s", want);
+			break;
+		}
+	}
+	else if (strcmp(key, "nostrip") == 0) {	// none does: the strip's own word, where the channel row's DMon is not one
+		snprintf(got, sizeof got, "%s", want);
+		for (int i = 0; i < live_n; i++)
+			if (live[i].y1 <= ui_layout.strip_h && strstr(live[i].s, want) != NULL)
+				snprintf(got, sizeof got, "in the strip: \"%s\"", live[i].s);
+	}
 	else if (strcmp(key, "volbar_at") == 0) snprintf(got, sizeof got, "%s", s.volbar_top ? "top" : "bottom");
 	else if (strcmp(key, "volbar") == 0) snprintf(got, sizeof got, "%d", s.volbar);	// the knob's bar, -1 = none
 	else if (strcmp(key, "volbar_b") == 0) snprintf(got, sizeof got, "%d", s.volbar_b);	// side B's, stacked; -1 = one bar
@@ -3767,11 +4048,18 @@ static bool check(const char *kv, char *err, size_t len)
 	else if (strcmp(key, "crash_sends") == 0) snprintf(got, sizeof got, "%u", crash_sim.sends);
 	else if (strcmp(key, "crash_seen") == 0) snprintf(got, sizeof got, "%u", crash_sim.seen);
 	else if (strcmp(key, "crash_have") == 0) snprintf(got, sizeof got, "%u", crash_sim.have);
+#if CONFIG_YSF
+	// The Fusion channel's destination as the tile and the air see it (the Room tile's edit)
+	else if (strcmp(key, "ysf_dest") == 0)
+		snprintf(got, sizeof got, "%s", view.ysf.tx_dest[0] != 0 ? view.ysf.tx_dest : "");
+	else if (strcmp(key, "ysf_dgid") == 0) snprintf(got, sizeof got, "%u", view.ysf.tx_dgid);
+#endif
 	else if (strcmp(key, "aprs_auto") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.tx_on);
 	else if (strcmp(key, "aprs_region") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.region);
 	else if (strcmp(key, "aprs_freq") == 0) snprintf(got, sizeof got, "%u", (unsigned)aprs_sim.cfg.freq_hz);
 	else if (strcmp(key, "aprs_interval") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.interval_s);
 	else if (strcmp(key, "aprs_smart") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.smart);
+	else if (strcmp(key, "aprs_after_ptt") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.after_ptt);
 	else if (strcmp(key, "aprs_via") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.via);
 	else if (strcmp(key, "pos_source") == 0) snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get(UI_SET_POS_SOURCE));
 	else if (strcmp(key, "aprs_power") == 0) snprintf(got, sizeof got, "%u", aprs_sim.cfg.power);
@@ -3836,10 +4124,32 @@ static bool run_token(char *t, char *err, size_t len)
 		advance(1500);
 		return true;
 	}
+#if CONFIG_DSTAR
+	if (strcmp(t, "dstar") == 0) {
+		sim_dstar_on(arg);
+		advance(200);
+		return true;
+	}
+	if (strcmp(t, "dstarrx") == 0 && arg != NULL) {
+		sim_dstar_rx(arg);
+		advance(1500);
+		return true;
+	}
+	if (strcmp(t, "dstarend") == 0) {
+		view.dstar.rx = RDSTAR_RX_IDLE;
+		view.dstar.playing = false;
+		view.dstar.heard_ms = now_ms != 0 ? now_ms : 1;
+		view.state = RS_IDLE;
+		changed();
+		advance(200);
+		return true;
+	}
+#endif
 	if (strcmp(t, "aprstx") == 0 || strcmp(t, "aprsend") == 0) {
 		bool on = strcmp(t, "aprstx") == 0;
 		view.state = on ? RS_TX : RS_IDLE;
 		view.aprs_tx = on;
+		aprs_sim.rf_active = on;	// the packet is on the APRS frequency: the TX banner's trigger
 		changed();
 		advance(200);
 		return true;
@@ -4132,9 +4442,9 @@ static bool run_token(char *t, char *err, size_t len)
 		advance(100);
 		return true;
 	}
-	if (strcmp(t, "dlmode") == 0 && arg != NULL) {	// the debug link sets the mode (DMR_FIELDS): fm, dmr, p25, nxdn or m17
+	if (strcmp(t, "dlmode") == 0 && arg != NULL) {	// the debug link sets the mode (DMR_FIELDS): fm, dmr, p25, nxdn, m17 or ysf
 		uint8_t mode = strcmp(arg, "p25") == 0 ? RADIO_MODE_P25 : strcmp(arg, "nxdn") == 0 ? RADIO_MODE_NXDN :
-				 strcmp(arg, "m17") == 0 ? RADIO_MODE_M17 : strcmp(arg, "dmr") == 0 ? RADIO_MODE_DMR :
+				 strcmp(arg, "m17") == 0 ? RADIO_MODE_M17 : strcmp(arg, "ysf") == 0 ? RADIO_MODE_YSF : strcmp(arg, "dmr") == 0 ? RADIO_MODE_DMR :
 				 RADIO_MODE_FM;
 		ui_svc_mode(mode);
 #if CONFIG_M17 && CONFIG_M17_VOICE
@@ -4353,8 +4663,10 @@ static bool run_token(char *t, char *err, size_t len)
 		sim_rec.codeplug_writes--;	// the codeplug as found, not a write of the UI's
 		return true;
 	}
-#if CONFIG_P25 || CONFIG_NXDN || CONFIG_DMR_AES || CONFIG_M17
-	if (strcmp(t, "chkind") == 0) {		// stored channel n's tag, over a stand-in DMR record
+	// Stored channel n is a P25, NXDN, AES, M17, D-STAR or Fusion channel: what codeplug_channel reads for one, the kind
+	// from its tag over the stand-in record (DMR, no contact; channel-modes.md 2.3) and transmit allowed, as the Codeplug
+	// Editor makes a new D-STAR or Fusion channel. Built in every configuration: the kinds' ids are
+	if (strcmp(t, "chkind") == 0) {
 		unsigned n = 0;
 		char k[8] = "";
 		channel_t c;
@@ -4374,8 +4686,13 @@ static bool run_token(char *t, char *err, size_t len)
 		}
 		c.kind = strcmp(k, "aes") == 0 ? CODEPLUG_KIND_DMR_AES :
 			strcmp(k, "nxdn") == 0 ? CODEPLUG_KIND_NXDN :
-			strcmp(k, "m17") == 0 ? CODEPLUG_KIND_M17 : CODEPLUG_KIND_P25;
+			strcmp(k, "m17") == 0 ? CODEPLUG_KIND_M17 : strcmp(k, "ysf") == 0 ? CODEPLUG_KIND_YSF :
+			strcmp(k, "dstar") == 0 ? CODEPLUG_KIND_DSTAR : CODEPLUG_KIND_P25;
 		c.mode = RADIO_MODE_DMR;
+		if (c.kind == CODEPLUG_KIND_YSF || c.kind == CODEPLUG_KIND_DSTAR) {
+			c.contact = 0;
+			c.rx_only = false;
+		}
 		if (sim_write((uint16_t)n, &c) < 0) {
 			snprintf(err, len, "no room for %s", t);
 			return false;
@@ -4383,7 +4700,6 @@ static bool run_token(char *t, char *err, size_t len)
 		sim_rec.codeplug_writes--;	// the codeplug as found, not a write of the UI's
 		return true;
 	}
-#endif
 #if CONFIG_NXDN
 	if (strcmp(t, "nxdnrx") == 0) {
 		unsigned src = 0, dst = 0;
@@ -4472,6 +4788,109 @@ static bool run_token(char *t, char *err, size_t len)
 		view.thermal_off = halt;
 		changed();
 		advance(300);
+		return true;
+	}
+#endif
+#if CONFIG_YSF
+	if (strcmp(t, "ysf") == 0 || strcmp(t, "ysfnocall") == 0) {
+		view.ch.kind = CODEPLUG_KIND_YSF;
+		// A Fusion channel runs in its own mode (radio_sm.c load_channel sets it): the quick tiles and the Room tile
+		// ask for RADIO_MODE_YSF, as the radio's do
+		view.ch.mode = RADIO_MODE_YSF;
+		view.ch.bw = RADIO_BW_25K;
+		view.ch.rx_tone = view.ch.tx_tone = (subtone_t){ TONE_NONE, 0 };
+		memset(&view.ysf, 0, sizeof view.ysf);
+		view.ysf.on = true;
+		view.ysf.codec = true;
+		view.ysf.no_call = t[3] != '\0';
+		strcpy(view.ysf.tx_src, view.ysf.no_call ? "" : "G4XYZ");
+		strcpy(view.ysf.tx_dest, "ALL");
+		changed();
+		advance(200);
+		return true;
+	}
+	if (strcmp(t, "ysfvw") == 0) {	// the channel sends Voice FR
+		view.ysf.tx_vw = true;
+		changed();
+		advance(100);
+		return true;
+	}
+	if (strcmp(t, "ysfdest") == 0 && arg != NULL) {	// the Room tile's callsign, as the text page keeps it
+		ui_svc_ysf_dest(arg);
+		advance(100);
+		return true;
+	}
+	if (strcmp(t, "ysfroom") == 0) {	// the saved room the Rooms page shows and joins again
+		ui_svc_ysf_room_set(arg != NULL ? (uint32_t)strtoul(arg, NULL, 10) : 0);
+		advance(100);
+		return true;
+	}
+	if (strcmp(t, "wxrooms") == 0) {
+		// A node's reply, as a data transmission's parser fills it (docs/spec/ysf-modem.md 6.3), and its page open:
+		// "wxrooms:list" is a page of rooms, anything else a status reply
+		ysf_wx_t *w = &sim_wx;
+		memset(w, 0, sizeof *w);
+		w->serial = 1;
+		strcpy(w->node_id, "12345");
+		strcpy(w->node_call, "GB3XX");
+		strcpy(w->node_name, "My Node");
+		if (arg != NULL && strcmp(arg, "list") == 0) {
+			w->kind = YSF_WX_ALL;
+			w->rooms = 2;
+			w->rooms_total = 42;
+			strcpy(w->room[0].id, "11111");
+			strcpy(w->room[0].name, "room one");
+			w->room[0].users = 7;
+			strcpy(w->room[1].id, "22222");
+			strcpy(w->room[1].name, "room two");
+			w->room[1].users = 3;
+		} else {
+			w->kind = YSF_WX_DX;
+			w->connected = true;
+			strcpy(w->room_id, "11111");
+			strcpy(w->room_name, "room one");
+		}
+		changed();
+		ui_push(SCR_YSF_ROOMS, 0);
+		if (arg != NULL && strcmp(arg, "list") == 0)
+			ui_rooms_list();
+		advance(200);
+		return true;
+	}
+	if (strcmp(t, "aprsfreq") == 0) {	// the channel is on the APRS frequency: its # key reaches the station list
+		view.ch.rx_hz = view.ch.tx_hz = ui_svc_aprs_heard_hz();
+		changed();
+		advance(100);
+		return true;
+	}
+	if (strcmp(t, "ysfrx") == 0 && arg != NULL) {
+		char src[16] = "", mode[8] = "dn", id[8] = "";
+		unsigned dgid = 0;
+		sscanf(arg, "%15[^,],%7[^,],%u,%7s", src, mode, &dgid, id);
+		bool late = strcmp(src, "-") == 0;
+		view.ysf.rx = RYSF_RX_CALL;
+		view.ysf.heard = true;
+		view.ysf.mode = strcmp(mode, "vw") == 0 ? RYSF_MODE_VW : strcmp(mode, "vd1") == 0 ? RYSF_MODE_VD1 : RYSF_MODE_DN;
+		view.ysf.dgid = (uint8_t)dgid;
+		view.ysf.muted = view.ysf.rx_dgid != 0 && dgid != view.ysf.rx_dgid;
+		view.ysf.playing = (view.ysf.mode != RYSF_MODE_VW || CONFIG_YSF_VW) && !view.ysf.muted;
+		strcpy(view.ysf.src, late ? "" : src);
+		strcpy(view.ysf.dest, late ? "" : "ALL");
+		snprintf(view.ysf.src_id, sizeof view.ysf.src_id, "%.5s", id);
+		view.ysf.heard_ms = now_ms;
+		view.state = RS_RX;
+		view.rssi_dbm = -92;
+		changed();
+		advance(400);
+		return true;
+	}
+	if (strcmp(t, "ysfrxend") == 0) {
+		view.ysf.rx = RYSF_RX_IDLE;
+		view.ysf.playing = false;
+		view.state = RS_IDLE;
+		view.last_rx_ms = now_ms;
+		changed();
+		advance(200);
 		return true;
 	}
 #endif
@@ -4613,27 +5032,46 @@ static bool run_token(char *t, char *err, size_t len)
 		return true;
 	}
 	if (strcmp(t, "aprs") == 0 && arg != NULL) {	// aprs:off (not built), aprs:nocall, aprs:nopos, aprs:custom (a custom frequency set)
-		aprs_sim.off = strcmp(arg, "off") == 0;
-		aprs_sim.no_call = strcmp(arg, "nocall") == 0;
-		aprs_sim.message = strcmp(arg, "message") == 0;
-		if (aprs_sim.message)
-			aprs_sim.message_ms = now_ms;
-		aprs_sim.no_pos = strcmp(arg, "nopos") == 0;
-		aprs_sim.reordered = strcmp(arg, "reorder") == 0;
-		aprs_sim.evicted = strcmp(arg, "evict") == 0;
+		// A token that names a state sets it; the action ones (position, dmr) leave the others as they are, so
+		// "aprs:nopos aprs:position" reads as a popup with no fix of ours
+		if (strcmp(arg, "position") != 0 && strcmp(arg, "dmr") != 0) {
+			aprs_sim.off = strcmp(arg, "off") == 0;
+			aprs_sim.no_call = strcmp(arg, "nocall") == 0;
+			aprs_sim.message = strcmp(arg, "message") == 0;
+			if (aprs_sim.message)
+				aprs_sim.message_ms = now_ms;
+			aprs_sim.no_pos = strcmp(arg, "nopos") == 0;
+			aprs_sim.reordered = strcmp(arg, "reorder") == 0;
+			aprs_sim.evicted = strcmp(arg, "evict") == 0;
 		aprs_sim.no_speed = strcmp(arg, "nospeed") == 0 || strcmp(arg, "speedunknown") == 0;
 		aprs_sim.no_course = strcmp(arg, "nospeed") == 0 || strcmp(arg, "courseunknown") == 0;
 		aprs_sim.zero_motion = strcmp(arg, "zero") == 0;
 		aprs_sim.no_station_pos = strcmp(arg, "stationnopos") == 0;
 		aprs_sim.same_age = strcmp(arg, "sameage") == 0;
-		aprs_sim.empty_text = strcmp(arg, "emptytext") == 0;
-		aprs_sim.long_text = strcmp(arg, "longtext") == 0;
+			aprs_sim.empty_text = strcmp(arg, "emptytext") == 0;
+			aprs_sim.long_text = strcmp(arg, "longtext") == 0;
+		}
 		if (strcmp(arg, "heard") == 0) {
 			ui_push(SCR_APRS_HEARD, 0);
 			advance(200);
 		}
+		if (strcmp(arg, "position") == 0) {
+			// A position just heard: the popup rings on the next tick (aprs.md 10.1)
+			aprs_sim.pos_serial++;
+			advance(100);
+		}
+		if (strcmp(arg, "dmr") == 0) {
+			// The same popup for a DMR caller's GPS Info: the station says "DMR", as aprs_dmr_heard writes it
+			aprs_sim.dmr = true;
+			aprs_sim.pos_serial++;
+			advance(100);
+		}
 		if (strcmp(arg, "custom") == 0)
 			aprs_sim.cfg.freq_hz = 144930000;
+		if (strcmp(arg, "auto") == 0) {	// the periodic beacon mode, so the rate rows act on it
+			aprs_sim.cfg.tx_on = true;
+			aprs_sim.cfg.interval_s = APRS_INTERVAL_DEFAULT;
+		}
 		return true;
 	}
 	if (strcmp(t, "crash") == 0 && arg != NULL) {	// crash:on, crash:ask, crash:auto (see crash_sim)
@@ -4680,7 +5118,7 @@ static bool run_token(char *t, char *err, size_t len)
 			ui_draw_splash(board.name, "a1b2c3d4", tr(STUB_ENTRY_LINE1), tr(STUB_ENTRY_LINE2));
 			return true;
 		}
-		char l1[17], l2[17];
+		char l1[CODEPLUG_NAME_LEN + 1], l2[CODEPLUG_NAME_LEN + 1];
 		ui_svc_boot_text(l1, l2);
 		ui_draw_splash(board.name, "a1b2c3d4", l1, l2);
 		return true;
@@ -4861,6 +5299,12 @@ static bool run_token(char *t, char *err, size_t len)
 #if CONFIG_M17
 	if (strcmp(t, "m17fail") == 0) {	// the next M17 callsign save fails
 		sim_m17_fail = true;
+		return true;
+	}
+#endif
+#if CONFIG_YSF
+	if (strcmp(t, "c4fm") == 0) {		// this radio's mode tile offers C4FM (Fusion)
+		ysf_radio = true;
 		return true;
 	}
 #endif

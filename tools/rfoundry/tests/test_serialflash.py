@@ -12,6 +12,7 @@ import hashlib
 import io
 import os
 import random
+import shutil
 import struct
 import sys
 import tempfile
@@ -533,6 +534,25 @@ class Command(unittest.TestCase):
             self.assertEqual(calls, [("stub", "/dev/fake", app)])
             self.assertIn("SHA-256 verified", so)
 
+    @unittest.skipUnless(shutil.which("make"), "release.py reads the board's switches from make, which this host has "
+                                               "in the WSL build (tools/ci.sh) and not on Windows")
+    def test_release_define_describes_the_image(self):
+        """--define puts a switch in the manifest's list. Without it release.py reads the board's DEFAULT configuration,
+        so an image built with, say, CONFIG_LANG_ZH=y was packaged as one that has Chinese off, and everything reading
+        the manifest (the flasher's font step, the web flasher's update) then believed the wrong thing."""
+        sys.path.insert(0, os.path.join(HERE, "..", ".."))
+        import release
+        app = app_image(20000, seed=3)
+        with tempfile.TemporaryDirectory() as d:
+            bp = self.local(d, app)
+            out = os.path.join(d, "dist")
+            with contextlib.redirect_stdout(io.StringIO()):
+                release.main(["--board", "dm1801pro", "--version", "v9.9.9", "--bin", bp, "--out", out, "--git", GIT,
+                              "--toolchain", "csky-elf-gcc test", "--define", "CONFIG_LANG_ZH=y"])
+            m = mf.load(os.path.join(out, "rfoundry-dm1801pro-v9.9.9.json"))
+            self.assertIn("LANG_ZH", m["features"].split(","))
+            self.assertNotIn("LANG_ZH", (m.get("off") or "").split(","))
+
     def test_release_refuses_a_merged_image(self):
         sys.path.insert(0, os.path.join(HERE, "..", ".."))
         import release
@@ -547,15 +567,20 @@ class Command(unittest.TestCase):
 class Verify(unittest.TestCase):
     def check(self, answer, expect_codec=True, git=GIT[:8]):
         man = {"git": git}
-        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
             rc = cli.verify_serial("/dev/fake", B, man, expect_codec, wait_s=0, probe_fn=lambda dev: answer,
                                    sleep=lambda s: None)
-        return rc, out.getvalue()
+        return rc, out.getvalue() + err.getvalue()
 
     def test_after_the_restart(self):
         self.assertEqual(self.check(rfoundry())[0], 0)
         self.assertIn("DMR voice is ready", self.check(rfoundry())[1])
         self.assertEqual(self.check(rfoundry(git="00000000"))[0], 1)		# another build answers
+        # an image built outside a git checkout records "unknown": the write and the read-back were fine, so this is a
+        # warning, not a failed flash (a v26.11.6 build reported exactly this against a manifest naming its commit)
+        rc, out = self.check(rfoundry(git="unknown"))
+        self.assertEqual(rc, 0)
+        self.assertIn("built outside a git checkout", out)
         self.assertEqual(self.check(rfoundry("absent"))[0], 1)
         self.assertEqual(self.check(rfoundry("absent"), expect_codec=False)[0], 0)
         # the slot of another stock build (DM-32UV: 048 from the L01 file, 050 from NRFB) is a working codec too

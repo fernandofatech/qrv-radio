@@ -504,7 +504,9 @@ clean:
 .PHONY: all run clean
 
 # The radio core's state machine and the input gesture engine, against a fake board and codeplug (no RTOS)
-CORE_HAL := -I$(ROOT)/hal -Wshadow
+# D-STAR and Fusion channels (core/radio/radio_dstar.c, radio_ysf.c) are radioDstarTest's and ysfRadioTest's, each
+# against a board with flat paths: these build the radio core without them
+CORE_HAL := -I$(ROOT)/hal -Wshadow -DCONFIG_DSTAR=0 -DCONFIG_YSF=0
 TESTS   += radioCoreTest inputTest switchFollowTest quadratureTest serialmicTest anytoneMicTest btAtTest
 
 # A Tier III trunked system on the radio (radio_sm.c's trunk block): the engine and what it reads PDUs with
@@ -1068,6 +1070,13 @@ TESTS   += gfxTestZh
 gfxTestZh: gfxTest.c $(UI) $(CJK) $(LANG_H) $(wildcard $(CORE)/ui/*.h $(CORE)/ui/fonts/*.inc)
 	$(CC) $(CFLAGS) -I$(ROOT)/hal -Iout/gen -Wshadow -DGFX_INDEXED=1 -DGFX_MAX_ROWS=240u -DCONFIG_NET_WEBCTL=1 -DCONFIG_LANG_ZH=1 -o $@ gfxTest.c $(UI) $(CJK)
 
+# The pinyin input method's search (core/ui/pinyin.c): the readings sorted, a prefix reaching every reading that
+# starts with it, the pages holding no character twice. Built with the tables tools/pinyin_table.py wrote
+TESTS   += pinyinTest
+pinyinTest: pinyinTest.c $(CORE)/ui/pinyin.c $(CORE)/ui/pinyin_data.c $(wildcard $(CORE)/ui/*.h)
+	$(CC) $(CFLAGS) -I$(CORE) -I$(CORE)/ui -I$(ROOT)/hal -Iout/gen -Wall -Wextra -DGFX_INDEXED=1 -DCONFIG_LANG_ZH=1 \
+	      -DCONFIG_PINYIN=1 -o $@ pinyinTest.c $(CORE)/ui/pinyin.c $(CORE)/ui/pinyin_data.c
+
 # The frame buffer's last bytes with a GFX_FB_BYTES that is not a multiple of 4 (the DM-32UV's, sized from its insets):
 # a safe area of exactly that size, drawn to its bottom right corner. Always under AddressSanitizer, which is what sees
 # a write past the buffer: without it the bytes land in the next variable and nothing fails
@@ -1093,7 +1102,8 @@ i18nTestDefault: i18nTest.c $(I18N) $(LANG_H) $(wildcard $(CORE)/ui/*.h $(CORE)/
 # the long-press rules; uiSim renders screens to PNG (make ui-gallery: docs/ux/screens/, contact sheets in
 # docs/ux/screens/sheets/). Built without the __attribute__ override above so the weak service stubs
 # (ui_svc_stub.c) give way to the simulator's.
-UIAPP   := $(UI) $(CORE)/ui/ui_app.c $(CORE)/ui/ui_menus.c $(CORE)/ui/ui_find.c $(CORE)/ui/ui_aprs.c $(CORE)/ui/ui_position.c $(CORE)/ui/ui_gps.c $(CORE)/ui/ui_satellite.c $(CORE)/ui/ui_dual.c $(CORE)/radio/tones.c \
+UIAPP   := $(UI) $(CORE)/ui/ui_app.c $(CORE)/ui/ui_menus.c $(CORE)/ui/ui_find.c $(CORE)/ui/ui_aprs.c $(CORE)/ui/ui_rooms.c $(CORE)/ui/ui_dstar.c $(CORE)/ui/ui_position.c $(CORE)/ui/ui_gps.c $(CORE)/ui/ui_satellite.c $(CORE)/ui/ui_dual.c $(CORE)/radio/tones.c \
+           $(CORE)/aprs/aprs_fmt.c \
            $(CORE)/codeplug/codeplug_talk.c $(CORE)/codeplug/zone_edit.c $(CORE)/codeplug/zone_shift.c $(CORE)/radio/radio_am.c \
            $(CORE)/radio/radio_bcast.c $(CORE)/support/sha256.c $(CORE)/support/image_hash.c \
            $(CORE)/support/support_info.c $(CORE)/m17/m17_contact.c sim/ui_sim.c sim/ui_png.c
@@ -1105,6 +1115,7 @@ UIFLAGS := -std=gnu99 -Wall -Wextra -Wno-unused-parameter -Wshadow -g $(COVFLAGS
 UIDEPS  := $(UIAPP) $(ABOUT_H) $(LANG_H) $(wildcard $(CORE)/ui/*.h $(CORE)/ui/fonts/*.inc sim/ui_sim.h)
 TESTS   += uiFlowTest uiFlowTestNoColor uiSim
 TESTS   += uiFlowTestSatellite
+TESTS   += uiFlowTestPinyin
 
 uiFlowTest: uiFlowTest.c $(UIDEPS)
 	$(CC) $(UIFLAGS) -DCONFIG_P25=1 -DCONFIG_P25_TRUNK=1 -DCONFIG_NXDN=1 -DCONFIG_M17=1 -DCONFIG_M17_VOICE=1 \
@@ -1124,11 +1135,21 @@ uiFlowTestNoColor: uiFlowTest.c $(UIDEPS)
 uiFlowTestSatellite: uiFlowTest.c $(UIDEPS)
 	$(CC) $(UIFLAGS) -DCONFIG_SATELLITE_TLE=1 -o $@ uiFlowTest.c $(UIAPP) -lz
 
+# With the pinyin input method (CONFIG_PINYIN, which needs CONFIG_LANG_ZH: its characters are the CJK face's): the
+# editor's fourth mode, the T9 bar's two levels, and how a picked character enters the name. The face is the 12 px
+# table the Chinese boards build, and the pinyin tables come from tools/pinyin_table.py
+uiFlowTestPinyin: uiFlowTest.c $(UIDEPS) $(CJK) $(CORE)/ui/pinyin.c $(CORE)/ui/pinyin_data.c
+	$(CC) $(UIFLAGS) -DCONFIG_PINYIN=1 -DCONFIG_LANG_ZH=1 -DCONFIG_CJK_CELL=12 -o $@ uiFlowTest.c $(UIAPP) $(CJK) \
+		$(CORE)/ui/pinyin.c $(CORE)/ui/pinyin_data.c -lz
+
 # UI_LANG=<code> also builds that language in (CONFIG_LANG_<CODE>=1), so a gallery can render in a language that is
-# off by default: make -B uiSim UI_LANG=fr (docs/dev/translating.md). The CJK face compiles to nothing without Chinese
+# off by default: make -B uiSim UI_LANG=fr (docs/dev/translating.md). The CJK face compiles to nothing without Chinese.
+# Its generated table is the 12 px one the Chinese boards build (CONFIG_CJK_CELL=12): the 16 px default would read its
+# rows at the wrong stride and draw garbage. CJK_CELL=8 with CJK=...cjk_font_data_8.c renders what a 128x64 panel draws
+CJK_CELL ?= 12
 UI_LANG_FLAG := $(if $(UI_LANG),-DCONFIG_LANG_$(shell echo '$(UI_LANG)' | tr a-z A-Z)=1)
 uiSim: uiSim.c $(UIDEPS) $(CJK)
-	$(CC) $(UIFLAGS) $(UI_LANG_FLAG) -DCONFIG_SATELLITE_TLE=1 -DCONFIG_M17=1 -DCONFIG_M17_VOICE=1 -o $@ uiSim.c $(UIAPP) $(CJK) -lz
+	$(CC) $(UIFLAGS) $(UI_LANG_FLAG) -DCONFIG_CJK_CELL=$(CJK_CELL) -DCONFIG_SATELLITE_TLE=1 -DCONFIG_M17=1 -DCONFIG_M17_VOICE=1 -o $@ uiSim.c $(UIAPP) $(CJK) -lz
 
 # The beep reel (tools/beep_reel.py). BEEP_DIR picks the beep.c and beep.h to build with, so CI can build the base
 # commit's beeps for a before and after comparison. We copy that beep.h into out/beep/radio/ and put out/beep first on
@@ -1164,7 +1185,7 @@ ui-sheets: uiSim
 	UI_GALLERY_COLORS="$(UI_GALLERY_COLORS)" ./uiSim --sheets out/sheets $(GEOM)
 
 run: run-ui
-run-ui: gfxTest gfxTestZh gfxFbEdgeTest i18nTest i18nTestNoLang i18nTestDefault uiFlowTest uiFlowTestNoColor uiFlowTestSatellite uiSim beepReel
+run-ui: gfxTest gfxTestZh gfxFbEdgeTest i18nTest i18nTestNoLang i18nTestDefault uiFlowTest uiFlowTestNoColor uiFlowTestSatellite uiFlowTestPinyin uiSim beepReel pinyinTest
 	./gfxTest
 	./gfxTestZh
 	./gfxFbEdgeTest
@@ -1174,8 +1195,10 @@ run-ui: gfxTest gfxTestZh gfxFbEdgeTest i18nTest i18nTestNoLang i18nTestDefault 
 	./uiFlowTest
 	./uiFlowTestNoColor
 	./uiFlowTestSatellite
+	./uiFlowTestPinyin
 	./uiSim --layout
 	./beepReel --out out/beep-reel --no-frames > /dev/null	# checks every beep has a scene and the scenes still run
+	./pinyinTest
 .PHONY: run-ui ui-gallery ui-sheets
 
 # AMBE+2 3600x2450 air frame FEC and interleaving (core/dmr/ambe), with vectors from the stock DM-1701 codec's FEC
@@ -1243,7 +1266,7 @@ SUPPORTT := supportInfoTest.c $(CORE)/support/sha256.c $(CORE)/support/image_has
             $(CORE)/debuglink/debuglink_support.c $(CORE)/debuglink/dl_fmt.c $(CORE)/ui/fmt.c
 supportInfoTest: $(SUPPORTT) $(wildcard $(CORE)/support/*.h) $(ROOT)/hal/board.h $(ROOT)/hal/hal_system.h $(ROOT)/hal/hal_flash.h
 	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -DCONFIG_LANG_ES=0 -DCONFIG_LANG_IT=0 -DCONFIG_LANG_FR=0 -DCONFIG_LANG_PT=0 -DCONFIG_LANG_ZH=0 \
-		-o $@ $(SUPPORTT)
+		-DCONFIG_SUPPORT_INFO=1 -o $@ $(SUPPORTT)
 run: run-support
 run-support: supportInfoTest
 	./supportInfoTest
@@ -1711,6 +1734,12 @@ hrc7000BsTest: hrc7000BsTest.c $(HRC7BS) $(wildcard $(HRC7)/*.h) $(ROOT)/hal/hal
 hrc7000DmrTestSplit: hrc7000DmrTest.c $(HRC7BS) $(wildcard $(HRC7)/*.h) $(ROOT)/hal/hal_dmr_modem.h
 	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -DCONFIG_HOTSPOT_SPLIT=1 -o $@ hrc7000DmrTest.c $(HRC7BS)
 
+# The HR_C7000 flat FM paths: the TX RAM half writer, the FM TX interrupt's dispatch (built with its hook) and the
+# flat route's bits (modem-hrc7000.md 8.6)
+TESTS   += hrc7000FmTxTest
+hrc7000FmTxTest: hrc7000FmTxTest.c $(HRC7)/hrc7000_dmr.c $(HRC7)/hrc7000_cach.c $(HRC7)/hrc7000.c $(HRC7)/hrc7000_dmr.h $(HRC7)/hrc7000.h $(ROOT)/hal/hal_dmr_modem.h
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -DCONFIG_DSTAR=1 -DCONFIG_FM_FLAT=1 -o $@ hrc7000FmTxTest.c $(HRC7)/hrc7000_dmr.c $(HRC7)/hrc7000_cach.c $(HRC7)/hrc7000.c $(CORE)/dmr/fec/dmrFec.c $(CORE)/dmr/fec/dmrSoftComb.c
+
 # The RDA5807M broadcast receiver driver and the bit-banged I2C master, on a simulated chip (airband-and-broadcast.md 4)
 TESTS   += rda5807mTest
 RDA     := $(ROOT)/drivers/bcast/rda5807m
@@ -1741,11 +1770,12 @@ baofengCalTest: baofengCalTest.c $(ROOT)/drivers/cal/baofeng/baofeng_cal.c $(ROO
 
 run: run-drivers
 run-drivers: fd6818Test st7567Test st7735Test st7789Test keymatrixTest sharedPttTest chswitchTest plugPttTest hrc7000DmrTest hrc7000AirTest baofengCalTest rda5807mTest \
-             lis3dhTest hrc7000BsTest hrc7000DmrTestSplit ktamfmTest ili9341Test
+             lis3dhTest hrc7000BsTest hrc7000DmrTestSplit hrc7000FmTxTest ktamfmTest ili9341Test
 	./ili9341Test
 	./hrc7000BsTest
 	./ktamfmTest
 	./hrc7000DmrTestSplit
+	./hrc7000FmTxTest
 	./lis3dhTest
 	./rda5807mTest
 	./fd6818Test
@@ -2133,6 +2163,23 @@ run: run-nxdncp
 run-nxdncp: nxdnCodeplugTest
 	./nxdnCodeplugTest
 .PHONY: run-nxdncp
+# D-STAR in the codeplug (core/dstar/dstar_codeplug.c): the shared vectors, the field filter, a channel's fields from
+# its tag, the radio-wide record, the editor's writer; built with CONFIG_DSTAR off as well, where only the registry and
+# the parked channel are checked
+TESTS   += dstarCodeplugTest dstarCodeplugOffTest
+DSTARCP := $(CPTAG) $(CORE)/codeplug/codeplug_tag.c $(CORE)/codeplug/codeplug_records.c $(CORE)/dstar/dstar_codeplug.c
+
+dstarCodeplugTest: dstarCodeplugTest.c $(DSTARCP) $(wildcard $(CORE)/codeplug/*.h $(CORE)/dstar/*.h) ../vectors/channel-modes.txt
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -DCONFIG_DSTAR=1 -o $@ dstarCodeplugTest.c $(DSTARCP)
+
+dstarCodeplugOffTest: dstarCodeplugTest.c $(DSTARCP) $(wildcard $(CORE)/codeplug/*.h $(CORE)/dstar/*.h)
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -DCONFIG_DSTAR=0 -o $@ dstarCodeplugTest.c $(DSTARCP)
+
+run: run-dstarcp
+run-dstarcp: dstarCodeplugTest dstarCodeplugOffTest
+	./dstarCodeplugTest
+	./dstarCodeplugOffTest
+.PHONY: run-dstarcp
 
 # M17 in the codeplug (core/m17/m17_codeplug.c): the shared vectors, a channel's parameters, and the callsign
 TESTS   += m17CodeplugTest
@@ -2159,6 +2206,53 @@ run-m17ct: m17ContactTest
 .PHONY: run-m17ct
 
 # Zone editing (core/codeplug/zone_edit.c) on the real codeplug over a simulated flash: add, move, remove, copy,
+# Yaesu System Fusion in the codeplug (core/ysf/ysf_codeplug.c, docs/spec/ysf-codeplug.md): the shared vectors, the
+# filter, a channel's fields from its tag, the radio-wide record, the writer; with the switch off, the kind parked
+TESTS   += ysfCodeplugTest ysfCodeplugOffTest
+YSFCP   := $(CPTAG) $(CORE)/codeplug/codeplug_tag.c $(CORE)/codeplug/codeplug_records.c $(CORE)/ysf/ysf_codeplug.c
+
+ysfCodeplugTest: ysfCodeplugTest.c $(YSFCP) $(wildcard $(CORE)/codeplug/*.h $(CORE)/ysf/*.h) ../vectors/channel-modes.txt
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -DCONFIG_YSF=1 -o $@ ysfCodeplugTest.c $(YSFCP)
+
+ysfCodeplugOffTest: ysfCodeplugTest.c $(YSFCP) $(wildcard $(CORE)/codeplug/*.h $(CORE)/ysf/*.h)
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -DCONFIG_YSF=0 -o $@ ysfCodeplugTest.c $(YSFCP)
+
+# Fusion in the radio core (core/radio/radio_ysf.c): a fake board's flat paths and vocoder, the real codeplug. The module
+# is built through ysfRadioSeam.c, which lets the test run the radio task in the middle of a debug link read
+TESTS   += ysfRadioTest
+YSFRT   := $(YSFCP) ysfRadioSeam.c $(CORE)/radio/radio_mode_ram.c $(CORE)/radio/radio_flat.c $(CORE)/ysf/ysf_fec.c \
+           $(CORE)/ysf/ysf_frame.c $(CORE)/ysf/ysf_vw.c $(CORE)/ysf/ysf_gps.c $(CORE)/ysf/ysf_wx.c \
+           $(CORE)/ysf/ysf_c4fm.c \
+           $(CORE)/ysf/ysf_engine.c \
+           $(CORE)/ysf/ysf_air.c $(CORE)/air/air_framer.c \
+           $(CORE)/dmr/ambe/ambeFec.c $(CORE)/radio/radio_ysf_vw.c $(CORE)/radio/mic_gain.c $(MBE) $(POSLIB)
+
+# CONFIG_YSF_AIR: the chip's air route (ysf-modem.md 1.7), which test_air_transmit, test_air_receive and the end tone's
+# test run. DMR's ambeVoice.c is linked, not the stand-in: the end tone on that route is a request the vocoder answers
+# (test_air_end_tone), and the tone's generator is in beep.c
+YSFTONEDEP := $(CORE)/dmr/ambe/ambeVoice.c $(CORE)/radio/sigtone.c $(CORE)/radio/beep.c
+ysfRadioTest: ysfRadioTest.c $(YSFRT) $(YSFTONEDEP) $(CORE)/radio/radio_ysf.c $(wildcard $(CORE)/radio/radio_ysf*.h $(CORE)/ysf/*.h $(CORE)/mbe/*.h)
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -DCONFIG_YSF=1 -DCONFIG_YSF_AIR=1 -o $@ ysfRadioTest.c $(YSFRT) $(YSFTONEDEP) -lm
+
+# Fusion's Voice FR in the radio core (radio_ysf_vw.c): ysfRadioTest's fake board, VW received, mixed with DN, sent
+TESTS   += ysfVwRadioTest
+ysfVwRadioTest: ysfVwRadioTest.c ysfRadioTest.c $(YSFRT) $(YSFTONEDEP) $(CORE)/radio/radio_ysf.c $(wildcard $(CORE)/radio/radio_ysf*.h $(CORE)/ysf/*.h $(CORE)/mbe/*.h)
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -DCONFIG_YSF=1 -DCONFIG_YSF_AIR=1 -DHAL_VOCODER_LEND_BYTES=0x1C00 -o $@ ysfVwRadioTest.c $(YSFRT) $(YSFTONEDEP) -lm
+
+# The same on a platform whose vocoder lends nothing: VW's codec memory in the mode area (radio_ysf.h)
+TESTS   += ysfVwRadioAreaTest
+ysfVwRadioAreaTest: ysfVwRadioTest.c ysfRadioTest.c $(YSFRT) $(YSFTONEDEP) $(CORE)/radio/radio_ysf.c $(wildcard $(CORE)/radio/radio_ysf*.h $(CORE)/ysf/*.h $(CORE)/mbe/*.h)
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -DCONFIG_YSF=1 -DCONFIG_YSF_AIR=1 -o $@ ysfVwRadioTest.c $(YSFRT) $(YSFTONEDEP) -lm
+
+run: run-ysfcp
+run-ysfcp: ysfCodeplugTest ysfCodeplugOffTest ysfRadioTest ysfVwRadioTest ysfVwRadioAreaTest
+	./ysfCodeplugTest
+	./ysfCodeplugOffTest
+	./ysfRadioTest
+	./ysfVwRadioTest
+	./ysfVwRadioAreaTest
+.PHONY: run-ysfcp
+
 # rename, delete, a new channel added in one step, the limits
 ZEDIT   := $(CORE)/codeplug/zone_edit.c $(CORE)/codeplug/zone_shift.c $(CORE)/codeplug/zone_settle.c $(CPEDIT) \
            $(CORE)/settings/settings.c
@@ -2462,6 +2556,131 @@ run-mbe-halves: fxpHalvesTest fxpHalvesSplitTest mbeExactTest mbeExactSplitTest 
 
 # Each board's own host tests (boards/<id>/tests/host.mk): a fragment adds its tests to TESTS and a run-boards:: rule
 # that builds and runs them. Sources stay in the board directory; the binaries are built here like the rest
+# D-STAR DV (core/dstar, docs/spec/dstar-modem.md): the header coding against tools/dstar_ref.py's vectors, the soft
+# Viterbi decoder, slow data, whole transmissions through the deframer
+TESTS   += dstarTest
+DSTARFR := $(CORE)/dstar/dstar_fec.c $(CORE)/dstar/dstar_frame.c
+
+dstarTest: dstarTest.c $(DSTARFR) $(wildcard $(CORE)/dstar/*.h) ../vectors/dstar.txt
+	$(CC) $(CFLAGS) -I. -Wshadow -o $@ dstarTest.c $(DSTARFR)
+
+# The GMSK modem on a simulated radio link (noise, offset, clock error, high-passed paths) and the engine
+TESTS   += dstarModemTest
+DSTARMD := $(DSTARFR) $(CORE)/dstar/dstar_gmsk.c $(CORE)/dstar/dstar_engine.c
+
+dstarModemTest: dstarModemTest.c $(DSTARMD) $(wildcard $(CORE)/dstar/*.h)
+	$(CC) $(CFLAGS) -I. -Wshadow -o $@ dstarModemTest.c $(DSTARMD) -lm
+
+# The software voice codec (core/dstar/dstar_codec.c and its parts, docs/spec/dstar-codec.md): the quantizer against a
+# reference decoder, analysis and synthesis on synthetic signals, the frame FEC and the bit order, repeat and mute; then
+# the speech quality on generated signals and, when ffmpeg has flite, on its four voices (none written to disk)
+TESTS   += dstarCodecTest dstarCodecQualityTest
+DSTARCD := $(DSTARFR) $(CORE)/dstar/dstar_codec.c $(CORE)/dstar/dstar_ambe_frame.c $(CORE)/dstar/dstar_ambe_quant.c \
+	   $(CORE)/dstar/dstar_mbe_analysis.c $(CORE)/dstar/dstar_mbe_level.c $(CORE)/dstar/dstar_mbe_synth.c \
+	   $(CORE)/dstar/dstar_mbe_fixed.c $(CORE)/dmr/ambe/ambeFec.c
+
+dstarCodecTest: dstarCodecTest.c $(DSTARCD) $(wildcard $(CORE)/dstar/*.h $(CORE)/dstar/*.inc) $(CORE)/dmr/ambe/ambeFec.h
+	$(CC) $(CFLAGS) -I. -Wshadow -o $@ dstarCodecTest.c $(DSTARCD) -lm
+
+dstarCodecQualityTest: dstarCodecQualityTest.c $(DSTARCD) $(wildcard $(CORE)/dstar/*.h $(CORE)/dstar/*.inc)
+	$(CC) $(CFLAGS) -I. -Wshadow -o $@ dstarCodecQualityTest.c $(DSTARCD) -lm
+
+# D-STAR in the radio core (core/radio/radio_dstar.c): whole overs through the engine and the codec on a fake board's flat
+# paths and audio stream, UR's choices, no codec RAM, the bench's calibration and test signals, the counters' reset. The
+# module is built through radioDstarSeam.c, which lets the test run the audio task in the middle of the reset
+TESTS   += radioDstarTest
+DSTARRC := $(DSTARCD) radioDstarSeam.c $(CORE)/radio/radio_mode_ram.c $(CORE)/radio/radio_flat.c $(CORE)/dstar/dstar_gmsk.c \
+	   $(CORE)/dstar/dstar_engine.c $(CORE)/dstar/dstar_codeplug.c
+radioDstarTest: radioDstarTest.c $(DSTARRC) $(CORE)/radio/radio_dstar.c $(wildcard $(CORE)/dstar/*.h $(CORE)/radio/radio_dstar.h) \
+                $(ROOT)/hal/hal_audio_tap.h
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -DCONFIG_DSTAR=1 -o $@ radioDstarTest.c $(DSTARRC) -lm
+
+run: run-dstar
+run-dstar: dstarTest dstarModemTest dstarCodecTest dstarCodecQualityTest radioDstarTest
+	./dstarTest
+	./dstarModemTest
+	./dstarCodecTest
+	./dstarCodecQualityTest
+	./radioDstarTest
+ifneq ($(PYTHON),)
+	$(PYTHON) -B $(ROOT)/tools/dstar_ref.py --self-test
+	$(PYTHON) -B $(ROOT)/tools/dstar_bench.py --self-test
+	@$(PYTHON) -B $(ROOT)/tools/dstar_ref.py vectors | cmp -s - ../vectors/dstar.txt || \
+		{ echo "tests/vectors/dstar.txt differs from tools/dstar_ref.py vectors"; exit 1; }
+endif
+.PHONY: run-dstar
+
+# Yaesu System Fusion (core/ysf, docs/spec/ysf-modem.md): the coding against tools/ysf_ref.py's vectors, the
+# decoders against errors, whole transmissions through the receiver
+TESTS   += ysfTest
+YSFFR   := $(CORE)/ysf/ysf_fec.c $(CORE)/ysf/ysf_frame.c $(CORE)/ysf/ysf_vw.c $(CORE)/ysf/ysf_gps.c \
+           $(CORE)/ysf/ysf_wx.c
+
+ysfTest: ysfTest.c $(YSFFR) $(wildcard $(CORE)/ysf/*.h) ../vectors/ysf.txt
+	$(CC) $(CFLAGS) -I. -Wshadow -o $@ ysfTest.c $(YSFFR)
+
+# Fusion's air mode (docs/spec/ysf-modem.md 1.7): the profile an HR_C6000's FM copy receives through, against that
+# chip's fit rules, and the sync's bytes against YSF_SYNC
+TESTS   += ysfAirTest
+YSFAIR  := $(YSFFR) $(CORE)/ysf/ysf_air.c $(CORE)/air/air_framer.c
+
+ysfAirTest: ysfAirTest.c $(YSFAIR) $(wildcard $(CORE)/ysf/*.h) $(wildcard $(CORE)/air/*.h)
+	$(CC) $(CFLAGS) -I. -Wshadow -o $@ ysfAirTest.c $(YSFAIR)
+
+# The C4FM modem on a simulated radio link (noise, offset, drift, clock error, levels, high-pass) and the engine
+TESTS   += ysfModemTest
+YSFMD   := $(YSFFR) $(CORE)/ysf/ysf_c4fm.c $(CORE)/ysf/ysf_engine.c
+
+ysfModemTest: ysfModemTest.c $(YSFMD) $(wildcard $(CORE)/ysf/*.h)
+	$(CC) $(CFLAGS) -I. -Wshadow -o $@ ysfModemTest.c $(YSFMD) -lm
+
+run: run-ysf
+run-ysf: ysfTest ysfModemTest ysfAirTest
+	./ysfTest
+	./ysfModemTest
+	./ysfAirTest
+ifneq ($(PYTHON),)
+	$(PYTHON) -B $(ROOT)/tools/ysf_ref.py --self-test
+	@$(PYTHON) -B $(ROOT)/tools/ysf_ref.py vectors | cmp -s - ../vectors/ysf.txt || \
+		{ echo "tests/vectors/ysf.txt differs from tools/ysf_ref.py vectors"; exit 1; }
+endif
+.PHONY: run-ysf
+
+# Fusion's Voice FR (core/ysf/ysf_vw.c, docs/spec/ysf-modem.md 4.1): the full-rate frame against tools/ysf_vw_ref.py's
+# vectors, its FEC, VW transmissions through the receiver, and the codec (core/mbe) over the air
+TESTS   += ysfVwTest
+ysfVwTest: ysfVwTest.c $(YSFFR) $(MBE) $(wildcard $(CORE)/ysf/*.h $(CORE)/mbe/*.h) ../vectors/ysf-vw.txt
+	$(CC) $(CFLAGS) -I. -Wshadow -o $@ ysfVwTest.c $(YSFFR) $(MBE) -lm
+
+run: run-ysfvw
+run-ysfvw: ysfVwTest
+	./ysfVwTest
+ifneq ($(PYTHON),)
+	$(PYTHON) -B $(ROOT)/tools/ysf_vw_ref.py --self-test
+	@$(PYTHON) -B $(ROOT)/tools/ysf_vw_ref.py vectors | cmp -s - ../vectors/ysf-vw.txt || \
+		{ echo "tests/vectors/ysf-vw.txt differs from tools/ysf_vw_ref.py vectors"; exit 1; }
+endif
+.PHONY: run-ysfvw
+
+# The radio core with D-STAR and Fusion built together, as the multimode firmware has them, and the vocoder lending its
+# 7 KB state block as the HR_C7000's does: radioCoreTest's own tests plus test_mode_switch, which goes back and forth
+# between DMR, D-STAR, Fusion and FM and checks who holds the modes' shared area (core/radio/radio_mode_ram.c) and the
+# vocoder's lent block, and that each mode still works after the others. Every other radio core build has the two
+# modes off (CORE_HAL)
+TESTS   += radioCoreTestModes
+RCMODES := $(sort $(RCORE) $(CORE)/radio/radio_dstar.c $(CORE)/radio/radio_ysf.c $(CORE)/radio/radio_ysf_vw.c $(MBE) \
+           $(CORE)/radio/radio_mode_ram.c $(CORE)/radio/radio_flat.c $(DSTARCD) $(CORE)/dstar/dstar_gmsk.c \
+           $(CORE)/dstar/dstar_engine.c $(CORE)/dstar/dstar_codeplug.c $(YSFMD) $(CORE)/ysf/ysf_codeplug.c $(CORE)/hostlink/build_info.c)
+radioCoreTestModes: $(RCMODES) $(wildcard $(CORE)/radio/*.h $(CORE)/dstar/*.h $(CORE)/ysf/*.h $(CORE)/dmr/call/*.h) \
+                    $(CORE)/dmr/dmrDataService.h $(CORE)/ui/ui_svc.h $(ROOT)/hal/hal_audio_tap.h
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -I. -DDMR_RX_TRACE=0 -DCONFIG_DMR_IP_GATEWAY=0 -DCONFIG_SFR=1 -DCONFIG_APRS=0 \
+		-DCONFIG_DSTAR=1 -DCONFIG_YSF=1 -DHAL_VOCODER_LEND_BYTES=0x1C00 -o $@ $(RCMODES) -lm
+run: run-modes
+run-modes: radioCoreTestModes
+	./radioCoreTestModes
+.PHONY: run-modes
+
+
 run: run-boards
 run-boards::
 .PHONY: run-boards
@@ -2490,6 +2709,7 @@ TESTS   += httpAssetsTestWebctl
 
 gen/webctl/keys.json: $(ROOT)/tools/gen_webctl_assets.py $(WEBCTL_SVGS) $(ROOT)/boards/$(WEBCTL_BOARD)/$(WEBCTL_BOARD).h
 	@python3 -I $(ROOT)/tools/gen_webctl_assets.py $(WEBCTL_BOARD) gen/webctl > /dev/null
+
 gen/webctl/radio.svg gen/webctl/mic.svg: gen/webctl/keys.json
 gen/webctl/http_assets_gen.h: $(WEBCTL_ASSETS) $(ROOT)/tools/gen_http_assets.py
 	@python3 -I $(ROOT)/tools/gen_http_assets.py --gzip $@ $(WEBCTL_ASSETS) > /dev/null

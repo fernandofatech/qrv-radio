@@ -262,6 +262,30 @@ typedef struct {
 	// DMR AES: the end of the MI positions reserved for our overs (dmrAesSeq_t, dmr-voice.md 5.1; appended: an older
 	// record reads 0, no position yet). A restart starts here, past every position sent
 	uint32_t aes_mi_res;
+	// D-STAR (CONFIG_DSTAR; docs/spec/dstar-codeplug.md; appended, 40 bytes, so an older record reads none): the station set on the radio, over the codeplug's D-STAR record
+	// (all spaces or NULs = the codeplug's; an older record reads that way). The suffix and message go with MY: set on
+	// the radio, they replace the codeplug's too
+	char dstar_my[8];		// MY callsign as on air, space padded
+	char dstar_suffix[4];
+	char dstar_msg[20];		// the slow data message
+	// The flat FM paths' calibration (hal_audio_tap.h audio_tap_flat_cal_t) set by the bench over the board's own
+	// (docs/testing/dstar-bench.md; 0 = the board's, so an older record changes nothing)
+	uint16_t flat_tx_hpf;		// the transmit path's high-pass to restore, Hz + 1 (1 = flat)
+	uint16_t flat_rx_hpf;		// the receive path's
+	int16_t flat_tx_1khz;		// the sample value for 1 kHz deviation
+	uint8_t flat_flags;		// SETTINGS_FLAT_* bits
+	uint8_t reserved12;		// 0
+	// Fusion's DG-ID sent and heard (ysf-modem.md 1.3): set on the radio over the codeplug record's, as D-STAR's
+	// station is. 0xFF (an older record reads it) = the record's; anything else 0-99 is this radio's
+	uint8_t ysf_tx_dgid;
+	uint8_t ysf_rx_dgid;
+	// Reserved: the Room tile wrote a destination here before it went into the channel's own record (ysf-codeplug.md
+	// 2.1). Kept so ysf_radio_id stays where a radio stored it; nothing reads or writes it
+	uint8_t ysf_dest[10];
+	// Fusion's radio ID, the five digits the CSD's Rem4 carries and a call to everyone puts in its destination: this
+	// radio's own over the codeplug station record's. 0 (a block written before this field) = the record's; else
+	// 1-99999, the field's five digits
+	uint32_t ysf_radio_id;
 } settings_t;
 
 // Pages: settings_t is stored as records of SETTINGS_PAGE_BYTES each (settings-store.md 2.1). Only the pages its size
@@ -277,6 +301,12 @@ typedef struct {
 #define SETTINGS_CP_RX_EXT		0x02u	// receive past the band table is on (not about the codeplug: the free bit here)
 #define SETTINGS_T3_STUN		0x80u	// t3_stun: a stun is kept (bits 0-6 say on which system)
 #define SETTINGS_T3_KILLED		0x01u	// t3_kill: killed
+
+// flat_flags: each polarity is the board's unless its _SET bit is
+#define SETTINGS_FLAT_TX_INV_SET	0x01u
+#define SETTINGS_FLAT_TX_INV		0x02u
+#define SETTINGS_FLAT_RX_INV_SET	0x04u
+#define SETTINGS_FLAT_RX_INV		0x08u
 
 #define SETTINGS_ZONE_JRN_NONE		0u	// zone_jrn_kind
 #define SETTINGS_ZONE_JRN_ADD		1u

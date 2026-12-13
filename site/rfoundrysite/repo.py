@@ -37,8 +37,10 @@ def git(*args, default=""):
 		return default
 
 
-def make(board, target, variant=None):
-	"""Output of a make query target (print-config, print-unsupported, ...) for a board and variant."""
+def make(board, target, variant=None, words=()):
+	"""Output of a make query target (print-config, print-unsupported, ...) for a board and variant. words: extra
+	make assignments (a board's [release] make), so a query can ask what the released image is built with rather than
+	what the plain default would be."""
 	cmd = ["make", "-s", "--no-print-directory", "BOARD=" + board, target]
 	if variant:
 		cmd.insert(3, "VARIANT=" + variant)
@@ -160,9 +162,15 @@ def feature_matrix():
 	"""{switch: {group, title, bytes: {radio column: text}, notes}} from docs/feature-matrix.md."""
 	out = {}
 	for heading, head, rows in md_tables(read("docs/feature-matrix.md")):
-		if "Switch" not in head:
+		# "Switch" (the sizes table) and "Feature switch" (the per-radio defaults table): both name a switch in their
+		# first column, and the whole matrix is read from the two together
+		if "Switch" in head:
+			si = head.index("Switch")
+		elif "Feature switch" in head:
+			si = head.index("Feature switch")
+		else:
 			continue
-		si, ti = head.index("Switch"), head.index("Feature")
+		ti = head.index("Feature") if "Feature" in head else si
 		ni = head.index("Notes") if "Notes" in head else None
 		size_cols = [(i, h[len("Bytes "):]) for i, h in enumerate(head) if h.startswith("Bytes ")]
 		for r in rows:
@@ -181,9 +189,9 @@ def feature_matrix():
 def variants():
 	"""The full build first, then each config/variants/<id>.mk: title, summary, the switches it turns off and why."""
 	out = [{"id": "full", "title": "Full", "summary": "Every feature the radio supports.",
-		"off": []}]
+		"off": [], "on": []}]
 	for p in sorted(glob.glob(path("config", "variants", "*.mk"))):
-		v = {"id": os.path.basename(p)[:-3], "title": "", "summary": "", "off": []}
+		v = {"id": os.path.basename(p)[:-3], "title": "", "summary": "", "off": [], "on": []}
 		reason = []
 		with open(p, encoding="utf-8") as f:
 			for line in f:
@@ -199,11 +207,12 @@ def variants():
 				if line.startswith("#"):
 					reason.append(line[1:].strip())
 					continue
-				fm = re.match(r"^CONFIG_(\w+)\s*\?=\s*n\s*$", line)
+				fm = re.match(r"^CONFIG_(\w+)\s*\?=\s*([ny])\s*$", line)
 				if fm:
-					v["off"].append({"name": fm.group(1), "why": " ".join(reason)})
+					# a variant turns switches off; one that adds modes (radioamador) turns those on, listed apart
+					v["off" if fm.group(2) == "n" else "on"].append({"name": fm.group(1), "why": " ".join(reason)})
 				elif line.strip():
-					raise SourceError("%s: a variant only turns switches off (CONFIG_X ?= n): %r" % (p, line))
+					raise SourceError("%s: a variant sets switches only (CONFIG_X ?= n or y): %r" % (p, line))
 				reason = []
 		if not v["title"]:
 			raise SourceError("%s: no '## title:' line" % p)

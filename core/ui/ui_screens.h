@@ -10,6 +10,7 @@
 #include "radio/radio.h"
 #include "font.h"
 #include "gfx.h"
+#include "fmt.h"
 #include "config.h"
 #include "fmt.h"
 #if CONFIG_HOTSPOT
@@ -57,6 +58,7 @@ typedef struct {
 	bool vfo;		// the VFO, not a channel
 	uint16_t number;	// codeplug channel number (0: the VFO)
 	uint8_t mode;		// radio_mode_t
+	uint8_t kind;		// codEPLUG kind of the channel: its short name is the mode word (CODEPLUG_KIND_NONE: none)
 	bool am;		// an FM channel (or the VFO) received in AM: the air band (radio_am_channel)
 	uint32_t rx_hz;
 	char name[CODEPLUG_NAME_LEN + 1];
@@ -110,6 +112,7 @@ typedef struct {
 	uint8_t tone_target;		// Tone editor: RADIO_TONE_BOTH, RADIO_TONE_TX or RADIO_TONE_RX
 	subtone_t tone_edit;		// Tone editor: the value picked (shown at once, before the radio's view catches up)
 	uint8_t cc_edit;		// Color code editor: the value picked
+	uint8_t dgid_edit;		// Fusion DG-ID editor: the value picked (0-99, two digits)
 	uint8_t diag_first;	// first board line on the diagnostics page
 	bool locked;		// keys locked (long QUICK)
 	bool scanning;
@@ -140,6 +143,12 @@ typedef struct {
 	uint16_t unread;	// unread messages
 	const char *home_hint;	// the hint for Home's idle state, built from the board's keys ("OK Menu *Quick #Joe")
 	ui_banner_t banner;
+	// A position just heard (APRS on RF, or a DMR caller's GPS Info): the popup's fields, shown for a few seconds over
+	// whatever screen is up and then only in Tools > APRS > Stations heard. call[0] == 0: none
+	char pos_call[12];
+	int32_t pos_lat, pos_lon;
+	uint32_t pos_until_ms;
+	bool pos_dmr;		// heard over DMR (a caller's GPS Info): the panel's title says DMR, not APRS
 #if CONFIG_DUAL_WATCH
 	ui_dual_t dual;
 #endif
@@ -156,6 +165,8 @@ enum {
 #endif
 	QT_TO_VFO,		// on a channel, in place of QT_MODE: copy the channel to the VFO
 	QT_SPLIT,		// in the VFO, in place of QT_MONITOR (FM) / QT_PRIVACY (DMR): the TX frequency or offset
+	QT_ROOM,		// Fusion: the Wires-X room to ask for on the next PTT (a DMR talk group at the hotspot)
+	QT_DGID,		// Fusion: the DG-ID sent (its own tile: the map goes by the ID)
 
 };
 // The tile kind at position 0..8 (keys 1..9) for this channel or the VFO
@@ -234,6 +245,16 @@ void ui_draw_hint(const char *text, bool toast);
 void ui_draw_bottom(const ui_state_t *s, const char *hint);
 // The banner, if one is up, over the lower part of the screen
 void ui_draw_banner(const ui_state_t *s);
+// The position popup (a station just heard with a fix), if one is up and its time has not run out: a compass rose on a
+// 160 px panel and up, the words alone on a narrower one
+void ui_draw_position_popup(const ui_state_t *s);
+// One station's position as a full panel (a station's own page, first of its two): the popup's layout, drawn on demand
+void ui_draw_station_position(const char *call, int32_t lat, int32_t lon, bool dmr);
+
+#if CONFIG_DSTAR
+// What UR is, for Home's talk line and D-STAR's Send to row (ui_dstar.c): longer adds "next over" / "for now"
+void ui_dstar_ur_text(const radio_dstar_view_t *d, sbuf_t *b, bool longer);
+#endif
 
 // One row of a list screen
 #define UI_ITEM_DIM	0x01u	// not available here (shown, explained on SELECT)

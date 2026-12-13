@@ -62,12 +62,13 @@ records and pull requests, never in `config.mk`.
 
 A variant is a named preset of switches for the prebuilt release images and the web flasher's build picker
 ([website.md](dev/website.md)): `config/variants/<name>.mk`, read after the board's `board.mk` and before its
-`config.mk`, so it wins over the board's defaults and the command line wins over it. A variant only turns switches
-off (`CONFIG_X ?= n`); the board's own limits still apply. Without `VARIANT` the build is the full default.
+`config.mk`, so it wins over the board's defaults and the command line wins over it. A variant turns switches off
+(`CONFIG_X ?= n`; `radioamador` also turns its modes on with `?= y`); the board's own limits still apply. Without `VARIANT` the build is the full default.
 
 ```
 make BOARD=<id> VARIANT=amateur          # build/<id>-amateur/
 make BOARD=<id> VARIANT=commercial       # build/<id>-commercial/
+make BOARD=dm1701 VARIANT=radioamador    # build/dm1701-radioamador/
 ```
 
 | Variant | Leaves out |
@@ -75,9 +76,22 @@ make BOARD=<id> VARIANT=commercial       # build/<id>-commercial/
 | (none: full) | nothing |
 | `amateur` | basic privacy, AES voice encryption, NXDN Scrambler, Motorola TMS, ARS, LRRP, control station mode, SNMP |
 | `commercial` | the MMDVM hotspot (and split duplex), APRS (and KISS, APRS-IS), satellite tracking |
+| `radioamador` | everything `amateur` leaves out, plus Tier III and P25 trunking, the IP gateway, emergency signalling and the GPS (`CONFIG_GPS=y CONFIG_GPS_SKY=y` on the command line for a radio with the module fitted); the one variant that also turns switches on: M17 voice and Fusion (`M17`, `M17_VOICE`, `YSF`), which fit together on the DM-1701 only with the rest of this list off |
+| `multimode` | everything `amateur` leaves out, plus the IP gateway (PPP and its services), split duplex, zone share and emergency, to make RAM for more digital voice modes, and the translations (`LANG_*`: English only, and so the fonts' accented letters), to make flash for them. |
 
 Each variant file starts with `## title:` and `## summary:` lines, and the comment above each switch says why it is
 left out; the site shows both. The lists are a draft for the project lead to settle.
+
+**A feature a variant makes room for.** A variant never turns a switch on, so a feature that fits only once a variant
+has freed RAM or flash is turned on by the board, in its `config.mk`, on the switch whose room it takes rather than on
+the variant's name: `ifeq ($(CONFIG_X),n)` then `CONFIG_Y ?= y`. The variant's file is read before the board's, and a
+command line value before both, so the test sees what the build will be; in the default build `CONFIG_X` isn't set
+yet and the feature stays at its default. A build made by hand with `CONFIG_X=n` gets the feature too, which is the
+point: what decides it is the room, not the preset. If ci's maximal configuration (every switch on) then doesn't fit,
+the board's `MAXIMAL_VARS` turns the room-maker off there, so the feature is still built in ci. `CONFIG_DSTAR` is the
+first (a board turns it on where the IP gateway is left out; [feature-matrix.md](feature-matrix.md)). The alternatives
+were a variant that turns a switch on, which would make variants order-dependent and break "only off", and a test of
+`VARIANT`, which ties a board to a preset's name and misses hand-made builds.
 
 The firmware version (`RFOUNDRY_GIT`) is the commit plus `-dirty` when the tree differs from it (tracked changes, or
 untracked sources in the built directories). The release name (`RFOUNDRY_RELEASE`, for example `v26.11`) is the
@@ -158,6 +172,10 @@ below are for an STM32F4 radio.
 | `CONFIG_SFR_DUALPATH_RX` | = SFR | the SFR user receive mode "Dual-path RX": a voice frame whose FEC failed is taken from the other copy of the call. Off: the mode isn't offered |
 | `CONFIG_AM_RX` | = `CONFIG_FM` | air band AM receive: an FM channel or the VFO in 108-137 MHz is received in AM on a board with `CAP_AM_RX` and `rx_am`, transmit there refused, the board's AM squelch value, 8.33 kHz steps (`docs/spec/airband-and-broadcast.md` 3); needs FM. Off on boards whose receiver has no AM (`BOARD_UNSUPPORTED`) |
 | `CONFIG_BCAST_FM` | y | broadcast FM receive: an FM channel or the VFO in the range of a second receiver chip (`hal_bcast.h`) plays on it, transmit there refused, the FM broadcast step setting (`core/radio/radio_bcast.c`, the board's tuner glue; `docs/spec/airband-and-broadcast.md` 4). Off on boards without one |
+| `CONFIG_DSTAR` | n | D-STAR DV (`core/dstar`, `core/radio/radio_dstar.c`, `docs/spec/dstar-modem.md`): the GMSK modem, the DV framing (header coding, voice and slow data frames, late entry), the software voice codec (`docs/spec/dstar-codec.md`), the D-STAR channel kind (`docs/spec/dstar-codeplug.md`), its screens and debug link command, on a board's flat FM audio taps (`AUDIO_TAP_FM_TX_FLAT`, `AUDIO_TAP_FM_RX_RAW`). Needs FM. Off by default; a board whose glue runs it turns it on where it fits (Variants, "A feature a variant makes room for"), the others list it as not written. About 44 KB flash and 2.6 KB RAM on an HR_C7000 radio; the codec's 8.4 KB of state is borrowed from the DMR vocoder (`docs/spec/dstar-modem.md` 1.3) |
+| `CONFIG_YSF` | n | Yaesu System Fusion (`core/ysf`, `core/radio/radio_ysf.c`, `docs/spec/ysf-modem.md`): the C4FM modem, the framing (FICH, callsign data, DN voice, V/D mode 1 received), Fusion channels (kind 5, `docs/spec/ysf-codeplug.md`) with callsigns on Home and PTT sending header, voice and terminator, on a board's flat FM audio taps. Voice is the DMR vocoder's: needs DMR. Off by default; a board whose glue runs it turns it on where it fits, as for D-STAR. About 18 KB flash and 2.4 KB RAM on an HR_C7000 radio, the flat path glue included (`ysf-modem.md` 1.4) |
+| `CONFIG_YSF_VW` | YSF | Fusion's Voice FR (VW, `core/ysf/ysf_vw.c`, `core/radio/radio_ysf_vw.c`, `docs/spec/ysf-modem.md` 4.1): VW received and played, and sent on Fusion channels set to VW (`docs/spec/ysf-codeplug.md` 2.1), through the full-rate codec (`core/mbe`, the P25 Phase 1 vocoder, integers on the CPU), so VW needs no codec in flash. Needs YSF. About 16 KB flash and 4.2 KB RAM on an HR_C7000 radio (`ysf-modem.md` 1.4) |
+| `CONFIG_FM_FLAT` | derived: `DSTAR` or `YSF` | the board glue of the flat FM paths (`hal_audio_tap.h` `AUDIO_TAP_FM_TX_FLAT`, `AUDIO_TAP_FM_RX_RAW`) that both data modems use; not set by hand |
 | `CONFIG_RX_EXT` | y (n on a radio whose chip documents give no range) | receive past the band table: the board's receive-only range, switched on in Settings > Advanced ([radio-features.md](spec/radio-features.md) 6.2) |
 | `CONFIG_USB` | y (n on a radio without a USB data connector) | USB device (CDC serial) |
 | `CONFIG_HOSTLINK` | = USB (y on a radio whose host port is a UART) | the host link (`core/hostlink`) on the board's host port: USB CDC, or the programming cable's UART on radios without USB |
@@ -206,8 +224,16 @@ below are for an STM32F4 radio.
 | `CONFIG_LANG_DEFAULT_ES` | n | The radio starts in Spanish until the user picks a language (an empty language setting means the build's default). Needs `CONFIG_LANG_ES`. Off, for every `CONFIG_LANG_DEFAULT_*`: English. With more than one on, the first in `config/features.mk` wins. No flash cost |
 | `CONFIG_LANG_DEFAULT_IT` | n | The radio starts in Italian, as `CONFIG_LANG_DEFAULT_ES`. Needs `CONFIG_LANG_IT` |
 | `CONFIG_LANG_DEFAULT_FR` | n | The radio starts in French, as `CONFIG_LANG_DEFAULT_ES`. Needs `CONFIG_LANG_FR` |
+| `CONFIG_LANG_DEFAULT_PT` | n | The radio starts in Brazilian Portuguese, as `CONFIG_LANG_DEFAULT_ES`. Needs `CONFIG_LANG_PT` |
 | `CONFIG_LANG_DEFAULT_ZH` | n | The radio starts in Chinese, as `CONFIG_LANG_DEFAULT_ES`. Needs `CONFIG_LANG_ZH` |
-| `CONFIG_CJK_GLYPHS` | `CONFIG_LANG_ZH` | The CJK glyph table (`core/ui/cjk_font_data.c`, built by `tools/cjkfont.py`; the face's ~128 KB rodata). Off while `CONFIG_LANG_ZH` stays on keeps the translated Chinese menus but drops the glyphs, for a board too small to show Chinese (it draws boxes for any Chinese). Needs `CONFIG_LANG_ZH` |
+| `CONFIG_CJK_GLYPHS` | `CONFIG_LANG_ZH` | The CJK glyph table (`core/ui/cjk_font_data.c`, built by `tools/cjkfont.py`; the face's rodata: about 27 KB for the subset, 59.6 KB for the 8 px full face, 179 KB for the 12 px one). Off while `CONFIG_LANG_ZH` stays on keeps the translated Chinese menus but drops the glyphs, for a board too small to show Chinese (it draws boxes for any Chinese). Needs `CONFIG_LANG_ZH` |
+| `CONFIG_CJK_CELL` | 16 | The glyph cell's height and width in pixels, 8 to 32, matching what `tools/cjkfont.py --cell` wrote the table at. 16 is the height of the 8x16 font, so a line with Chinese keeps that height and a 160 px layout has to move its words up to it. 12 matches the 6x12 font that the 160 px class already draws its words in, so the layout stays as it is in English. 8 matches the 5x8 and 6x8 words of a 128x64 panel, so that layout stays too. The cell needs a font designed at that size (an OFL pixel font, [translating.md](dev/translating.md#chinese-and-other-cjk-languages)): scaling a larger outline down loses the strokes. Needs `CONFIG_CJK_GLYPHS` |
+| `BOARD_CJK_FACE` (not a `CONFIG_`) | unset (the shared subset) | The face a board's image carries, set in `config.mk`: `full` is every GB2312 character at `CONFIG_CJK_CELL` px in the image (`core/ui/cjk_font_data_full.c`, 12 px) and `8` is the same at 8 px for a 128x64 panel (`core/ui/cjk_font_data_8.c`). Unset: `core/ui/cjk_font_data.c`, the catalogs' characters and the reviewed names list. A board that names one always draws every GB2312 character, so a channel name, contact or typed message never meets a box (owner, 2026-12-02). `tools/cjkfont.py --cell 12 --gb2312 --out-c core/ui/cjk_font_data_full.c` (or `--cell 8` for the `8` file) regenerates it |
+| `CONFIG_CJK_FONT_IN_FLASH` | n (a board with a data-flash font row: `CONFIG_LANG_ZH`) | Keep the glyph bitmaps in the data flash instead of the application region: the C file then holds only the code point index (14.9 KB for every GB2312 character, against 176 KB of bitmap) and each glyph is read from the card as it is drawn. For a board whose application region cannot hold a whole vocabulary. Set `board.toml` `[flash.stub] font` and `font_size` to the row the bitmaps go in, build the blob with `tools/cjkfont.py --out-bin`, and burn it once with `rfoundry font FILE --board <radio>`; a copy of the firmware without the blob draws boxes. A glyph costs one SPI read when drawn (about 78 µs at 4.5 MHz). Needs `CONFIG_CJK_GLYPHS`. A board that has the row sets `BOARD_CJK_FONT_IN_FLASH := y` in its `config.mk`: the switch then follows `CONFIG_LANG_ZH`, so every Chinese build of that radio draws every character GB2312 codes and never the in-image subset the catalogs alone cover (a box for any other name). A build that turns it off there stops with an error |
+| `CONFIG_CJK_FONT_ADDR` | 0xF40000 | The data flash address `CONFIG_CJK_FONT_IN_FLASH` reads the bitmaps from; must be the board's `[flash.stub] font` address (the registry checks the row, not this number) |
+| `CONFIG_PINYIN` | n | Pinyin entry in the radio's text editor: a fourth mode on the `#` key where the keypad's letters are a reading and a bar above the hint offers the characters it spells, so a Chinese name is entered on the radio (`core/ui/pinyin.c`, `core/ui/ui_menus.c`). 30 KB of tables from `tools/pinyin_table.py` (400 readings, 6763 GB2312 characters) and no RAM. Needs `CONFIG_LANG_ZH` (the characters have to draw) |
+| `CONFIG_PINYIN_IN_FLASH` | n | Keep the pinyin tables in the data flash instead of the application region (30 KB, written by `tools/pinyin_table.py --out-bin` at `CONFIG_PINYIN_ADDR`, the board's `[flash.stub] pinyin` row). A board with `CONFIG_CJK_FONT_IN_FLASH` has the room there for both |
+| `CONFIG_PINYIN_ADDR` | 0xF6C000 | The data flash address `CONFIG_PINYIN_IN_FLASH` reads the tables from; must be the board's `[flash.stub] pinyin` address |
 | `CONFIG_UI_COLOR` | y (n on a monochrome radio) | color screen settings: Theme, Highlight color and Filled status bar in Settings > Display (`docs/spec/ui.md` 5, 8). Off: no such rows, the dark theme's colors. About 600 B; off for radios whose only screen is monochrome |
 | `CONFIG_AUDIO_PROBE` | n | diagnostics: debug link command 0x10 reads / writes the audio chip's registers and measures the PCM stream, for the USB audio bench tests (`docs/spec/debuglink.md` 3.14); needs DEBUGLINK and DMR; about 2 KB RAM and 2.2 KB flash. Never for a release; CI builds it in one board's `audio-probe` configuration (with `LTO=1`: the default image has no room for it without), not in maximal. A bench image without LTO: add `CONFIG_SNMP=n` |
 | `CONFIG_UI_SETTINGS` | y | the Settings menu on the radio; off: settings keep their stored values and are set with qdmr (`docs/spec/ui.md` 5) |

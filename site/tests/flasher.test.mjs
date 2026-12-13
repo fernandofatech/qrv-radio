@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { fromHex, toHex, sha256, crc32, u32le, equal } from "../static/js/flasher/bytes.js";
+import { rowsFromBundle, fontRow, pinyinRow, checkRowFile } from "../static/js/flasher/restore.js";
 import * as stockfw from "../static/js/flasher/stockfw.js";
 import { makePlan, KEEP, MERGE, RESTORE, PlanError } from "../static/js/flasher/plan.js";
 import { verify, segments, ManifestError } from "../static/js/flasher/manifest.js";
@@ -439,13 +440,16 @@ test("verified satellite installs and updates immediately offer the TLE updater"
 
 // A report with no error and no step verdict is the user's own ("problem", not a failed flash), and a verdict is
 // dropped when the user leaves its step, so Back from a verified install and a report later isn't "problem" for the write
-test("a report says failed only for an error or a step's verdict, and the verdict stays with its step", () => {
+test("a step's verdict belongs to its step, and the page reports nowhere", () => {
 	const src = readFileSync(new URL("../static/js/flasher/app.js", import.meta.url), "utf8");
-	const meta = src.slice(src.indexOf("function reportMeta("), src.indexOf("function reportAttachments("));
-	assert.match(meta, /const last = diag\.lastError\(\);/);
-	assert.match(meta, /result: S\.reportResult \|\| \(last \? "failed" : "problem"\)/);
+	// the verdict is cleared when the step changes, so a later step cannot inherit it
 	const render = src.slice(src.indexOf("function render("), src.indexOf("const view = "));
 	assert.match(render, /if \(S\.reportStep !== here\) S\.reportResult = null;/);
+	// and no report leaves the page: the metadata a server would need went with the backend
+	assert.doesNotMatch(src, /function reportMeta\(/);
+	assert.doesNotMatch(src, /backend: \{ api:/);
+	// the verdict itself is still recorded where a step decides one
+	assert.ok((src.match(/S\.reportResult = /g) || []).length >= 4, "steps still record their verdict");
 });
 
 // A bootloader that never answers a USB request fails after the timeout instead of holding the page forever (#446)
@@ -1120,4 +1124,39 @@ test("the backup after a first install reads through the loader the new build of
 	assert.match(src, /const viaLoader = \(\) => !!\(loaderOffer\(\) && pick !== "codeplug"\)/);
 	const done = src.slice(src.indexOf("function doneView()"));
 	assert.match(done.slice(0, done.indexOf("backupNow(")), /afterOffer: f4Board\(\) \? await Stub\.rfoundryOffer\(link\) : null/);
+});
+
+// A backup keeps the font and pinyin rows when it read the whole chip, and the rows are cut from the board's own
+// addresses: a backup taken smaller than the rows yields nothing rather than a short restore
+test("a backup's font rows are cut from the board's rows", () => {
+	const board = { stub: { font: [0x1000, 0x2000], pinyin: [0x2000, 0x3000] } };
+	assert.deepEqual(fontRow(board), [0x1000, 0x2000]);
+	assert.deepEqual(pinyinRow(board), [0x2000, 0x3000]);
+	assert.equal(fontRow({ stub: {} }), null);
+	assert.equal(pinyinRow({}), null);
+
+	const spi = new Uint8Array(0x3000).fill(0xFF);
+	spi[0x1000] = 0x11;		// the glyph row holds something
+	spi[0x2000] = 0x22;		// and so does the pinyin row
+	const rows = rowsFromBundle({ parts: new Map([["spi-flash", { data: spi }]]) }, board);
+	assert.equal(rows.length, 2);
+	assert.equal(rows[0].what, "font");
+	assert.equal(rows[0].data.length, 0x1000);
+	assert.equal(rows[0].data[0], 0x11);
+	assert.equal(rows[1].data[0], 0x22);
+
+	// a backup that stops before the rows has none to put back
+	assert.deepEqual(rowsFromBundle({ parts: new Map([["spi-flash", { data: spi.subarray(0, 0x800) }]]) }, board), []);
+
+	// a row nothing was written to is not restored: it would erase what the radio has
+	const blank = new Uint8Array(0x3000).fill(0xFF);
+	blank[0x2000] = 0x22;
+	const only = rowsFromBundle({ parts: new Map([["spi-flash", { data: blank }]]) }, board);
+	assert.equal(only.length, 1);
+	assert.equal(only[0].what, "pinyin");
+
+	// the file a row takes must be exactly the row's size
+	assert.equal(checkRowFile([0x1000, 0x2000], 0x1000, "font"), null);
+	assert.match(checkRowFile([0x1000, 0x2000], 0x800, "font"), /holds 4096/);
+	assert.match(checkRowFile(null, 0x1000, "font"), /no font row/);
 });

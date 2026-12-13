@@ -20,6 +20,19 @@ UDP_PORT = 3334		# the serial protocols over UDP at the radio's address in netwo
 PERIPHERAL_NET = ipaddress.IPv4Network("13.0.0.0/8")	# the host's address is 13.<DMR ID>, the radio's 12.<DMR ID>
 SOF1, SOF2 = 0xA5, 0x5A
 CMD_VERSION, CMD_INFO_CHIP, CMD_READ_MEM, CMD_HWOPT = 0x02, 0x0B, 0x0C, 0x21
+CMD_GET_VIEW = 0x09
+VIEW_CORE = 0	# the first section: state, channel
+# The CJK table a build reports, its own section: in the core one these keys pushed the reply past its limit and were
+# dropped (the radio answered truncated=1)
+VIEW_CJK = 41
+# Every section by its number (core/debuglink/debuglink.h's enum, and debuglink_view.c's names). A name reaches its
+# section here, so a command can name the one it reads; a firmware older than a name leaves the key out of its answer
+# rather than failing, since the radio answers the section it has
+VIEW_SECTIONS = ["core", "channel", "dmr", "dmr_call", "dmr_stats", "hotspot", "link", "features", "dmr_data",
+                 "storage", "dmr_ext", "dmr_data_stats", "roam", "aprs", "aprs_set", "dmr_ip", "net", "snmp", "usrp",
+                 "sfr", "tasks", "crash", "watchdog", "reset", "air", "net_svc", "net_link", "cps", "board", "audio",
+                 "t3", "t3_svc", "t3_roam", "voice_cap", "t3_msg", "t3_ra", "p25", "p25_trunk", "nxdn", "dstar", "ysf",
+                 "cjk"]
 HWOPT_LIST, HWOPT_SET = 0, 1
 
 
@@ -75,6 +88,64 @@ def find_ports():
     except ImportError:
         return None
     return [p.device for p in list_ports.comports() if p.vid == VID and p.pid == PID]
+
+
+def windows_driver():
+    """The driver Windows bound to the debug link device: its driver's service name ("WINUSB", "usbser", ...), or None
+    when it cannot be asked (not Windows, no PowerShell, no device).
+
+    This is what tells the two no-COM-port cases apart. A device with no driver at all shows a warning mark in Device
+    Manager and is easy to spot. One bound to WinUSB looks perfectly healthy and has no COM port either: the radio is
+    then answering USB through a driver that carries no serial stream, and the fix is to put the serial driver back, not
+    to install one that "is missing".
+
+    The service name is the one that answers this. The device's name does not: a radio that Windows bound WinUSB to is
+    still called "MD-UV380" in Device Manager, which is why reading FriendlyName said "unknown" on the machine that
+    reported it."""
+    if not sys.platform.startswith("win"):
+        return None
+    ps = ("Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like '*VID_%04X&PID_%04X*' } | "
+          "ForEach-Object { $_.InstanceId + '|' + $_.Service + '|' + $_.FriendlyName }" % (VID, PID))
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                           capture_output=True, text=True, timeout=15,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (OSError, subprocess.SubprocessError):
+        return None
+    for line in (r.stdout or "").splitlines():
+        line = line.strip()
+        if not line or "|" not in line:
+            continue
+        parts = line.split("|", 2)
+        service = (parts[1] if len(parts) > 1 else "").strip().lower()
+        if service:
+            return service			# winusb, usbser, or whatever else is bound
+        # No service on the node: a composite parent, or a device whose driver comes from the child node below
+        return "none"
+    return None
+
+
+def port_state():
+    """Why there is no debug link port, in the terms a user can act on. Returns (ports, on_usb, driver):
+
+    ports: the debug link's port names (empty when there is none).
+    on_usb: None when it could not be asked, else whether a device with the debug link's USB ids is present. True with no
+    port is the case worth separating: the radio is there and answering USB, and Windows bound no serial driver to it,
+    so the tool sees nothing while the radio looks fine. False means there is no radio on the cable.
+    driver: the driver Windows bound to it (windows_driver()), when that could be read.
+
+    A terminal can only offer "no radio found", which is why a radio without its driver looked like an unplugged one. The
+    window words the cases itself (flasher_gui/main.py)."""
+    ports = find_ports() or []
+    if ports:
+        return ports, True, None
+    try:
+        import usb.core
+        from . import dfu			# its backend() is the bundled libusb in a payload, pyusb's elsewhere
+        present = bool(list(usb.core.find(find_all=True, idVendor=VID, idProduct=PID, backend=dfu.backend()) or []))
+    except Exception:
+        return [], None, None		# pyusb missing, or no libusb to ask with: say nothing rather than guess
+    return [], present, windows_driver() if present else None
 
 
 class UdpSerial:
@@ -246,6 +317,41 @@ class Link:
 
     def version(self):
         return parse_kv(self.request(CMD_VERSION).decode("ascii", "replace"))
+
+    def view(self, section=VIEW_CORE):
+        """One section of the radio's view as a dict (debuglink_view_section): its number or its name; a list of names
+        merges their keys, the later section winning. request() hands back the payload with the status byte already
+        stripped, so what is left of the 6-byte reply header is the radio's clock (4) and the next section (1); the
+        key=value lines follow."""
+        if isinstance(section, (list, tuple)):
+            out = {}
+            for s in section:
+                for k, v in self.view(s).items():
+                    out[k] = v
+            return out
+        if isinstance(section, str):
+            if section not in VIEW_SECTIONS:
+                raise LinkError("no view section named %s" % section)
+            section = VIEW_SECTIONS.index(section)
+        r = self.request(CMD_GET_VIEW, bytes([section]))
+        if len(r) < 5:
+            raise LinkError("the radio refused section %d of its view" % section)
+        out = parse_kv(r[5:].decode("ascii", "replace"))
+        out.pop("section", None)
+        return out
+
+    def font_table(self):
+        """The CJK table a build reports in its cjk view: {glyphs, in_flash, addr, index_hash}, {} when it has none.
+        A firmware built with CONFIG_CJK_GLYPHS says which table its index is, so a font written from another run is
+        told apart."""
+        v = self.view(VIEW_CJK)
+        if "font.glyphs" not in v:
+            return {}
+        out = {"glyphs": int(v["font.glyphs"]), "in_flash": v.get("font.in_flash") == "1"}
+        if out["in_flash"]:
+            out["addr"] = int(v["font.addr"], 0)
+            out["index_hash"] = int(v["font.index_hash"], 0)
+        return out
 
     def read_mem(self, addr, size):
         """READ_MEM in 1000-byte pieces (internal flash, the stock bootloader included)."""

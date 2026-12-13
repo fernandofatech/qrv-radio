@@ -102,6 +102,46 @@ msgctxt "PART_AGO"
 msgid " ago"
 msgstr " atrás"
 
+#: core/ui/fmt.c
+msgctxt "COMPASS_N"
+msgid "North"
+msgstr "Norte"
+
+#: core/ui/fmt.c
+msgctxt "COMPASS_NE"
+msgid "Northeast"
+msgstr "Noreste"
+
+#: core/ui/fmt.c
+msgctxt "COMPASS_E"
+msgid "East"
+msgstr "Este"
+
+#: core/ui/fmt.c
+msgctxt "COMPASS_SE"
+msgid "Southeast"
+msgstr "Sureste"
+
+#: core/ui/fmt.c
+msgctxt "COMPASS_S"
+msgid "South"
+msgstr "Sur"
+
+#: core/ui/fmt.c
+msgctxt "COMPASS_SW"
+msgid "Southwest"
+msgstr "Suroeste"
+
+#: core/ui/fmt.c
+msgctxt "COMPASS_W"
+msgid "West"
+msgstr "Oeste"
+
+#: core/ui/fmt.c
+msgctxt "COMPASS_NW"
+msgid "Northwest"
+msgstr "Noroeste"
+
 #: core/ui/ui_app.c core/ui/ui_screens.c
 msgctxt "HOME_HINT_MENU_QUICK"
 msgid "OK Menu  * Quick"
@@ -142,7 +182,7 @@ msgctxt "TALK_TOAST_TALKING_TO"
 msgid "Talking to "
 msgstr "Hablando a "
 
-#: core/ui/ui_app.c core/ui/ui_menus.c core/ui/ui_screens.c
+#: core/ui/ui_app.c core/ui/ui_dstar.c core/ui/ui_menus.c core/ui/ui_screens.c
 msgctxt "EMPTY_NO_CALLS_HEARD"
 msgid "No calls heard yet"
 msgstr "Aún no se recibieron llamadas"
@@ -252,7 +292,7 @@ msgctxt "APRS_BANNER_MSG_FROM"
 msgid "APRS message from "
 msgstr "Mensaje APRS de "
 
-#: core/ui/ui_app.c core/ui/ui_menus.c core/ui/ui_svc_zone.c
+#: core/ui/ui_app.c core/ui/ui_dstar.c core/ui/ui_menus.c core/ui/ui_svc_zone.c
 msgctxt "TOAST_SAVE_FAILED"
 msgid "Couldn't save: try again"
 msgstr "No se guardó: reintenta"
@@ -357,7 +397,7 @@ msgctxt "LOCK_HINT_HOLD_BACK"
 msgid "{Keys locked: hold Back to unlock|Locked: hold Back to unlock}"
 msgstr "{Teclas bloq.: mantener Atrás para abrir|Bloq.: mantener Atrás para abrir}"
 
-#: core/ui/ui_app.c
+#: core/ui/ui_app.c core/ui/ui_rooms.c
 msgctxt "CHAN_TOAST_VFO_SAVES_ITSELF"
 msgid "VFO settings save automatically"
 msgstr "Los ajustes del VFO se guardan solos"
@@ -493,9 +533,19 @@ msgid " is empty: set it in qdmr"
 msgstr " vacío: defínelo en qdmr"
 
 #: core/ui/ui_app.c
+msgctxt "HOME_TOAST_CALL_STOPPED"
+msgid "Call stopped"
+msgstr "Llamada detenida"
+
+#: core/ui/ui_app.c
 msgctxt "HOME_TOAST_REPLY_ENDED"
 msgid "Reply ended"
 msgstr "Fin de respuesta"
+
+#: core/ui/ui_app.c core/ui/ui_dstar.c
+msgctxt "DSTAR_TOAST_CHANNEL_UR"
+msgid "Back to the channel's UR"
+msgstr "Vuelve al UR del canal"
 
 #: core/ui/ui_app.c
 msgctxt "HOME_TOAST_CHANGES_UNDONE"
@@ -511,6 +561,11 @@ msgstr "No se puede transmitir ahí"
 msgctxt "WHY_COLOR_CODE_NOT_IN_BUILD"
 msgid "Color code: not in this build"
 msgstr "Código color: no disponible"
+
+#: core/ui/ui_app.c
+msgctxt "WHY_DGID_NOT_IN_BUILD"
+msgid "DG-ID: not in this build"
+msgstr "DG-ID: no está en esta versión"
 
 #: core/ui/ui_app.c
 msgctxt "QUICK_WHY_FM_ONLY_DMR_CHANNEL"
@@ -803,6 +858,11 @@ msgid "That zone was deleted"
 msgstr "Esa zona fue borrada"
 
 #: core/ui/ui_app.c
+msgctxt "APRS_TOAST_TX"
+msgid "APRS TX"
+msgstr "TX APRS"
+
+#: core/ui/ui_app.c
 msgctxt "ROAM_TOAST_MOVED_TO"
 msgid "Moved to "
 msgstr "Movido a "
@@ -828,11 +888,26 @@ msgid "10 min"
 msgstr "10 min"
 
 #: core/ui/ui_aprs.c core/ui/ui_menus.c
+msgctxt "VALUE_15_MIN"
+msgid "15 min"
+msgstr "15 min"
+
+#: core/ui/ui_aprs.c core/ui/ui_menus.c
 msgctxt "VALUE_30_MIN"
 msgid "30 min"
 msgstr "30 min"
 
-#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_screens.c
+#: core/ui/ui_aprs.c
+msgctxt "APRS_VALUE_SEND_PTT"
+msgid "PTT"
+msgstr "PTT"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_VALUE_SEND_AUTO"
+msgid "Auto"
+msgstr "Auto"
+
+#: core/ui/ui_aprs.c core/ui/ui_dstar.c core/ui/ui_menus.c core/ui/ui_rooms.c core/ui/ui_screens.c
 msgctxt "VALUE_NONE"
 msgid "None"
 msgstr "Ninguno"
@@ -952,7 +1027,7 @@ msgctxt "APRS_HINT_TYPING"
 msgid "0-9 type  OK set  Back"
 msgstr "0-9 teclear  OK fijar  Atrás"
 
-#: core/ui/ui_aprs.c
+#: core/ui/ui_aprs.c core/ui/ui_dstar.c
 msgctxt "HINT_0_9_PICK_BACK"
 msgid "0-9 pick  Back"
 msgstr "0-9 elegir  Atrás"
@@ -963,9 +1038,9 @@ msgid "Send position now"
 msgstr "Enviar posición ya"
 
 #: core/ui/ui_aprs.c
-msgctxt "APRS_LABEL_BEACONS"
-msgid "Automatic beacons"
-msgstr "Balizas automáticas"
+msgctxt "APRS_LABEL_SEND_MODE"
+msgid "Send mode"
+msgstr "Modo de envío"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_FREQUENCY"
@@ -986,6 +1061,11 @@ msgstr "Ruta"
 msgctxt "APRS_LABEL_INTERVAL"
 msgid "Interval"
 msgstr "Intervalo"
+
+#: core/ui/ui_aprs.c
+msgctxt "APRS_LABEL_AFTER_PTT"
+msgid "Position after PTT"
+msgstr "Posición tras PTT"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_LABEL_SMARTBEACONING"
@@ -1017,15 +1097,15 @@ msgctxt "APRS_LABEL_NMEA_ON_USB"
 msgid "NMEA on USB"
 msgstr "NMEA por USB"
 
-#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_screens.c
-msgctxt "VALUE_ON"
-msgid "On"
-msgstr "Sí"
-
 #: core/ui/ui_aprs.c
 msgctxt "APRS_VALUE_AS_CHANNEL"
 msgid "As channel"
 msgstr "Como canal"
+
+#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_screens.c
+msgctxt "VALUE_ON"
+msgid "On"
+msgstr "Sí"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_TOAST_SENDING_POSITION"
@@ -1043,11 +1123,6 @@ msgid "Can't send now"
 msgstr "No se puede enviar"
 
 #: core/ui/ui_aprs.c
-msgctxt "APRS_TOAST_BEACONS_ON"
-msgid "Beacons on"
-msgstr "Balizas on"
-
-#: core/ui/ui_aprs.c
 msgctxt "APRS_TOAST_BEACONS_OFF"
 msgid "Beacons off"
 msgstr "Balizas off"
@@ -1062,10 +1137,10 @@ msgctxt "APRS_TITLE_HEARD"
 msgid "Heard"
 msgstr "Oídas"
 
-#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_screens.c
-msgctxt "HINT_BACK"
-msgid "Back"
-msgstr "Atrás"
+#: core/ui/ui_aprs.c
+msgctxt "APRS_HEARD_HINT"
+msgid "# newest  Back"
+msgstr "# último  Atrás"
 
 #: core/ui/ui_aprs.c
 msgctxt "APRS_EMPTY_NOTHING_HEARD"
@@ -1122,10 +1197,125 @@ msgctxt "APRS_LABEL_PACKETS"
 msgid "Packets"
 msgstr "Paquetes"
 
-#: core/ui/ui_aprs.c core/ui/ui_menus.c
+#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_rooms.c
 msgctxt "HINT_OK_CHOOSE_BACK"
 msgid "OK choose  Back"
 msgstr "OK elegir  Atrás"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_ROW_SEND_TO"
+msgid "Send to"
+msgstr "Enviar a"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_ROW_CALL_CQ"
+msgid "Call CQ"
+msgstr "Llamar CQ"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_ROW_CALL_CALLER"
+msgid "Call last caller"
+msgstr "Llamar al último"
+
+#: core/ui/ui_dstar.c core/ui/ui_screens.c
+msgctxt "DSTAR_ROW_ECHO"
+msgid "Echo test"
+msgstr "Prueba de eco"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_ROW_LINK"
+msgid "Link reflector"
+msgstr "Enlazar reflector"
+
+#: core/ui/ui_dstar.c core/ui/ui_screens.c
+msgctxt "DSTAR_ROW_UNLINK"
+msgid "Unlink"
+msgstr "Desenlazar"
+
+#: core/ui/ui_dstar.c core/ui/ui_screens.c
+msgctxt "DSTAR_ROW_INFO"
+msgid "Gateway info"
+msgstr "Info pasarela"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_ROW_MY_CALL"
+msgid "My call"
+msgstr "Mi indicativo"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_ROW_SUFFIX"
+msgid "Suffix"
+msgstr "Sufijo"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_ROW_MESSAGE"
+msgid "Message"
+msgstr "Mensaje"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_TOAST_LINK_FORMAT"
+msgid "Reflector and module: REF030C"
+msgstr "Reflector y módulo: REF030C"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_TOAST_LINK"
+msgid "Link: press PTT once"
+msgstr "Enlazar: pulse PTT una vez"
+
+#: core/ui/ui_dstar.c core/ui/ui_menus.c
+msgctxt "TOAST_SAVED"
+msgid "Saved"
+msgstr "Guardado"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_WHY_CHANNELS_ONLY"
+msgid "D-STAR channels only"
+msgstr "Solo canales D-STAR"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_TOAST_CQ"
+msgid "Calling CQ"
+msgstr "Llamando CQ"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_TOAST_NO_CALLER"
+msgid "No caller heard yet"
+msgstr "Aún no se oyó a nadie"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_TOAST_CALLER"
+msgid "Calling the last caller"
+msgstr "Llamando al último"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_TOAST_ECHO"
+msgid "Echo: talk, then listen"
+msgstr "Eco: hable y escuche"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_TOAST_UNLINK"
+msgid "Unlink: press PTT once"
+msgstr "Desenlazar: pulse PTT una vez"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_TOAST_INFO"
+msgid "Info: press PTT once"
+msgstr "Info: pulse PTT una vez"
+
+#: core/ui/ui_dstar.c
+msgctxt "WHY_DSTAR_NOT_IN_BUILD"
+msgid "D-STAR: not in this build"
+msgstr "D-STAR: no incluido"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_BODY_NOT_HERE"
+msgid "Not a D-STAR channel"
+msgstr "No es un canal D-STAR"
+
+#: core/ui/ui_dstar.c
+msgctxt "DSTAR_BODY_HEARD"
+msgid "Heard "
+msgstr "Oído "
 
 #: core/ui/ui_dual.c core/ui/ui_screens.c
 msgctxt "HOME_CHIP_AIR_BAND_AM"
@@ -1827,6 +2017,11 @@ msgctxt "EMPTY_NO_CONTACTS_USE_QDMR"
 msgid "No contacts: add them in qdmr"
 msgstr "Sin contactos: añádelos en qdmr"
 
+#: core/ui/ui_menus.c core/ui/ui_screens.c
+msgctxt "HINT_BACK"
+msgid "Back"
+msgstr "Atrás"
+
 #: core/ui/ui_menus.c
 msgctxt "WHY_CONTACTS_NOT_IN_BUILD"
 msgid "Contacts: not in this build"
@@ -2206,11 +2401,6 @@ msgstr "Este canal es solo RX"
 msgctxt "M17_TOAST_DST"
 msgid "Not an M17 address"
 msgstr "No es una dirección M17"
-
-#: core/ui/ui_menus.c
-msgctxt "TOAST_SAVED"
-msgid "Saved"
-msgstr "Guardado"
 
 #: core/ui/ui_menus.c
 msgctxt "TEXT_TOAST_FULL"
@@ -3188,6 +3378,11 @@ msgid "Boot 2"
 msgstr "Inicio 2"
 
 #: core/ui/ui_menus.c
+msgctxt "MYID_LABEL_YSF_CALL"
+msgid "Fusion callsign"
+msgstr "Indicativo Fusion"
+
+#: core/ui/ui_menus.c
 msgctxt "BODY_SAVED_IN_CODEPLUG"
 msgid "Saved in the codeplug"
 msgstr "Guardado en el codeplug"
@@ -3697,6 +3892,11 @@ msgctxt "TOOLS_ROW_ANALYZER"
 msgid "Analyzer"
 msgstr "Analizador"
 
+#: core/ui/ui_menus.c core/ui/ui_rooms.c
+msgctxt "YSF_ROOMS_TITLE"
+msgid "YSF Rooms"
+msgstr "Salas YSF"
+
 #: core/ui/ui_menus.c
 msgctxt "WORD_DUAL_WATCH"
 msgid "Dual watch"
@@ -3711,6 +3911,11 @@ msgstr "Red"
 msgctxt "TOOLS_VALUE_USB_SERIAL"
 msgid "Serial"
 msgstr "Serie"
+
+#: core/ui/ui_menus.c
+msgctxt "TOOLS_WHY_ROOMS_NOT_FUSION"
+msgid "YSF Rooms: on a Fusion channel"
+msgstr "Salas YSF: en un canal Fusion"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_VALUE_BACKLIGHT_10S_DIM"
@@ -3811,11 +4016,6 @@ msgstr "Grados"
 msgctxt "SET_VALUE_POSFMT_DEG_MIN_SEC"
 msgid "Deg min sec"
 msgstr "Gra min seg"
-
-#: core/ui/ui_menus.c
-msgctxt "VALUE_15_MIN"
-msgid "15 min"
-msgstr "15 min"
 
 #: core/ui/ui_menus.c
 msgctxt "KEYFN_VALUE_NOTHING"
@@ -4173,8 +4373,8 @@ msgid "Mic noise reduction"
 msgstr "Reducción ruido mic"
 
 #: core/ui/ui_menus.c
-msgctxt "SET_LABEL_MONITOR_BY_DEFAULT"
-msgid "Monitor by default"
+msgctxt "SET_LABEL_MONITOR_ON_NEW_CHANNEL"
+msgid "Monitor new channel"
 msgstr "Monitor por defecto"
 
 #: core/ui/ui_menus.c
@@ -4386,6 +4586,11 @@ msgstr "Arr/Ab en Inicio"
 msgctxt "SET_ROW_DMR_ID_AND_NAME"
 msgid "DMR ID and name"
 msgstr "ID DMR y nombre"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_YSF_RADIO_ID"
+msgid "Fusion radio ID"
+msgstr "ID de radio Fusion"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_ROW_FACTORY_RESET"
@@ -5057,6 +5262,151 @@ msgctxt "POS_TOAST_RANGE"
 msgid "Up to 90 N/S, 180 E/W"
 msgstr "Hasta 90 N/S, 180 E/W"
 
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_WHY_BUSY"
+msgid "Rooms: waiting for the node"
+msgstr "Salas: esperando al nodo"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_WHY_NOT_FUSION"
+msgid "Rooms: on a Fusion channel"
+msgstr "Salas: en un canal Fusion"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_ROOMS_ROW_DEST"
+msgid "Talk to"
+msgstr "Llamar a"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_STATUS"
+msgid "Refresh"
+msgstr "Actualizar"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_NODE_ID"
+msgid "Node ID"
+msgstr "ID del nodo"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_NODE"
+msgid "Node"
+msgstr "Nodo"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_NODE_NAME"
+msgid "Node name"
+msgstr "Nombre del nodo"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_ROOM_ID"
+msgid "Room ID"
+msgstr "ID de la sala"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_ROOM"
+msgid "Room"
+msgstr "Sala"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_SAVED_ROOM"
+msgid "Saved room"
+msgstr "Sala guardada"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_SAVE_ROOM"
+msgid "Save room"
+msgstr "Guardar sala"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_CONNECT"
+msgid "Connect"
+msgstr "Conectar"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_DISCONNECT"
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_LIST"
+msgid "Room list"
+msgstr "Lista de salas"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_ROW_SEARCH"
+msgid "Search"
+msgstr "Buscar"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_VALUE_WAITING"
+msgid "Waiting..."
+msgstr "Esperando..."
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_VALUE_NO_ROOM"
+msgid "No room"
+msgstr "Sin sala"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_VALUE_UNKNOWN"
+msgid "Unknown"
+msgstr "Desconocido"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_VALUE_TYPE_ID"
+msgid "Type an ID"
+msgstr "Escriba un ID"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_VALUE_ROOMS"
+msgid "rooms"
+msgstr "salas"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_VALUE_TYPE_TEXT"
+msgid "Type text"
+msgstr "Escriba texto"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_WHY_DEST_NEEDS_CHANNEL"
+msgid "Talk to: pick a Fusion channel"
+msgstr "Llamar a: elige un canal Fusion"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_TOAST_DEST_SET"
+msgid "Destination set"
+msgstr "Destino fijado"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_WHY_NO_SAVED_ROOM"
+msgid "Rooms: no saved room"
+msgstr "Salas: no hay sala guardada"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_WHY_NO_ROOM"
+msgid "Rooms: join a room first"
+msgstr "Salas: únase antes a una sala"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_WHY_SAVE_FAILED"
+msgid "Rooms: could not save"
+msgstr "Salas: no se pudo guardar"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_TOAST_ROOM_SAVED"
+msgid "Room saved"
+msgstr "Sala guardada"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_WX_WHY_TYPE_ROOM"
+msgid "Type the room's ID first"
+msgstr "Escriba antes el ID de la sala"
+
+#: core/ui/ui_rooms.c
+msgctxt "YSF_ROOMS_EMPTY"
+msgid "No rooms: ask the node for its list"
+msgstr "Sin salas: pida la lista al nodo"
+
 #: core/ui/ui_satellite.c
 msgctxt "SATELLITE_TLE_STALE"
 msgid "TLE is 14+ days old; refresh from site"
@@ -5258,6 +5608,111 @@ msgid "based on RadioFoundry"
 msgstr "basado en RadioFoundry"
 
 #: core/ui/ui_screens.c
+msgctxt "DSTAR_UR_LINK"
+msgid "Link "
+msgstr "Enlazar "
+
+#: core/ui/ui_screens.c
+msgctxt "DSTAR_UR_NEXT_OVER"
+msgid " next over"
+msgstr " próx. pase"
+
+#: core/ui/ui_screens.c
+msgctxt "DSTAR_UR_FOR_NOW"
+msgid " for now"
+msgstr " por ahora"
+
+#: core/ui/ui_screens.c
+msgctxt "DSTAR_WHY_NO_PATH"
+msgid "D-STAR: radio can't"
+msgstr "D-STAR: radio no puede"
+
+#: core/ui/ui_screens.c
+msgctxt "DENY_WHY_NO_CALLSIGN"
+msgid "No callsign set"
+msgstr "Sin indicativo"
+
+#: core/ui/ui_screens.c
+msgctxt "DSTAR_CHIP_VIA"
+msgid "via "
+msgstr "vía "
+
+#: core/ui/ui_screens.c
+msgctxt "DSTAR_CHIP_DIRECT"
+msgid "Direct"
+msgstr "Directo"
+
+#: core/ui/ui_screens.c
+msgctxt "DSTAR_WHY_NO_VOICE_RAM"
+msgid "No RAM for voice"
+msgstr "Sin RAM para voz"
+
+#: core/ui/ui_screens.c
+msgctxt "DSTAR_WHY_NO_AUDIO"
+msgid "No audio stream"
+msgstr "Sin flujo de audio"
+
+#: core/ui/ui_screens.c
+msgctxt "DSTAR_WHY_RX_REFUSED"
+msgid "Receiver refused"
+msgstr "Receptor rechazó"
+
+#: core/ui/ui_screens.c
+msgctxt "DSTAR_WHY_NO_CAL"
+msgid "TX not calibrated"
+msgstr "TX sin calibrar"
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_WHY_VW"
+msgid "VW: not played"
+msgstr "VW: no se reproduce"
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_WHY_DATA"
+msgid "Data: not played"
+msgstr "Datos: no se reproduce"
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_WHY_OTHER_DGID"
+msgid "Other DG-ID: not played"
+msgstr "Otro DG-ID: no se reproduce"
+
+#: core/ui/ui_screens.c
+msgctxt "WHY_NO_CODEC"
+msgid "No codec: voice off"
+msgstr "Sin códec: voz apagada"
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_CALLER_ID"
+msgid "ID "
+msgstr "ID "
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_CALLER_LATE"
+msgid "Caller unknown"
+msgstr "Llamante desconocido"
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_CALLER_UNKNOWN"
+msgid "Fusion"
+msgstr "Fusion"
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_DEST_LATE"
+msgid "unknown"
+msgstr "desconocido"
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_WHY_NO_PATH"
+msgid "Fusion: not on this radio"
+msgstr "Fusion: no en esta radio"
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_WHY_NO_CAL"
+msgid "Fusion TX not calibrated"
+msgstr "TX Fusion sin calibrar"
+
+#: core/ui/ui_screens.c
 msgctxt "HOME_STATE_P25T_HUNT"
 msgid "Finding system"
 msgstr "Buscando sistema"
@@ -5306,6 +5761,11 @@ msgstr "Siguiendo"
 msgctxt "HOME_STATE_NO_TX_FREQ"
 msgid "No TX frequency"
 msgstr "Sin frecuencia TX"
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_CHIP_ALL_DGID"
+msgid "Any DG-ID"
+msgstr "Cualquier DG-ID"
 
 #: core/ui/ui_screens.c
 msgctxt "HOME_CHIP_BROADCAST_FM"
@@ -5366,11 +5826,6 @@ msgstr "AES: guardando, reintenta"
 msgctxt "WHY_MODE_NOT_IN_BUILD"
 msgid "Mode: not in this build"
 msgstr "Modo: no disponible"
-
-#: core/ui/ui_screens.c
-msgctxt "WHY_NO_CODEC"
-msgid "No codec: voice off"
-msgstr "Sin códec: voz apagada"
 
 #: core/ui/ui_screens.c
 msgctxt "DENY_WHY_MODEM_NOT_RUNNING"
@@ -5571,6 +6026,16 @@ msgstr "Revisa los ajustes del sistema"
 msgctxt "DENY_FIX_ASK_TO_ADD_ID"
 msgid "Ask to add your ID"
 msgstr "Pide que añadan tu ID"
+
+#: core/ui/ui_screens.c
+msgctxt "DENY_FIX_CALLSIGN_IN_CODEPLUG"
+msgid "Set it in the codeplug"
+msgstr "Ponlo en el codeplug"
+
+#: core/ui/ui_screens.c
+msgctxt "DENY_FIX_SET_CALLSIGN"
+msgid "Set it: # then My call"
+msgstr "Ponlo en el codeplug"
 
 #: core/ui/ui_screens.c
 msgctxt "TRUNK_WORD_PHONE_LINE"
@@ -5823,6 +6288,11 @@ msgid "MON: digital monitor"
 msgstr "MON: monitor digital"
 
 #: core/ui/ui_screens.c
+msgctxt "CALL_HINT_PTT_BACK"
+msgid "{PTT replies  Back stop|PTT reply  Back stop}"
+msgstr "{PTT responde  Back detiene|PTT responde  Back detiene}"
+
+#: core/ui/ui_screens.c
 msgctxt "M17_STATE_OTHER_CAN"
 msgid "Other CAN"
 msgstr "Otro CAN"
@@ -5853,14 +6323,19 @@ msgid "via "
 msgstr "vía "
 
 #: core/ui/ui_screens.c
-msgctxt "ACTIVITY_STATE_SQUELCH_OPEN"
-msgid "Squelch open"
-msgstr "Squelch abierto"
-
-#: core/ui/ui_screens.c
 msgctxt "STATE_RECEIVING"
 msgid "Receiving"
 msgstr "Recibiendo"
+
+#: core/ui/ui_screens.c
+msgctxt "DSTAR_HINT_ACTIONS"
+msgid "# D-STAR  PTT replies"
+msgstr "# D-STAR  PTT responde"
+
+#: core/ui/ui_screens.c
+msgctxt "ACTIVITY_STATE_SQUELCH_OPEN"
+msgid "Squelch open"
+msgstr "Squelch abierto"
 
 #: core/ui/ui_screens.c
 msgctxt "STATE_SENDING"
@@ -5941,6 +6416,16 @@ msgstr "{Atrás: grupo del canal|Atrás destino predet.}"
 msgctxt "HOME_HINT_VFO"
 msgid "0-9 freq  * Quick  Up/Dn"
 msgstr "0-9 frec  * Rápido  Arr/Ab"
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_TITLE_TO"
+msgid "to "
+msgstr "a "
+
+#: core/ui/ui_screens.c
+msgctxt "YSF_CHIP_NARROW"
+msgid " Narrow"
+msgstr " Estrecho"
 
 #: core/ui/ui_screens.c
 msgctxt "DUAL_BODY_HEARD"
@@ -6041,6 +6526,36 @@ msgstr "Sobrecalentada, apagando"
 msgctxt "VOL_LABEL_SHORT"
 msgid "Vol"
 msgstr "Vol"
+
+#: core/ui/ui_screens.c
+msgctxt "POSITION_TITLE_DMR"
+msgid "DMR"
+msgstr "DMR"
+
+#: core/ui/ui_screens.c
+msgctxt "APRS_TITLE_POSITION"
+msgid "APRS"
+msgstr "Posición APRS"
+
+#: core/ui/ui_screens.c
+msgctxt "APRS_VALUE_RX"
+msgid "APRS RX"
+msgstr "APRS RX"
+
+#: core/ui/ui_screens.c
+msgctxt "POSITION_WHY_NO_FIX"
+msgid "No fix: no range"
+msgstr "Sin posición: sin distancia"
+
+#: core/ui/ui_screens.c
+msgctxt "APRS_HINT_POSITION_SAVED"
+msgid "Saved in Stations heard"
+msgstr "Guardado en Estaciones oídas"
+
+#: core/ui/ui_screens.c
+msgctxt "APRS_HINT_POSITION_SAVED_SHORT"
+msgid "In Stations heard"
+msgstr "En Estaciones oídas"
 
 #: core/ui/ui_screens.c
 msgctxt "VOL_VALUE_MUTED"
@@ -6161,6 +6676,16 @@ msgstr "{Copiar a VFO|A VFO}"
 msgctxt "QUICK_LABEL_TX_FREQ"
 msgid "{TX freq|TXFreq}"
 msgstr "{Frec TX|FrecTX}"
+
+#: core/ui/ui_screens.c
+msgctxt "QUICK_LABEL_DGID"
+msgid "DG-ID"
+msgstr "DG-ID"
+
+#: core/ui/ui_screens.c
+msgctxt "QUICK_LABEL_ROOM"
+msgid "Room"
+msgstr "Sala"
 
 #: core/ui/ui_screens.c
 msgctxt "QUICK_LABEL_TONE_TX"

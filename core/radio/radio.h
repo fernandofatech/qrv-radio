@@ -47,6 +47,8 @@ typedef struct {
 #include "radio/radio_p25.h"
 #include "radio/radio_nxdn.h"
 #include "radio/radio_m17.h"
+#include "radio/radio_dstar.h"
+#include "radio/radio_ysf.h"
 
 typedef enum {
 	RS_IDLE,	// receiving, squelch closed
@@ -78,6 +80,7 @@ typedef enum {
 	TXDENY_MODEM_FAULT,	// the DMR modem chip stopped answering and is being restarted
 	TXDENY_MODEM_VERSION,	// air modes: the modem's software version is unsupported (board_t.modem_version_unsupported)
 	TXDENY_M17_CALL,	// M17 voice or packet with no callsign (BERT is exempt)
+	TXDENY_NO_CALL,		// D-STAR, Fusion: no callsign (the mode's radio-wide record, the radio name)
 #if CONFIG_M17_VOICE
 	TXDENY_M17_NO_MEM,	// M17 voice PTT with no codec memory (packets and BERT are exempt)
 #endif
@@ -605,6 +608,12 @@ typedef struct {
 #if CONFIG_RADIO_DETOUR
 	radio_detour_view_t detour;
 #endif
+#if CONFIG_DSTAR
+	radio_dstar_view_t dstar;	// on a D-STAR channel (radio_dstar.h): what was heard, what PTT sends
+#endif
+#if CONFIG_YSF
+	radio_ysf_view_t ysf;		// on a Fusion channel (radio_ysf.h): what was heard, what PTT sends
+#endif
 } radio_view_t;
 
 // view.temp bits
@@ -629,6 +638,11 @@ typedef struct {
 #define RADIO_TONE_BOTH		(RADIO_TONE_TX | RADIO_TONE_RX)
 
 void radio_core_start(void);
+// Whether the core has finished its first tune: the channel loaded, the board's mode set and (on a DMR channel) the
+// modem started. False from reset until then. The boot screen waits for this before it lets the UI draw, because a
+// screen drawn earlier can show the wrong channel or refuse a PTT as "DMR modem not running" while the board is still
+// getting into the mode (core/ui/ui.c, radio_sm.c tune)
+bool radio_ready(void);
 // A consistent copy of the current state
 void radio_get_view(radio_view_t *v);
 // The current channel settings, with nominal satellite frequencies when Doppler tracking is active
@@ -772,6 +786,7 @@ bool radio_get_m17_msg_tx_result(radio_m17_msg_tx_result_t *out);
 #endif
 #if CONFIG_DMR
 void radio_req_reply_cancel(void);		// BACK on Home: end the DMR reply window
+void radio_req_dmr_rx_stop(void);		// BACK on Home: stop the call being played (silent, not taken again)
 // Talk to someone else for now (until the channel changes or radio_req_dmr_target_clear): a typed ID or talkgroup,
 // a codeplug contact, or back to whoever was heard last (their ID for a private call, the talkgroup for a group call).
 // In the VFO a typed ID or a contact is the VFO's own talk target, kept with its settings (CONFIG_VFO_DMR); the call
@@ -841,6 +856,19 @@ void radio_req_t3_poll(uint32_t dst);
 // The digits ("0-9*#", up to 16; "" none) the next call through a dialing gateway sends (dmr-trunking.md 7.6;
 // CONFIG_DMR_TRUNK_GW, else ignored). The system in use only: a new start drops them
 void radio_req_t3_dial(const char *digits);
+#if CONFIG_DSTAR
+// D-STAR (radio_dstar.h): UR for the next over or for now, radio_dstar_ur_t; ref: the reflector and module for
+// RDSTAR_UR_LINK ("REF030C"), else NULL. Taken on a D-STAR channel only
+void radio_req_dstar_ur(uint8_t mode, const char *ref);
+// The station (MY, suffix, message) or the bench's calibration changed in the settings: load them again
+void radio_req_dstar_reload(void);
+#endif
+#if CONFIG_YSF_WX
+// A room command for the node heard (docs/spec/ysf-modem.md 6.2): cmd is YSF_WX_* (ysf/ysf_wx.h), arg its argument
+// (a room ID, a list's first entry, a search's first entry), text a search's text (its first four characters: the
+// request is a fixed size). The core keys a short data transmission by itself; the answer arrives in the YSF view's wx
+void radio_req_ysf_wx(uint8_t cmd, uint32_t arg, const char *text);
+#endif
 // A beep (radio/beep.h beep_t) at the settings' level: key beeps only when key_beep is set (CONFIG_BEEP)
 void radio_req_beep(uint8_t beep);
 // The same delay_ms later (0 = now): a speaker test can start on a radio whose cable mutes the speaker, after the

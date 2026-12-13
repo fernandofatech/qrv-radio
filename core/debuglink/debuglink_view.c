@@ -13,6 +13,9 @@
 #include "input/input.h"
 #include "ui/ui.h"
 #include "ui/i18n.h"
+#if CONFIG_CJK_GLYPHS
+#include "ui/cjk_font.h"	// cjk_font_count, and the index's hash for a build with the glyphs in the data flash
+#endif
 #include "codeplug/codeplug.h"
 #include "codeplug/zone_edit.h"
 #include "settings/settings.h"
@@ -65,7 +68,7 @@ static const char *state_key(uint8_t s)
 // The channel's mode (radio_mode_t) as the view names it
 static const char *mode_key(uint8_t m)
 {
-	static const char *const names[] = { "fm", "dmr", "p25", "nxdn", "m17" };
+	static const char *const names[] = { "fm", "dmr", "p25", "nxdn", "m17", "ysf" };
 	return m < sizeof(names) / sizeof(names[0]) ? names[m] : "?";
 }
 
@@ -75,10 +78,10 @@ static const char *deny_key(uint8_t d)
 					     "no_dmr", "busy", "no_repeater", "rejected", "hotspot", "no_id", "inhibit",
 					     "battery", "am", "bcast", "sfr_rpt", "hwopt", "refused", "ceased", "bench",
 					     "trunk", "air_no_tx", "aes_key", "aes_wait", "not_dmr",
-					     "data_encrypted", "modem_fault", "modem_version", "m17_call", "m17_no_mem" };
-	// One name per tx_deny_t, in its order (m17_no_mem is the last, built only with M17 voice): a code appended to the
+					     "data_encrypted", "modem_fault", "modem_version", "m17_call", "no_call", "m17_no_mem" };
+	// One name per tx_deny_t, in its order (m17_no_mem is the last, built only with M17 voice; no_call is D-STAR and Fusion's): a code appended to the
 	// enum without a name here printed "?"
-	_Static_assert(sizeof(names) / sizeof(names[0]) == TXDENY_M17_CALL + 2u, "a name for every tx_deny_t");
+	_Static_assert(sizeof(names) / sizeof(names[0]) == TXDENY_M17_CALL + 3u, "a name for every tx_deny_t");
 	return d < sizeof(names) / sizeof(names[0]) ? names[d] : "?";
 }
 
@@ -190,6 +193,22 @@ static void power_section(const radio_view_t *v, dl_text_t *t)
 		dl_text(t, "pa_keyup.last=%u/%u/%u/%u/%u/%u/%u\n", (unsigned)k.boost, (unsigned)k.drive, (unsigned)k.boost_us,
 			(unsigned)k.pa_us, (unsigned)k.drive_us, (unsigned)top, (unsigned)ref);
 	}
+#endif
+}
+
+// Its own section: in the core one these four lines pushed the reply past DL_REPLY_MAX and the keys after them were
+// dropped (the radio answered truncated=1, so a tool read no table at all)
+static void cjk_section(dl_text_t *t)
+{
+#if CONFIG_CJK_GLYPHS
+	// Which CJK table this build was made with, and where its glyphs are (addr 0: in this image, so there is no data
+	// flash row to compare). A tool compares the index's hash with the one the font it is about to write was built with,
+	// so a firmware and a data flash from different runs are told apart instead of drawing the wrong glyph
+	dl_text(t, "font.glyphs=%u\nfont.in_flash=%u\nfont.addr=0x%X\nfont.index_hash=0x%08X\n",
+		(unsigned)cjk_font_count, (unsigned)(CONFIG_CJK_FONT_IN_FLASH ? 1 : 0), (unsigned)cjk_font_addr,
+		(unsigned)cjk_font_index_hash);
+#else
+	dl_text(t, "font.glyphs=0\n");
 #endif
 }
 
@@ -869,6 +888,15 @@ void debuglink_view_section(uint8_t section, const radio_view_t *v, dl_text_t *t
 		break;
 	case DL_VIEW_M17_RX:
 		debuglink_view_m17_rx(t);
+		break;
+	case DL_VIEW_DSTAR:
+		debuglink_view_dstar(v, t);
+		break;
+	case DL_VIEW_YSF:
+		debuglink_view_ysf(v, t);
+		break;
+	case DL_VIEW_CJK:
+		cjk_section(t);
 		break;
 	case DL_VIEW_USRP:
 #if CONFIG_NET_USRP

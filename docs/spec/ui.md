@@ -200,7 +200,8 @@ instead of OK pressed once per step. The rows shown follow the copy's mode, so a
   discard". Long BACK still goes Home (P3) and drops the copy without asking.
 - Save checks the copy first and names the first problem in a toast: an empty name, RX out of every band, TX out of
   the transmit bands on a channel that isn't RX only, a DMR channel whose RX takes no DMR ("Receive only band: set
-  FM"), a DMR channel without a TX contact unless it is RX only (the contact is whom PTT calls).
+  FM"), a DMR channel without a TX contact unless it is RX only (the contact is whom PTT calls). A D-STAR or Fusion
+  channel is never asked for one: its record is the DMR stand-in, and it calls by its own destination.
 - DMR goes wherever FM goes: any band of the table, receive-only ones included, but never a listen band (the air band
   on a radio with AM receive, the broadcast receiver's range). `radio_listen_band()` (`core/radio/radio_bands.h`) is
   the rule, the same one the VFO's mode change follows. A typed RX in a receive-only band makes the copy RX only, and FM
@@ -234,6 +235,9 @@ instead of OK pressed once per step. The rows shown follow the copy's mode, so a
   P25 writes a stored P25 channel from the radio's P25 settings ([p25-codeplug.md](p25-codeplug.md) 2.3).
 - An NXDN channel the same way: Mode "NXDN", then RAN and Rate in place of NAC, no Talkaround. Own ID over 65519 is
   refused ("NXDN IDs go up to 65519").
+- A D-STAR or Fusion channel (a kind that runs its own mode over the stand-in record, channel-modes.md 2.3) shows Mode
+  as the kind's name ("DV", "YSF") and none of the record's DMR or FM rows: Name, Number, Mode, RX, TX, Power, RX
+  only, the TX time-out, Scan, Battery saver. RX only is the tag's transmit allowed bit.
 - NAC shows the received NAC in hex, then the sent one where they differ ("F7E/293"); RAN the same in decimal. OK opens
   it. NAC: digits type hex digits (up to 3; a fourth starts over), Up and Down step the last one through 0-F (so A-F
   are reached), with none typed they step the whole NAC; BACK takes a digit back. RAN: a spinner 0-63 that also takes
@@ -415,15 +419,37 @@ shown as it is. The tables are built by `tools/i18n.py` from the marks and `core
 | Switching | At once, no restart; nothing caches translated text. Stored in `settings_t.lang` ([settings-store.md](settings-store.md) 3); a stored language the image lacks reads as English |
 | Default | Until the user picks one (the setting empty, also after a factory reset), the build's default: the language whose `CONFIG_LANG_DEFAULT_<CODE>` is on, else English. Picking English stores `en`, so it stays English in any build. The web flasher sets the switch from its Radio language choice |
 | Characters | One byte a character: ASCII, the glyph bytes of `font.h`, and Latin-1 0xA0..0xFF. The fonts carry the Latin-1 glyphs only in a build with a language (`CONFIG_LANG_ANY`); the 5x8 font has none. Without them a Latin-1 byte is drawn as its letter without the accent ("Espanol"), so names stay readable |
-| CJK languages | A language whose script the fonts have no glyph for (Chinese, `CONFIG_LANG_ZH`) writes its catalog in UTF-8 instead, marked by an `X-Glyphs: utf8` header. The text layer decodes a character at a time (`gfx_utf8_next`), draws it from the CJK face (`core/ui/cjk_font_data.c`, one 16x16 glyph per character the catalogs use, built by `tools/cjkfont.py`), and advances 16 px; Latin and digits in the same line keep their font's cell. The 16 px cell is the height of the 8x16 font: in a larger font it sits at the bottom of the cell, on the Latin baseline. A line must therefore be 16 px high, and while a wide language is in use the text layer's layouts move up to a font that tall: the 240 px class moves its text pages from 6x12 to 8x16, and the 160 px class (160x120, 160x128) moves lists, labels, the status strip, the hints and the text pages too, which costs Home its zone line and a 160x120 panel 2 of its 7 list rows (`ui_layout_init`). English and Spanish keep the tighter layout in the same image. A line still drawn in a font shorter than 16 px clips the glyph's top rows (`gfx_text`), so a 128x64 layout, which cannot afford 16 px lines at all, leaves `CONFIG_LANG_ZH` off (`BOARD_UNSUPPORTED`). A character with no glyph is a box. Text is cut at the end, whole characters only (`gfx_text_fit`), and a line may wrap after any CJK character (`wrap_line`): neither ever splits a character |
+| CJK languages | A language whose script the fonts have no glyph for (Chinese, `CONFIG_LANG_ZH`) writes its catalog in UTF-8 instead, marked by an `X-Glyphs: utf8` header. The text layer decodes a character at a time (`gfx_utf8_next`), draws it from the CJK face (`core/ui/cjk_font_data*.c`, one `CONFIG_CJK_CELL`-square glyph per character the board's face covers, built by `tools/cjkfont.py`), and advances a cell; Latin and digits in the same line keep their font's cell. The cell is the height of the 8x16 font by default: in a larger font it sits at the bottom of the cell, on the Latin baseline. A line must therefore be as high as the cell, and while a wide language is in use the layouts move up to a font that tall where they draw shorter words: with the 16 px cell the 240 px class moves its text pages from 6x12 to 8x16, and the 160 px class (160x120, 160x128) moves lists, labels, the status strip, the hints and the text pages too, which costs Home its zone line and a 160x120 panel 2 of its 7 list rows (`ui_layout_init`). English and Spanish keep the tighter layout in the same image. **A board names a cell that fits the lines it already draws, and then nothing moves:** 12 px matches the 6x12 font of the 160 px class, 8 px matches the 5x8 and 6x8 words of a 128x64 panel. A line still drawn in a font shorter than the cell clips the glyph's top rows (`gfx_text`), so a board whose layout cannot give Chinese a line as high as its cell leaves `CONFIG_LANG_ZH` off (`BOARD_UNSUPPORTED`). A character with no glyph is a box. Text is cut at the end, whole characters only (`gfx_text_fit`), and a line may wrap after any CJK character (`wrap_line`): neither ever splits a character |
 | Lengths | A translation may be longer than its English. Text goes into fixed buffers through `str_copy` or `sb_str`, which cut it; a row too long for the screen is shortened as any row is (`gfx_text_fit`, text alternates) |
 | Not translated | Search words of the settings (Find matches the English words and the shown name), debug link names and values, protocol text sent off the radio (APRS, the debug link). The canned text messages are the exception: sent in the language in use |
 
-A panel whose words stay shorter than 16 px needs its own CJK face and a layout to go with it. The face is a
-hand-tuned bitmap at that line height: an outline font scaled to 12x12 loses the strokes of all but the simplest
-characters (`tools/cjkfont.py`). It needs an advance width and row pitch of its own in `ui_layout_init`, and every
-screen that draws words needs checking at the new pitch. The generated 16x16 face is cropped there and cannot be
-reused, so a board with such a panel keeps `CONFIG_LANG_ZH` unsupported until a face with a suitable license exists.
+A panel whose words stay shorter than 16 px needs a CJK face drawn at that line height, and a font that has one: an
+outline font scaled down loses the strokes of all but the simplest characters (`tools/cjkfont.py`), so the face comes
+from an OFL pixel font designed at the cell's own size (Fusion Pixel Font, 8, 10 and 12 px). The cell is the board's
+`CONFIG_CJK_CELL` and the face its `BOARD_CJK_FACE`; the layout needs no change, because the cell is no taller than the
+words it draws beside (`ui_layout_init`, 2.5 above). A panel whose shortest words are still taller than its cell would
+clip the glyph, and such a board keeps `CONFIG_LANG_ZH` unsupported.
+
+### 2.6 D-STAR
+
+On a channel of the D-STAR kind ([dstar-codeplug.md](dstar-codeplug.md); `CONFIG_DSTAR`), Home and the call screens
+follow the DMR ones, with D-STAR's own talk target, UR ([dstar-modem.md](dstar-modem.md) 3.1). Code: `ui_screens.c`
+(Home, the call screen), `ui_dstar.c` (the page), the radio core's `radio_dstar_view_t` in the view.
+
+| Where | What |
+|---|---|
+| Home, talk line | UR: the channel's (`CQCQCQ`), a choice for now (`M0XYZ for now`) or the next over's gateway command named (`Echo test next over`, `Link REF030 C`), the last two in the warn color; or why PTT can't send (`No callsign set`, `RX only`) |
+| Home, chips | `DV`, the route (`Direct`, or `via` RPT1), power |
+| Home, activity | The last caller with their suffix and when (`M0XYZ/5100 12s ago`), their message in quotes on the second line; `No calls heard yet`; why there is no voice (`No RAM for voice`) or no transmit (`TX not calibrated`) |
+| Call screen, receiving | The caller's callsign large, `/suffix UR ...` (and `late` for a header from the slow data), RPT1 > RPT2 when through a repeater, the message (two lines where they fit), the signal meter; hint `# D-STAR  PTT replies` |
+| Call screen, sending | `TALKING`, UR, the route, our MY/suffix, the time and the time-out |
+| The D-STAR page (`dstar`) | `CONTEXT` on Home and the talk target key (long `CONTEXT`) on a D-STAR channel; Find "D-STAR". Numbered rows: 1 Send to (UR now; `SELECT` back to the channel's), 2 Call CQ, 3 Call last caller (their callsign as UR, for now), 4 Echo test, 5 Link reflector (typed, `REF030C`: the name and the module letter), 6 Unlink, 7 Gateway info, 8 My call, 9 Suffix, 0 Message. Rows 1-7 act only on a D-STAR channel; each sends the user Home with a toast, so the talk line confirms what PTT does. Body: the last over heard and its message. Rows 8-0 open the text editor (`dstar_text`) and keep the value in the settings over the codeplug's record |
+| Lifetimes | As a DMR talk target's (P7): the channel's UR; for now (CQ, the caller) until the channel changes or `BACK` on Home; one over (link, unlink, echo, information), then back. Nothing writes the codeplug |
+| PTT refused | No callsign anywhere (`DENY_WHY_NO_CALLSIGN`, hint "Set it: # then My call"); no deviation scale (`Radio refused to send`) |
+
+Task flows: [task-flows.md](../ux/task-flows.md) 28. Flows in `uiFlowTest` ("D ..."), the gallery's `home_dstar*`,
+`rx_dstar`, `tx_dstar*`, `dstar`, `dstar_link_entry`; the simulator's `dstar`, `dstarrx:CALL,SUFFIX,UR,MESSAGE` and
+`dstarend` tokens.
 
 ## 3. Key meanings
 
@@ -473,7 +499,10 @@ UI gives an error beep and "PTT is off while locked: hold * to unlock".
 The same setting blocks Tone burst DOWN; UP always passes so locking cannot prevent an existing burst from ending.
 
 The state pill follows `radio_view_t.state`. RX also shows while the monitor holds an FM squelch open (MON stays beside
-the mode). DMR's monitor key is digital monitor and leaves it IDLE.
+the mode). DMR's monitor key is digital monitor and leaves the pill IDLE, with MON beside the mode while it is on: while
+the key is held (`radio_view_t.monitor`), and while the latch is on (`ui_state_t.hear_all`, which follows the radio view,
+or `radio_view_t.dmr.hear_all`, which is the hold ORed with the latch). The strip says what the radio takes (either
+timeslot, any color code) instead of leaving a call on the other slot with no word on screen saying why.
 
 On DMR the pill shows TX whenever the stack is on the air, with or without PTT. Data burst lists (ARS, SMS, a
 position, a call alert or its ACK, the IP gateway, a roaming probe) set `RS_TX` with `RDMR_TX_DATA` (`dmr_follow`).
@@ -511,13 +540,13 @@ position in the list is its role. Each role has a press and a long press, and ea
 |---|---|:-:|:-:|
 | Default (0) | what the board's key map gives | yes | yes |
 | Nothing (1) | none | yes | yes |
-| Monitor (2) | MONITOR as raw edges; the radio core picks by mode (#19): FM, the squelch open while held; DMR, a short press toggles digital monitor (the hear all latch) on its release | yes | no (but the key's hold slot works with it: on DMR channels a hold runs the hold function and doesn't toggle; on FM holding is the squelch break and the UI drops it) |
+| Monitor (2) | MONITOR as raw edges; the radio core picks by mode: FM, the squelch open while held; DMR, digital monitor (hear all) while held, and the call it was letting through ends when the key is released (`dmr_call_rx_stop`). The latch is quick tile 5 and Settings > Monitor by default, not the key | yes | no (but the key's hold slot works with it: on DMR channels a hold runs the hold function too; on FM holding is the squelch break and the UI drops it) |
 | Talk target (3) | TALK_TARGET | yes | yes |
 | Power level (4) | POWER: the next level | yes | yes |
 | Next zone (5), Prev zone (6) | ZONE_UP, ZONE_DOWN | yes | yes |
 | Scan (7) | SCAN: on / off | yes | yes |
 | Emergency (8) | EMERGENCY, hold to activate (1.5 s) | no: P2 | yes |
-| (9) | retired (was Hear all / Digital monitor): reads as Default. The Monitor function toggles digital monitor on DMR (#19) | no | no |
+| (9) | retired (was Hear all / Digital monitor): reads as Default. The Monitor function holds digital monitor on DMR | no | no |
 | (10) | retired (was Monitor on/off): reads as Default. The Monitor function does both jobs (#19) | no | no |
 | Key lock (11) | LOCK: lock, and unlock while locked (as long QUICK) | yes | yes |
 | Call back (12) | CALL_BACK: talk for now to the last call heard, its talkgroup or, for a private call, its caller (`dmr-voice.md` 2) | yes | yes |

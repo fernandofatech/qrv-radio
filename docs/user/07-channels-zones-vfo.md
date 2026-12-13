@@ -180,7 +180,7 @@ back to ABC. Holding a digit key types the digit in any mode. **Back** deletes t
 on a radio whose microphone uses **\*** as the space bar it types a space and holding it deletes, and **0** starts at
 `+` (`+`, 0, `#`, `*`): [radio notes](23-radios.md)).
 **OK** keeps the name. To leave without changing it, press **Back** until the field is empty and once more. Names hold
-up to 16 characters.
+up to 16 characters, or five Chinese ones: the codeplug's name field is 16 bytes and a Chinese character takes three.
 
 On a radio without a keypad, Up / Down change the last character, **OK** adds another, and holding **OK** keeps the
 name.

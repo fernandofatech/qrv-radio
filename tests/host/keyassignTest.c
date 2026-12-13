@@ -96,12 +96,15 @@ static void test_layouts(void)
 static void test_allowed(void)
 {
 	uint16_t s[KEYASSIGN_SLOTS] = { 0 };
+	// Monitor is a press function: a key that holds it is taken whole (raw edges, no long press of its own). A board
+	// can still put ACT_MONITOR in a key's hold slot directly in its key map, which the engine serves as the raw pair
+	// while the press keeps its own job (input_engine.c, a key with a press of its own); that is not a Settings choice
 	CHECK(keyassign_allowed(KEYFN_MONITOR, false) && !keyassign_allowed(KEYFN_MONITOR, true));
 	CHECK(!keyassign_allowed(KEYFN_EMERGENCY, false) && keyassign_allowed(KEYFN_EMERGENCY, true));
 	CHECK(KEYFN_TONE_BURST == 18);
 	CHECK(keyassign_allowed(KEYFN_TONE_BURST, false) && !keyassign_allowed(KEYFN_TONE_BURST, true));
 	CHECK(!keyassign_allowed(KEYFN_COUNT, false));
-	// Emergency on a press would go off by accident; monitor on a long press can't be held
+	// Emergency on a press would go off by accident; monitor on a hold is not a Settings choice
 	keyassign_set(s, 0, false, KEYFN_EMERGENCY);
 	keyassign_set(s, 0, true, KEYFN_MONITOR);
 	CHECK(s[1] == KEYFN_DEFAULT && s[2] == KEYFN_DEFAULT);
@@ -318,11 +321,12 @@ static void test_burst_lock(void)
 }
 
 // A board key map entry whose short press is the VFO / channel toggle (ACT_VFO_TOGGLE) has Copy to VFO on its long
-// press (docs/ux/information-architecture.md 2). Read from the boards' sources: they don't build on the host
+// press (docs/ux/information-architecture.md 2), and SK1 is the Monitor key wherever a board has it. Read from the
+// boards' sources: they don't build on the host
 static void test_board_defaults(void)
 {
 	static const char *const boards[] = { BOARD_IDS };	// the Makefile lists boards/*/board.c
-	int toggles = 0;
+	int toggles = 0, sk1 = 0;
 	for (unsigned b = 0; b < sizeof boards / sizeof boards[0]; b++) {
 		char path[64];
 		snprintf(path, sizeof path, "../../boards/%s/board.c", boards[b]);
@@ -339,13 +343,31 @@ static void test_board_defaults(void)
 			const char *comma = strchr(line, ',');	// after the key; the short action follows
 			if (comma != NULL && strncmp(comma + 2, "ACT_VFO_TOGGLE", 14) == 0) {
 				toggles++;
-				CHECK(strstr(comma + 2, ", ACT_COPY_VFO,") != NULL);
+				// A VFO key's hold is Copy to VFO, or the monitor on a radio with no separate Monitor key (press
+				// VFO, hold to listen)
+				CHECK(strstr(comma + 2, ", ACT_COPY_VFO,") != NULL || strstr(comma + 2, ", ACT_MONITOR,") != NULL);
 			}
 			CHECK(strstr(line, "ACT_COPY_VFO") == NULL || strstr(line, "ACT_VFO_TOGGLE") != NULL);
+			// SK1 is a top side key, held with PTT at power-on, and it carries one of three jobs: Monitor (raw
+			// edges, so it can be held); VFO / Copy to VFO on a radio with no panel VFO key at all; or VFO / Monitor
+			// on one with neither a VFO key nor a Monitor key, where the hold is the only way to listen. Anything else
+			// leaves the owner without one of the two (owner, 2026-12-02)
+			if (strncmp(line, "\t{ KEY_SK1,", 11) == 0) {
+				sk1++;
+				bool monitor = strstr(line, ", ACT_MONITOR, ACT_MONITOR,") != NULL &&
+					       strstr(line, ", true, false, 0 }") != NULL;
+				bool vfo = (strstr(line, ", ACT_VFO_TOGGLE, ACT_COPY_VFO,") != NULL ||
+					    strstr(line, ", ACT_VFO_TOGGLE, ACT_MONITOR,") != NULL) &&
+					   strstr(line, ", false, false, 0 }") != NULL;
+				// upstream's GD-88 keeps A/B and dual watch there: it has a panel VFO key and a Monitor key of its own
+				bool ab = strstr(line, ", ACT_AB, ACT_DUAL_WATCH, false, false, 0 }") != NULL;
+				CHECK(monitor || vfo || ab);
+			}
 		}
 		fclose(f);
 	}
 	CHECK(toggles >= 1);	// at least one board has the key, so the check reads something
+	CHECK(sk1 >= 1);	// and one has SK1
 }
 
 // Home keys (board.home_keys: arrows printed P1 and P2): unset, the key map's own actions everywhere; set, the key

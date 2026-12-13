@@ -139,7 +139,7 @@ VFO during the watch copies into a VFO the other channel isn't on: the one last 
 | PTT | Tunes the selected channel first if the receiver is on the other, and transmits there. The watch goes on: after the transmission (DMR: after its tail) the selected channel waits (`dual_delay_ms`, with looks at the other), and a reply holds it |
 | Monitor down | Tunes the selected channel first if the receiver is on the other, then acts as without the watch (FM: squelch open; DMR: digital monitor on the release). The watch pauses there while the key is held |
 | Power, squelch, Clear changes, a talk target or hear all (`RREQ_POWER`, `_SQUELCH`, `_CLEAR_TEMP`, `_DMR_TARGET`, `_DMR_CONTACT`, `_DMR_CALL_BACK`, `_DMR_TARGET_CLEAR`, `_DMR_HEAR_ALL`) | Tunes the selected channel first if the receiver is on the other, then applies the change there. The watch goes on |
-| Each hop | The channel the receiver leaves keeps its changes for now (power, squelch, bandwidth, mode, color code, timeslot, tones, the manual talk target, hear all; `dual_keep[]`), and the channel it tunes gets its own back. A pair with a new channel drops that channel's; a stop drops both |
+| Each hop | The channel the receiver leaves keeps its changes for now (power, squelch, bandwidth, mode and its kind, color code, timeslot, tones, the manual talk target, hear all; `dual_keep[]`), and the channel it tunes gets its own back. A pair with a new channel drops that channel's; a stop drops both. The kind comes with the mode: a mode chosen for now sets it (`mode_request`), and a Fusion engine starts only on a channel whose kind is Fusion |
 | A channel, zone, VFO, tone, bandwidth, mode, timeslot or color code change | Ends the watch on the selected channel, then applies the change there. The UI then asks for the watch again with the new channel (dual-watch.md 5) |
 | Hotspot mode | Ends it where the receiver is |
 | `radio_req_scan` stop, cancel or toggle (the debug link) | Ends it on the selected channel and counts it in the view's `dual_stops`: the UI takes it as the user's stop and doesn't start the watch again. The radio has stopped already, so the UI asks for nothing and takes on a watch started right after it at once |
@@ -348,7 +348,7 @@ Settings > Talk & listen > Mic gain: a step 0-10, 2 dB a step, 5 = the board's o
 The UI stores it (`settings_t.mic_gain`) and applies it at start-up and on each change with `radio_set_mic_gain()`;
 the debug link's SETTING op 29 sets it in RAM only.
 
-| Board | FM | DMR |
+| Board | FM | DMR and Fusion DN |
 |---|---|---|
 | with `hal_radio_t.mic_gain` | the board's FM level (for the channel bandwidth, where the board has two) plus (step - 5) x 2 dB, rounded to the board's gain step (a board whose gains span less than the steps gives the lowest steps its lowest gain), at each FM transmit start (on an HR_C6000 or HR_C7000 board, written into the modem's mic gain) | DMR, and P25 and NXDN where the board's codec feeds their encoder: the board's digital level plus the same offset, at each digital transmission start (on an HR_C6000 or HR_C7000 board also at each DMR entry); the PCM gain is the board's `mic_pcm_db` alone |
 | without it | not changed | the PCM gain is the board's `mic_pcm_db` plus (step - 5) x 2 dB |

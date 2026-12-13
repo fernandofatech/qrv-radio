@@ -9,6 +9,8 @@
 #include "i18n.h"
 #include "ui_svc.h"
 #include "ui_svc_aprs.h"
+#include "aprs/aprs_fmt.h"	// aprs_distance_m, aprs_bearing_deg: the position popup's range and bearing
+#include "position/position.h"	// position_now: where we are, for the popup's distance
 #include "cjk_font.h"	// CJK_FONT_H: the line height a CJK language needs (CONFIG_LANG_ZH)
 #include "config.h"
 #include "codeplug/codeplug_modes.h"	// channel kinds: the mode word
@@ -233,18 +235,22 @@ void ui_layout_init(void)
 	}
 
 #if CONFIG_LANG_ZH
-	// A CJK character is 16 px tall (core/ui/cjk_font.h), so a line that may hold Chinese needs a 16 px font, and only
-	// while the language in use is a wide one: English and Spanish keep the tighter layout in the same build. Where the
-	// layout already draws its words in one (the 240 px class), only the smallest font, which text pages use, moves up to
-	// it. Where it draws them in the 6x12 font (the 160 px class), those words move up to the 8x16 one, which costs Home
-	// its zone line and a list two rows on a 160x120 panel (docs/spec/ui.md 2.5). A 128x64 panel has no room for a 16 px
-	// line at all: its layout stays as it is and the board must not build the language in (BOARD_UNSUPPORTED,
-	// docs/build-config.md)
+	// A line that may hold Chinese needs a font at least as tall as the glyph cell (CJK_FONT_H, CONFIG_CJK_CELL), and
+	// only while the language in use is a wide one: English and Spanish keep the tighter layout in the same build.
+	//
+	// With the 16 px cell (CONFIG_CJK_CELL=16, an outline font): where the layout already draws its words in one (the
+	// 240 px class), only the smallest font, which text pages use, moves up to it. Where it draws them in the 6x12 font
+	// (the 160 px class), those words move up to the 8x16 one, which costs Home its zone line and a list two rows on a
+	// 160x120 panel (docs/spec/ui.md 2.5). A 128x64 panel has no room for a 16 px line at all: its layout stays as it is
+	// and the board must not build the language in (BOARD_UNSUPPORTED, docs/build-config.md).
+	//
+	// With a 12 px cell (a pixel font drawn at that size) the words already fit where they are, so nothing moves: the
+	// 160 px class keeps its 6x12 lines and the layout it has in English.
 	if (lang_wide(lang_current())) {
 		if (L->small->h >= CJK_FONT_H) {
 			if (L->tiny->h < CJK_FONT_H)
 				L->tiny = L->small;
-		} else if (w >= 150) {		// the 160 px class: 8x16 for lists, labels, the strip and the hints
+		} else if (w >= 150 && CJK_FONT_H > 12) {	// 160 px class, 16 px cell: 8x16 for lists, labels, strip and hints
 			L->small = f8;
 			L->tiny = f8;
 		}
@@ -325,6 +331,8 @@ static const char *mode_word(const radio_view_t *v)
 // The same for a dual watch pane, from the channel picked for it (the receiver may be on the other one)
 static const char *dual_mode_word(const ui_dual_pane_t *p)
 {
+	if (p->kind != CODEPLUG_KIND_NONE)
+		return codeplug_kind_name(p->kind);	// as Home's mode word: a kinded channel its kind's short name
 	return p->am ? "AM" : ui_mode_name(p->mode);
 }
 #endif
@@ -1306,8 +1314,259 @@ static void draw_place(const radio_view_t *v, const ui_state_t *s)
 		gfx_text(L->medium, x, base - L->medium->ascent, GLYPH_DOT, ui_col.warn);
 }
 
+#if CONFIG_DSTAR
+// What the talk line and the Send to row say UR is: the reflector commands by name, "for now" a choice, else the call
+void ui_dstar_ur_text(const radio_dstar_view_t *d, sbuf_t *b, bool longer)
+{
+	switch (d->ur_mode) {
+	case RDSTAR_UR_LINK:
+		sb_str(b, TR(DSTAR_UR_LINK, "Link "));
+		// "REF030CL": the reflector, then its module apart
+		for (unsigned i = 0; i < 6 && d->tx_ur[i] != '\0' && d->tx_ur[i] != ' '; i++) {
+			sb_chr(b, d->tx_ur[i]);
+		}
+		if (strlen(d->tx_ur) >= 7) {
+			sb_chr(b, ' ');
+			sb_chr(b, d->tx_ur[6]);
+		}
+		break;
+	case RDSTAR_UR_UNLINK: sb_str(b, TR(DSTAR_ROW_UNLINK, "Unlink")); break;
+	case RDSTAR_UR_ECHO: sb_str(b, TR(DSTAR_ROW_ECHO, "Echo test")); break;
+	case RDSTAR_UR_INFO: sb_str(b, TR(DSTAR_ROW_INFO, "Gateway info")); break;
+	default:
+		sb_str(b, d->tx_ur[0] != '\0' ? d->tx_ur : "CQCQCQ");
+		break;
+	}
+	if (longer && d->ur_mode >= RDSTAR_UR_LINK) {
+		sb_str(b, TR(DSTAR_UR_NEXT_OVER, " next over"));
+	} else if (longer && d->ur_mode != RDSTAR_UR_CHANNEL) {
+		sb_str(b, TR(DSTAR_UR_FOR_NOW, " for now"));
+	}
+}
+
+// D-STAR's talk line: where the next over goes (UR), a choice for now or a one-over command in the warn color with its
+// lifetime said, as DMR's reply window is; or why PTT can't send
+static void draw_talk_dstar(const radio_view_t *v)
+{
+	const ui_layout_t *L = &ui_layout;
+	const font_t *f = L->medium;
+	const radio_dstar_view_t *d = &v->dstar;
+	char buf[64], fit[48];
+	sbuf_t b;
+	sb_init(&b, buf, sizeof buf);
+	color_t c = ui_col.fg;
+	if (d->fault == RDSTAR_NO_PATH) {
+		sb_str(&b, TR(DSTAR_WHY_NO_PATH, "D-STAR: radio can't"));
+		c = ui_col.warn;
+	} else if (v->ch.rx_only) {
+		sb_str(&b, TR(WORD_RX_ONLY, "RX only"));
+		c = ui_col.warn;
+	} else if (d->no_call) {
+		sb_str(&b, TR(DENY_WHY_NO_CALLSIGN, "No callsign set"));
+		c = ui_col.warn;
+	} else {
+		// The longer form first, the bare UR where it doesn't fit
+		sb_str(&b, TEXT_ALT_OPEN);
+		ui_dstar_ur_text(d, &b, true);
+		sb_str(&b, TEXT_ALT_NEXT);
+		ui_dstar_ur_text(d, &b, false);
+		sb_str(&b, TEXT_ALT_CLOSE);
+		if (d->ur_mode != RDSTAR_UR_CHANNEL)
+			c = ui_col.warn;
+	}
+	int x = gfx_text(f, 0, L->talk_y, GLYPH_ARROW, ui_col.dim);
+	gfx_text_fit(f, buf, gfx_width() - x, fit, sizeof fit);
+	gfx_text(f, x, L->talk_y, fit, c);
+}
+
+// Chips: the mode, the route (direct, or the repeater the over goes through), power
+static void draw_chips_dstar(const radio_view_t *v)
+{
+	const ui_layout_t *L = &ui_layout;
+	const font_t *f = L->small;
+	const radio_dstar_view_t *d = &v->dstar;
+	int w = gfx_width(), x = 0, y = L->chips_y;
+	char buf[40], fit[40];
+	sbuf_t b;
+	x = gfx_text(f, x, y, "DV", ui_col.fg) + f->w;
+	bool pw_temp = (v->temp & RADIO_TEMP_POWER) != 0;
+	const char *pw = ui_power_name(v->power, v->ch.tx_hz);
+	int pw_w = gfx_text_width(f, pw) + (pw_temp ? gfx_text_width(f, GLYPH_DOT) : 0);
+	sb_init(&b, buf, sizeof buf);
+	if (d->tx_repeater) {
+		sb_str(&b, TEXT_ALT_OPEN);
+		sb_str(&b, TR(DSTAR_CHIP_VIA, "via "));
+		sb_str(&b, d->tx_rpt1);
+		sb_str(&b, TEXT_ALT_NEXT);
+		sb_str(&b, d->tx_rpt1);
+		sb_str(&b, TEXT_ALT_CLOSE);
+	} else {
+		sb_str(&b, TR(DSTAR_CHIP_DIRECT, "Direct"));
+	}
+	gfx_text_fit(f, buf, w - x - pw_w - f->w, fit, sizeof fit);
+	x = gfx_text(f, x, y, fit, ui_col.fg) + f->w;
+	if (pw_temp)
+		x = gfx_text(f, x, y, GLYPH_DOT, ui_col.warn);
+	if (x + gfx_text_width(f, pw) <= w)
+		gfx_text(f, x, y, pw, pw_temp ? ui_col.warn : ui_col.fg);
+}
+
+// The activity area while nothing is heard: the last caller and when, then their message; or why there's no voice
+static void draw_last_heard_dstar(const radio_view_t *v, const ui_state_t *s, int y)
+{
+	const font_t *sm = ui_layout.small;
+	const radio_dstar_view_t *d = &v->dstar;
+	int w = gfx_width();
+	char who[40], line2[48], fit[48];
+	sbuf_t b;
+	bool two = ui_layout.activity_h >= 2 * sm->h;
+	const char *why = d->voice_off == RDSTAR_VOICE_NO_RAM ? TR(DSTAR_WHY_NO_VOICE_RAM, "No RAM for voice") :
+		d->voice_off == RDSTAR_VOICE_NO_STREAM ? TR(DSTAR_WHY_NO_AUDIO, "No audio stream") :
+		d->fault == RDSTAR_RX_REFUSED ? TR(DSTAR_WHY_RX_REFUSED, "Receiver refused") :
+		d->fault == RDSTAR_NO_CAL ? TR(DSTAR_WHY_NO_CAL, "TX not calibrated") : NULL;
+	if (!d->heard) {
+		int n = why != NULL && two ? 2 : 1;
+		y += (ui_layout.activity_h - n * sm->h) / 2;
+		gfx_text(sm, 0, y, TR(EMPTY_NO_CALLS_HEARD, "No calls heard yet"), ui_col.dim);
+		if (n == 2)
+			gfx_text(sm, 0, y + sm->h, why, ui_col.warn);
+		return;
+	}
+	sb_init(&b, who, sizeof who);
+	sb_str(&b, d->my);
+	if (d->suffix[0] != '\0') {
+		sb_chr(&b, '/');
+		sb_str(&b, d->suffix);
+	}
+	sb_chr(&b, ' ');
+	sb_age(&b, s->now_ms - d->heard_ms);
+	sb_init(&b, line2, sizeof line2);
+	if (why != NULL) {
+		sb_str(&b, why);
+	} else if (d->msg[0] != '\0') {
+		sb_chr(&b, '"');
+		sb_str(&b, d->msg);
+		sb_chr(&b, '"');
+	} else {
+		sb_str(&b, "UR ");
+		sb_str(&b, d->ur);
+	}
+	if (two) {
+		gfx_text_fit(sm, who, w, fit, sizeof fit);
+		gfx_text(sm, 0, y, fit, ui_col.fg);
+		gfx_text_fit(sm, line2, w, fit, sizeof fit);
+		gfx_text(sm, 0, y + sm->h, fit, why != NULL ? ui_col.warn : ui_col.dim);
+		return;
+	}
+	y += (ui_layout.activity_h - sm->h) / 2;
+	gfx_text_fit(sm, who, w, fit, sizeof fit);
+	gfx_text(sm, 0, y, fit, ui_col.fg);
+}
+#endif
+
+#if CONFIG_YSF
+// Why a heard Fusion transmission isn't played, or NULL. VW plays where the full-rate codec is built, and needs no
+// codec in flash: it runs on the CPU
+static const char *ysf_why(const radio_ysf_view_t *y)
+{
+	bool vw = y->mode == RYSF_MODE_VW;
+	return vw && !CONFIG_YSF_VW ? TR(YSF_WHY_VW, "VW: not played") :
+		y->mode == RYSF_MODE_DATA ? TR(YSF_WHY_DATA, "Data: not played") :
+		y->muted ? TR(YSF_WHY_OTHER_DGID, "Other DG-ID: not played") :
+		!y->codec && !vw ? TR(WHY_NO_CODEC, "No codec: voice off") : NULL;
+}
+
+// Who a heard Fusion transmission is from: its callsign, else its radio ID (CSD3's Rem4), else a placeholder. A VW
+// over carries its callsigns only in the header and the terminator and its radio IDs only in the frame after the
+// header (ysf-modem.md 4.1), so one joined after those says so rather than naming the mode
+static const char *ysf_caller(const radio_ysf_view_t *y, char *buf, size_t n)
+{
+	if (y->src[0] != '\0')
+		return y->src;
+	if (y->src_id[0] != '\0') {
+		sbuf_t b;
+		sb_init(&b, buf, n);
+		sb_str(&b, TR(YSF_CALLER_ID, "ID "));
+		sb_str(&b, y->src_id);
+		return buf;
+	}
+	return y->mode == RYSF_MODE_VW ? TR(YSF_CALLER_LATE, "Caller unknown") : TR(YSF_CALLER_UNKNOWN, "Fusion");
+}
+
+// The destination heard, or for a VW over joined after its header (no other frame repeats it) a word, not "?"
+static const char *ysf_dest(const radio_ysf_view_t *y)
+{
+	return y->dest[0] != '\0' ? y->dest : y->mode == RYSF_MODE_VW ? TR(YSF_DEST_LATE, "unknown") : "?";
+}
+
+// The mode a Fusion transmission's FICH names: Yaesu's own words, as its radios show them (protocol terms, untranslated)
+static const char *ysf_mode_word(uint8_t mode)
+{
+	switch (mode) {
+	case RYSF_MODE_DN: return "DN";
+	case RYSF_MODE_VD1: return "V/D1";
+	case RYSF_MODE_VW: return "VW";
+	case RYSF_MODE_DATA: return "Data";
+	default: return "";
+	}
+}
+
+// What PTT sends to on a Fusion channel: an arrow, the destination and the DG-ID ("ALL DG-ID 20"), or why it can't
+static void draw_talk_ysf(const radio_view_t *v)
+{
+	const ui_layout_t *L = &ui_layout;
+	const font_t *f = L->medium;
+	const radio_ysf_view_t *y = &v->ysf;
+	char buf[40];
+	sbuf_t b;
+	sb_init(&b, buf, sizeof buf);
+	color_t c = ui_col.fg;
+	if (y->fault == RYSF_NO_PATH || y->fault == RYSF_RX_REFUSED) {
+		sb_str(&b, TR(YSF_WHY_NO_PATH, "Fusion: not on this radio"));
+		c = ui_col.warn;
+	} else if (v->ch.rx_only) {
+		sb_str(&b, TR(WORD_RX_ONLY, "RX only"));
+		c = ui_col.warn;
+	} else if (y->fault == RYSF_NO_CAL) {
+		sb_str(&b, TR(YSF_WHY_NO_CAL, "Fusion TX not calibrated"));
+		c = ui_col.warn;
+	} else if (y->no_call) {
+		sb_str(&b, TR(DENY_WHY_NO_CALLSIGN, "No callsign set"));
+		c = ui_col.warn;
+	} else {
+		// The DG-ID goes first when the line is too long: the destination is what the user picked the channel for
+		sb_str(&b, TEXT_ALT_OPEN);
+		sb_str(&b, y->tx_dest);
+		if (y->tx_dgid != 0) {
+			sb_str(&b, " DG-ID ");
+			sb_u32(&b, y->tx_dgid, 1);
+		}
+		sb_str(&b, TEXT_ALT_NEXT);
+		sb_str(&b, y->tx_dest);
+		sb_str(&b, TEXT_ALT_CLOSE);
+	}
+	char fit[48];
+	int x = gfx_text(f, 0, ui_layout.talk_y, GLYPH_ARROW, ui_col.dim);	// no space, on purpose: as on DMR's talk line
+	gfx_text_fit(f, buf, gfx_width() - x, fit, sizeof fit);
+	gfx_text(f, x, ui_layout.talk_y, fit, c);
+}
+
+#endif
+
 static void draw_talk(const radio_view_t *v, bool label_first)
 {
+#if CONFIG_DSTAR
+	if (v->dstar.on) {
+		draw_talk_dstar(v);
+		return;
+	}
+#endif
+#if CONFIG_YSF
+	if (v->ysf.on) {
+		draw_talk_ysf(v);
+		return;
+	}
+#endif
 #if CONFIG_DMR
 	if (v->ch.mode == RADIO_MODE_DMR) {
 		draw_talk_dmr(v, label_first);
@@ -1467,9 +1726,35 @@ static void draw_chips(const radio_view_t *v, const ui_state_t *s)
 		return;
 	}
 #endif
+#if CONFIG_DSTAR
+	if (v->dstar.on) {
+		draw_chips_dstar(v);
+		return;
+	}
+#endif
 #if CONFIG_DMR
 	if (v->ch.mode == RADIO_MODE_DMR) {
 		draw_chips_dmr(v, s);
+		return;
+	}
+#endif
+#if CONFIG_YSF
+	if (v->ysf.on) {
+		// Fusion: the mode PTT sends (DN, or VW where the channel says so), the DG-ID heard (what the channel listens
+		// to), the power. No tone, width or squelch: the receiver is the engine, which opens on a frame sync
+		x = gfx_text(f, x, y, v->ysf.tx_vw ? "VW" : "DN", ui_col.fg) + f->w;
+		sb_init(&b, buf, sizeof buf);
+		if (v->ysf.rx_dgid != 0) {
+			sb_str(&b, "RX DG-ID ");
+			sb_u32(&b, v->ysf.rx_dgid, 1);
+		} else {
+			sb_str(&b, TR(YSF_CHIP_ALL_DGID, "Any DG-ID"));
+		}
+		if (x + gfx_text_width(f, buf) <= w)
+			x = gfx_text(f, x, y, buf, ui_col.fg) + f->w;
+		const char *pw = ui_power_name(v->power, v->ch.tx_hz);
+		if (x + gfx_text_width(f, pw) <= w)
+			gfx_text(f, x, y, pw, (v->temp & RADIO_TEMP_POWER) != 0 ? ui_col.warn : ui_col.fg);
 		return;
 	}
 #endif
@@ -1695,6 +1980,7 @@ const char *ui_deny_text(const radio_view_t *v, uint8_t why, char *buf, size_t l
 		}
 		break;
 #endif
+	case TXDENY_NO_CALL: sb_str(&b, TR(DENY_WHY_NO_CALLSIGN, "No callsign set")); break;
 	default: sb_str(&b, TR(DENY_WHY_NOT_ALLOWED, "Not allowed here")); break;
 	}
 	return buf;
@@ -1733,6 +2019,13 @@ static const char *deny_action(const radio_view_t *v)
 			return TR(DENY_FIX_PICK_ANOTHER_CHANNEL, "Pick another channel");	// no setting helps, nor a retry
 		return TR(DENY_FIX_RELEASE_AND_RETRY, "Release PTT, try again");
 #endif
+	case TXDENY_NO_CALL:
+#if CONFIG_YSF
+		// Fusion's callsign is the codeplug's Fusion record (or the radio name); D-STAR's has its own setting
+		if (v->ysf.on)
+			return TR(DENY_FIX_CALLSIGN_IN_CODEPLUG, "Set it in the codeplug");
+#endif
+		return TR(DENY_FIX_SET_CALLSIGN, "Set it: # then My call");
 	default: return TR(DENY_FIX_PICK_ANOTHER_CHANNEL, "Pick another channel");
 	}
 }
@@ -2639,7 +2932,8 @@ rx_tail:
 		draw_meter(0, y + L->small->h / 4, w - tw - L->small->w, L->small->h / 2, dbm);
 	}
 	ui_draw_hint(d->state == RDMR_RX_OTHER ? TR(CALL_HINT_MON_DMON, "MON: digital monitor") :
-		TR(HINT_PTT_REPLIES, "PTT replies"), false);
+		TR(CALL_HINT_PTT_BACK, TEXT_ALT_OPEN "PTT replies  Back stop"
+			TEXT_ALT_NEXT "PTT reply  Back stop" TEXT_ALT_CLOSE), false);
 }
 #endif
 
@@ -2817,6 +3111,110 @@ static int __attribute__((noinline)) m17_rx_lines(const radio_m17_view_t *m, boo
 }
 #endif
 
+#if CONFIG_DSTAR
+static bool dstar_call_screen(const radio_view_t *v)
+{
+	return v->dstar.on && !v->aprs_tx && !v->hotspot && (v->state == RS_TX || v->state == RS_RX);
+}
+
+// Receiving and transmitting on a D-STAR channel: the caller's callsign large with their suffix, where the over went
+// (UR, and the repeaters), their message, the signal; or, sending, our UR and route and the time
+static void draw_dstar_call(const radio_view_t *v, const ui_state_t *s)
+{
+	const ui_layout_t *L = &ui_layout;
+	const radio_dstar_view_t *d = &v->dstar;
+	int w = gfx_width();
+	char buf[64], fit[48];
+	sbuf_t b;
+	gfx_clear(ui_col.bg);
+	bool tx = v->state == RS_TX;
+	int y = ui_draw_top(v, s, NULL, "D-STAR") + 1;
+	if (tx) {
+		const char *word = TR(STATE_TALKING, "TALKING");
+		const font_t *big = gfx_text_width(L->large, word) <= w ? L->large : L->medium;
+		gfx_text_fit(big, word, w, buf, sizeof buf);
+		gfx_text(big, 0, y, buf, ui_col.tx);
+		y += big->h + 2;
+		sb_init(&b, buf, sizeof buf);
+		ui_dstar_ur_text(d, &b, false);
+		y = call_line(L->medium, y, buf, ui_col.fg);
+		sb_init(&b, buf, sizeof buf);
+		if (d->tx_repeater) {
+			sb_str(&b, d->tx_rpt1);
+			sb_str(&b, " > ");
+			sb_str(&b, d->tx_rpt2);
+		} else {
+			sb_str(&b, TR(DSTAR_CHIP_DIRECT, "Direct"));
+		}
+		y = call_line(L->small, y, buf, ui_col.dim);
+		sb_init(&b, buf, sizeof buf);
+		sb_str(&b, d->tx_my);
+		if (d->tx_suffix[0] != '\0') {
+			sb_chr(&b, '/');
+			sb_str(&b, d->tx_suffix);
+		}
+		y = call_line(L->small, y, buf, ui_col.dim);
+		sb_init(&b, buf, sizeof buf);
+		sb_mmss(&b, v->tx_elapsed_ms / 1000u);
+		if (v->tot_s) {
+			sb_str(&b, TR(PART_OF, " of "));
+			sb_mmss(&b, v->tot_s);
+		}
+		call_line(L->small, y, buf, ui_col.fg);
+		ui_draw_hint(TR(CALL_HINT_RELEASE_PTT, "Release PTT to stop"), false);
+		return;
+	}
+	// Receiving: before the header is in (a late entry) the caller is not known yet
+	sb_init(&b, buf, sizeof buf);
+	sb_str(&b, d->heard && d->my[0] != '\0' ? d->my : TR(STATE_RECEIVING, "Receiving"));
+	const font_t *big = gfx_text_width(L->large, buf) <= w ? L->large : L->medium;
+	gfx_text_fit(big, buf, w, fit, sizeof fit);
+	gfx_text(big, 0, y, fit, ui_col.fg);
+	y += big->h;
+	sb_init(&b, buf, sizeof buf);
+	if (d->suffix[0] != '\0') {
+		sb_chr(&b, '/');
+		sb_str(&b, d->suffix);
+		sb_chr(&b, ' ');
+	}
+	sb_str(&b, "UR ");
+	sb_str(&b, d->ur[0] != '\0' ? d->ur : "-");
+	if (d->heard_slow)
+		sb_str(&b, TR(CALL_CHIP_LATE, " late"));
+	y = call_line(L->small, y, buf, ui_col.dim);
+	if (d->rpt1[0] != '\0' && strcmp(d->rpt1, "DIRECT") != 0) {
+		sb_init(&b, buf, sizeof buf);
+		sb_str(&b, d->rpt1);
+		sb_str(&b, " > ");
+		sb_str(&b, d->rpt2);
+		y = call_line(L->small, y, buf, ui_col.dim);
+	}
+	if (d->msg[0] != '\0') {
+		char lines[2][64];
+		sb_init(&b, buf, sizeof buf);
+		sb_chr(&b, '"');
+		sb_str(&b, d->msg);
+		sb_chr(&b, '"');
+		int room = (L->hint_y - y) / L->small->h - 1;	// the signal line stays
+		int n = wrap_lines(L->small, buf, w, room >= 2 ? 2 : 1, lines, false);
+		for (int i = 0; i < n; i++)
+			y = call_line(L->small, y, lines[i], ui_col.fg);
+	}
+	if (d->voice_off != RDSTAR_VOICE_OK)
+		y = call_line(L->small, y, d->voice_off == RDSTAR_VOICE_NO_RAM ?
+			TR(DSTAR_WHY_NO_VOICE_RAM, "No RAM for voice") : TR(DSTAR_WHY_NO_AUDIO, "No audio stream"), ui_col.warn);
+	if (y + L->small->h <= L->hint_y) {
+		sb_init(&b, buf, sizeof buf);
+		sb_i32(&b, v->rssi_dbm);
+		sb_str(&b, " dBm");
+		int tw = gfx_text_width(L->small, buf);
+		gfx_text(L->small, w - tw, y, buf, ui_col.fg);
+		draw_meter(0, y + L->small->h / 4, w - tw - L->small->w, L->small->h / 2, v->rssi_dbm);
+	}
+	ui_draw_hint(TR(DSTAR_HINT_ACTIONS, "# D-STAR  PTT replies"), false);
+}
+#endif
+
 static void draw_activity(const radio_view_t *v, const ui_state_t *s)
 {
 	const ui_layout_t *L = &ui_layout;
@@ -2923,6 +3321,12 @@ static void draw_activity(const radio_view_t *v, const ui_state_t *s)
 			break;
 		}
 #endif
+#if CONFIG_DSTAR
+		if (v->dstar.on) {
+			draw_last_heard_dstar(v, s, y);
+			break;
+		}
+#endif
 #if CONFIG_DMR
 		if (v->ch.mode == RADIO_MODE_DMR && v->dmr.active) {
 			draw_last_heard(v, s, y);	// hear all shows as "All" in the chips and in the hint
@@ -2982,7 +3386,8 @@ static const char *home_hint(const radio_view_t *v, const ui_state_t *s)
 			return TR(HOME_HINT_REPLY, "# caller  Back end reply");
 		if (!v->dmr.codec)
 			return TR(WHY_NO_CODEC, "No codec: voice off");
-		if (v->dmr.hear_all)
+		// A latch BACK turns off; a key held right now has nothing for BACK to do
+		if (s->hear_all)
 			return TR(HOME_HINT_DMON, "Digital monitor  Back off");
 	}
 #endif
@@ -3063,6 +3468,96 @@ static void draw_home_large(const radio_view_t *v, const ui_state_t *s)
 	gfx_text(f, 0, y, fit, v->state == RS_TX ? ui_col.tx : v->state == RS_RX ? ui_col.rx : ui_col.fg);
 }
 
+#if CONFIG_YSF
+// Receiving and transmitting on a Fusion channel: the call takes the screen below the status strip, as DMR's does
+static bool ysf_call_screen(const radio_view_t *v)
+{
+	if (!v->ysf.on || v->aprs_tx || v->hotspot)
+		return false;
+	return v->state == RS_TX || (v->state == RS_RX && v->ysf.rx == RYSF_RX_CALL);
+}
+
+static void draw_ysf_call(const radio_view_t *v, const ui_state_t *s)
+{
+	const ui_layout_t *L = &ui_layout;
+	const radio_ysf_view_t *y = &v->ysf;
+	int w = gfx_width();
+	char buf[48], title[40], fit[40];
+	sbuf_t b;
+
+	sb_init(&b, title, sizeof title);
+	sb_str(&b, TR(YSF_TITLE_TO, "to "));
+	sb_str(&b, v->state == RS_TX ? y->tx_dest : ysf_dest(y));
+	gfx_clear(ui_col.bg);
+	int yy = ui_draw_top(v, s, NULL, title) + 1;
+
+	if (v->state == RS_TX) {
+		const char *word = TR(STATE_TALKING, "TALKING");
+		const font_t *big = gfx_text_width(L->large, word) <= w ? L->large : L->medium;
+		gfx_text_fit(big, word, w, buf, sizeof buf);
+		gfx_text(big, 0, yy, buf, ui_col.tx);
+		yy += big->h + 2;
+		sb_init(&b, buf, sizeof buf);
+		sb_str(&b, y->tx_src);
+		sb_str(&b, " > ");
+		sb_str(&b, y->tx_dest);
+		yy = call_line(L->medium, yy, buf, ui_col.fg);
+		sb_init(&b, buf, sizeof buf);
+		sb_str(&b, y->tx_vw ? "VW DG-ID " : "DN DG-ID ");
+		sb_u32(&b, y->tx_dgid, 1);
+		if (y->tx_narrow)
+			sb_str(&b, TR(YSF_CHIP_NARROW, " Narrow"));
+		yy = call_line(L->small, yy, buf, ui_col.dim);
+		sb_init(&b, buf, sizeof buf);
+		sb_mmss(&b, v->tx_elapsed_ms / 1000u);
+		if (v->tot_s) {
+			sb_str(&b, TR(PART_OF, " of "));
+			sb_mmss(&b, v->tot_s);
+		}
+		call_line(L->small, yy, buf, ui_col.fg);
+		ui_draw_hint(TR(CALL_HINT_RELEASE_PTT, "Release PTT to stop"), false);
+		return;
+	}
+
+	// Receiving: the caller's callsign large (the DCH brings it within a frame or two on a late entry)
+	char idb[24];
+	const char *who = ysf_caller(y, idb, sizeof idb);
+	const font_t *big = gfx_text_width(L->large, who) <= w ? L->large : L->medium;
+	gfx_text_fit(big, who, w, fit, sizeof fit);
+	gfx_text(big, 0, yy, fit, y->playing || y->src[0] == '\0' ? ui_col.fg : ui_col.dim);
+	yy += big->h;
+	sb_init(&b, buf, sizeof buf);
+	sb_str(&b, ysf_mode_word(y->mode));
+	sb_str(&b, " DG-ID ");
+	sb_u32(&b, y->dgid, 1);
+	if (y->narrow)
+		sb_str(&b, TR(YSF_CHIP_NARROW, " Narrow"));
+	if (y->up[0] != '\0') {
+		sb_str(&b, " via ");
+		sb_str(&b, y->up);
+	}
+	yy = call_line(L->small, yy, buf, ui_col.dim);
+	const char *why = ysf_why(y);
+	if (why != NULL) {
+		yy = call_line(L->small, yy, why, ui_col.warn);
+	} else {
+		sb_init(&b, buf, sizeof buf);
+		sb_str(&b, TR(YSF_TITLE_TO, "to "));
+		sb_str(&b, ysf_dest(y));
+		yy = call_line(L->small, yy, buf, ui_col.fg);
+	}
+	if (yy + L->small->h <= L->hint_y) {
+		sb_init(&b, buf, sizeof buf);
+		sb_i32(&b, v->rssi_dbm);
+		sb_str(&b, " dBm");
+		int tw = gfx_text_width(L->small, buf);
+		gfx_text(L->small, w - tw, yy, buf, ui_col.fg);
+		draw_meter(0, yy + L->small->h / 4, w - tw - L->small->w, L->small->h / 2, v->rssi_dbm);
+	}
+	ui_draw_hint(TR(HINT_PTT_REPLIES, "PTT replies"), false);
+}
+#endif
+
 void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
 {
 #if CONFIG_DUAL_WATCH
@@ -3071,10 +3566,28 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
 		return;
 	}
 #endif
+#if CONFIG_DSTAR
+	if (dstar_call_screen(v)) {
+		draw_dstar_call(v, s);
+		ui_draw_banner(s);
+		if (s->toast != NULL)
+			ui_draw_hint(s->toast, true);
+		return;
+	}
+#endif
 #if CONFIG_DMR
 	ui_st_dmr_off = s->dmr_off;
 	if (dmr_call_screen(v)) {
 		draw_dmr_call(v, s);
+		ui_draw_banner(s);
+		if (s->toast != NULL)
+			ui_draw_hint(s->toast, true);
+		return;
+	}
+#endif
+#if CONFIG_YSF
+	if (ysf_call_screen(v)) {
+		draw_ysf_call(v, s);
 		ui_draw_banner(s);
 		if (s->toast != NULL)
 			ui_draw_hint(s->toast, true);
@@ -4254,6 +4767,246 @@ __attribute__((noinline)) void ui_draw_volume_bar(const ui_state_t *s, bool top)
 }
 #endif
 
+#if CONFIG_APRS_RX
+// --- The position popup (docs/spec/aprs.md 10.1) ---
+//
+// A position heard, over whatever screen is up: who, how far and which way, and where. It goes by itself after a few
+// seconds; the station list keeps the same facts (Tools > APRS > Stations heard). Large panels get a compass rose; a
+// narrow one gets the words only, since a dial that small is unreadable.
+
+// A circle of radius r, one pixel at a time: the panels have no exported arc primitive (ui_gps.c has one of its own for
+// the sky plot, ui_satellite.c for the pass track)
+static void pos_circle(int cx, int cy, int r, color_t c)
+{
+	int x = r, y = 0, err = 1 - r;
+	while (x >= y) {
+		gfx_pixel(cx + x, cy + y, c);
+		gfx_pixel(cx + y, cy + x, c);
+		gfx_pixel(cx - y, cy + x, c);
+		gfx_pixel(cx - x, cy + y, c);
+		gfx_pixel(cx - x, cy - y, c);
+		gfx_pixel(cx - y, cy - x, c);
+		gfx_pixel(cx + y, cy - x, c);
+		gfx_pixel(cx + x, cy - y, c);
+		y++;
+		if (err < 0) {
+			err += 2 * y + 1;
+		} else {
+			x--;
+			err += 2 * (y - x) + 1;
+		}
+	}
+}
+
+// Sine and cosine of a bearing for the needle, as fixed point in 256ths: a 16-entry table at 6 degree steps, the way
+// the GPS screen's own isin does it (no libm on the radio)
+static int pos_sin(int deg)
+{
+	static const int16_t tab[16] = { 0, 27, 53, 79, 104, 128, 150, 171, 190, 207, 222, 234, 243, 250, 255, 256 };
+	int d = deg % 360;
+	if (d < 0) {
+		d += 360;
+	}
+	int q = d / 90, i = (d % 90) * 16 / 90 % 16;
+	int v = tab[i];
+	if (q == 1 || q == 3) {
+		v = tab[(15 - i) % 16];
+	}
+	return (q >= 2) ? -v : v;
+}
+
+// The rose: a rim, the four cardinal ticks, "N" above it, and a needle from the center toward the bearing
+static void pos_compass(int cx, int cy, int r, uint16_t bearing)
+{
+	const font_t *f = ui_layout.tiny;
+	pos_circle(cx, cy, r, ui_col.line);
+	pos_circle(cx, cy, r / 2, ui_col.line);
+	gfx_vline(cx, cy - r + 1, 3, ui_col.line);
+	gfx_vline(cx, cy + r - 2, 3, ui_col.line);
+	gfx_hline(cx - r + 1, cy, 3, ui_col.line);
+	gfx_hline(cx + r - 2, cy, 3, ui_col.line);
+	gfx_text(f, cx + 1, cy - r - f->h + 1, "N", ui_col.dim);
+	// The needle: two points per row from the center out, so it reads at any size, plus a 3x3 head
+	int dx = pos_sin(bearing), dy = -pos_sin(bearing + 90);
+	for (int i = 1; i <= r - 2; i++) {
+		int x = cx + dx * i / 256, y = cy + dy * i / 256;
+		gfx_pixel(x, y, ui_col.tx);
+		gfx_pixel(x + 1, y, ui_col.tx);
+	}
+	gfx_fill(cx + dx * (r - 2) / 256 - 1, cy + dy * (r - 2) / 256 - 1, 3, 3, ui_col.tx);
+}
+
+// Where the popup's position is from where we are: false when we have no fix of our own (then the coordinates only).
+// The service function, not aprs_distance_m directly: the host UI tests link this file without the APRS or position
+// modules (ui_svc_aprs_range_at is weak-stubbed there, as ui_svc_aprs_range already is)
+static bool pos_range_at(int32_t lat, int32_t lon, uint32_t *m, uint16_t *deg)
+{
+	return ui_svc_aprs_range_at(lat, lon, m, deg);
+}
+
+// One station's position, whole panel: the callsign, how far and which way, the coordinates, and a rose with the way
+// to it. The popup draws it while it is news (below), and a station's own page draws it on demand
+// (ui_draw_station_position), so both read the same: a rose of the station the screen is about, north up, with the way
+// to it from the center — not a plot of every station around ours, which a reader took for their own position
+static void station_position_draw(const char *call, int32_t lat, int32_t lon, bool saved, bool dmr)
+{
+	const ui_layout_t *L = &ui_layout;
+	int w = gfx_width();
+	// A rose needs room: the 160 px class and up. The class is a visible width of 150 px and up, so a 160 px panel
+	// whose insets take 5 px each side still has the dial the rest of its class draws
+	bool dial = w >= 150;
+	char buf[48];
+	sbuf_t b;
+	uint32_t m = 0;
+	uint16_t deg = 0;
+	bool have_range = pos_range_at(lat, lon, &m, &deg);
+
+	gfx_clear(ui_col.bg);
+	// The strip says where this is from: the same top line every screen has. A position heard over DMR is the same
+	// panel as an APRS one (the report: every position should look alike), but its title is the mode it came from, not
+	// APRS: a DMR caller's GPS Info is a position too and the operator is listening to DMR
+	int y = 2;
+	// The strip names the screen and who it is about
+	ui_draw_title(L->small, 0, y, w, dmr ? TR(POSITION_TITLE_DMR, "DMR") : TR(APRS_TITLE_POSITION, "APRS"), call, ui_col.fg);
+	y += L->strip_h + (dial ? 2 : 1);
+
+	// The callsign large when it fits, with what it is below it. A 128 px class panel has 64 rows and the strip above
+	// already carries the callsign: there this block is left out entirely, which is the row the coordinates need
+	if (dial) {
+		gfx_text_fit(L->large, call, w - 4, buf, sizeof buf);
+		gfx_text(L->large, 2, y, buf, ui_col.fg);
+		y += L->large->h;
+		gfx_text(L->small, 2, y, dmr ? TR(POSITION_TITLE_DMR, "DMR") : TR(APRS_VALUE_RX, "APRS RX"), ui_col.dim);
+		y += L->small->h + 2;
+	}
+
+	// The rose fills the right of what is left above the hint row; the distance and the way sit beside it
+	int bottom = L->hint_y - 1;	// the hint row is the screen's own
+	int rose_r = 0;
+	if (dial) {
+		int space = bottom - y;
+		int wide = (w / 2) - 8;
+		rose_r = space / 2 - 2;
+		if (rose_r > wide) {
+			rose_r = wide;
+		}
+		int cap = gfx_height() / 3;	// a tall panel gets a bigger rose, a 128 row one about 40 px
+		if (rose_r > cap) {
+			rose_r = cap;
+		}
+		if (rose_r > 60) {
+			rose_r = 60;
+		}
+		if (rose_r < 10) {
+			rose_r = 0;	// no room worth a dial: the words alone, as on the narrow panels
+		}
+	}
+	int tw = w - 4;
+	int clear_w = tw;	// the text column beside the rose, clear of its rim
+	if (rose_r > 0) {
+		int cx = w - rose_r - 4, cy = y + (bottom - y) / 2;
+		if (have_range) {
+			pos_compass(cx, cy, rose_r, deg);
+		} else {
+			// A bare circle, no needle: the way to the station is from where we are, and we don't know where that is
+			pos_circle(cx, cy, rose_r, ui_col.line);
+		}
+		tw = cx - 2 * 2;	// the text column ends where the rose begins, less a 2 px gap each side
+		clear_w = cx - rose_r - 4;	// ... and this one clear of the rim, for a line through its middle
+	}
+	if (have_range) {
+		// The distance large, the way below it as a translated word and its bearing
+		sb_init(&b, buf, sizeof buf);
+		sb_range_short(&b, m);
+		// The medium size on every panel: with the large one the second coordinate ran under the hint row on 128 rows
+		const font_t *df = L->medium;
+		gfx_text_fit(df, buf, tw, buf, sizeof buf);
+		gfx_text(df, 2, y, buf, ui_col.fg);
+		y += df->h;
+		sb_init(&b, buf, sizeof buf);
+		sb_compass_word(&b, deg);
+		sb_chr(&b, ' ');
+		sb_u32(&b, deg, 3);
+		sb_str(&b, GLYPH_DEGREE);
+		// The medium size when the translated word and its bearing fit the column clear of the rim and leave room for
+		// both coordinate lines; a long word ("Northeast") or a short panel takes the small one, so the coordinates
+		// stay whole
+		const font_t *wf = L->small;
+		if (dial && gfx_text_width(L->medium, buf) <= clear_w &&
+		    y + L->medium->h + 1 + 2 * L->small->h <= L->hint_y) {
+			wf = L->medium;
+		}
+		gfx_text_fit(wf, buf, tw, buf, sizeof buf);
+		gfx_text(wf, 2, y, buf, ui_col.fg);
+		y += wf->h + 1;
+	} else {
+		// No fix of our own: say so where the distance and the way would be. Without it the panel showed the station's
+		// coordinates alone, which read as if the radio knew where it was and the station had no range. The small size,
+		// dropping to the tiny one on a panel whose rose leaves a column too narrow for the words
+		const char *why = TR(POSITION_WHY_NO_FIX, "No fix: no range");
+		const font_t *wf = gfx_text_width(L->small, why) <= tw ? L->small : L->tiny;
+		gfx_text_fit(wf, why, tw, buf, sizeof buf);
+		gfx_text(wf, 2, y, buf, ui_col.warn);
+		y += wf->h + 1;
+	}
+	// Where it is: a hemisphere letter after each, as an operator reads a coordinate. The dial panels have room for
+	// two lines when the rows left allow it (the last one's bottom row may be the hint row's own top row); a shorter
+	// one shares one line at four decimals, as the narrow class does, so the longitude is never the line that goes. That
+	// one line takes the tiny size when the small one is a few pixels too wide for the column beside the rose.
+	if (dial && y + 2 * L->small->h <= L->hint_y) {
+		sb_init(&b, buf, sizeof buf);
+		sb_coord(&b, lat, 'N', 'S');
+		gfx_text_fit(L->small, buf, tw, buf, sizeof buf);
+		gfx_text(L->small, 2, y, buf, ui_col.fg);
+		y += L->small->h;
+		sb_init(&b, buf, sizeof buf);
+		sb_coord(&b, lon, 'E', 'W');
+		gfx_text_fit(L->small, buf, tw, buf, sizeof buf);
+		gfx_text(L->small, 2, y, buf, ui_col.fg);
+	} else {
+		sb_init(&b, buf, sizeof buf);
+		sb_degrees(&b, lat);
+		sb_chr(&b, ' ');
+		sb_degrees(&b, lon);
+		const font_t *cf = gfx_text_width(L->small, buf) <= clear_w ? L->small : L->tiny;
+		gfx_text_fit(cf, buf, clear_w, buf, sizeof buf);
+		if (y + cf->h <= bottom) {
+			gfx_text(cf, 2, y, buf, ui_col.fg);
+		}
+	}
+
+	// The bottom line says what the row below it is, as every screen's hint row does
+	ui_draw_hint(saved ? TR(APRS_HINT_POSITION_SAVED, "Saved in Stations heard")
+			   : TR(APRS_HINT_POSITION_SAVED_SHORT, "In Stations heard"), false);
+}
+
+// A station's own page, first of its two: the popup's layout, on demand (docs/spec/aprs.md 10)
+void ui_draw_station_position(const char *call, int32_t lat, int32_t lon, bool dmr)
+{
+	station_position_draw(call, lat, lon, true, dmr);
+}
+
+// The popup: a full screen of its own, for POSITION_POPUP_MS (docs/spec/aprs.md 10.1). It is news, not part of the
+// screen under it: the whole panel, the way the volume screen takes it, so the callsign, the distance and the way are
+// read at a glance and the rose has room for a needle
+__attribute__((noinline)) void ui_draw_position_popup(const ui_state_t *s)
+{
+	if (s->pos_call[0] == 0 || (int32_t)(s->now_ms - s->pos_until_ms) >= 0) {
+		return;
+	}
+	station_position_draw(s->pos_call, s->pos_lat, s->pos_lon, true, s->pos_dmr);
+}
+#else
+void ui_draw_position_popup(const ui_state_t *s) { (void)s; }
+void ui_draw_station_position(const char *call, int32_t lat, int32_t lon, bool dmr)
+{
+	(void)call;
+	(void)lat;
+	(void)lon;
+	(void)dmr;
+}
+#endif
+
 // The volume screen: the step as a number (a word at 0) over a bar of RADIO_VOLUME_MAX segments.
 // Large type, no scale to read
 void ui_draw_volume(const radio_view_t *v, const ui_state_t *s)
@@ -4423,6 +5176,11 @@ uint8_t ui_quick_kind(int pos, const radio_view_t *v)
 	static const uint8_t dmr[UI_QUICK_TILES] = {
 		QT_POWER, QT_TIMESLOT, QT_CC, QT_MODE, QT_HEAR_ALL, QT_PRIVACY, QT_SCAN, QT_TALK_TO, QT_BRIGHTNESS,
 	};
+	// Fusion: the DG-ID sent (what a Pi-Star YSF2DMR maps to a talk group) and the room it asks for; no color code,
+	// timeslot or privacy key, which are DMR's
+	static const uint8_t ysf[UI_QUICK_TILES] = {
+		QT_POWER, QT_DGID, QT_SQUELCH, QT_MODE, QT_MONITOR, QT_ROOM, QT_SCAN, QT_BRIGHTNESS, QT_TONE,
+	};
 	if (pos < 0 || pos >= UI_QUICK_TILES)
 		return QT_POWER;
 	if (!v->vfo && pos == 3)
@@ -4439,7 +5197,10 @@ uint8_t ui_quick_kind(int pos, const radio_view_t *v)
 		}
 	}
 #endif
-	uint8_t kind = v->ch.mode == RADIO_MODE_DMR ? dmr[pos] : fm[pos];
+	// The tiles follow the channel's kind as well as its mode: a mode pick reaches the view through the radio task,
+	// while the kind is set at once, so the tiles change with the pick rather than one redraw later
+	uint8_t kind = v->ch.kind == CODEPLUG_KIND_YSF || v->ch.mode == RADIO_MODE_YSF ? ysf[pos] :
+		v->ch.mode == RADIO_MODE_DMR ? dmr[pos] : fm[pos];
 	if (v->vfo && (kind == QT_MONITOR || kind == QT_PRIVACY))
 		return QT_SPLIT;	// the VFO's TX frequency; Monitor stays on its key, privacy on channels
 	return kind;
@@ -4482,6 +5243,8 @@ bool ui_quick_tile(int tile, const radio_view_t *v, const ui_state_t *s, char *l
 		[QT_TO_VFO] = TRN(QUICK_LABEL_COPY_TO_VFO, TEXT_ALT_OPEN "Copy to VFO"
 			TEXT_ALT_NEXT "To VFO" TEXT_ALT_CLOSE),
 		[QT_SPLIT] = TRN(QUICK_LABEL_TX_FREQ, TEXT_ALT_OPEN "TX freq" TEXT_ALT_NEXT "TXFreq" TEXT_ALT_CLOSE),
+		[QT_DGID] = TRN(QUICK_LABEL_DGID, "DG-ID"),
+		[QT_ROOM] = TRN(QUICK_LABEL_ROOM, "Room"),
 	};
 	uint8_t kind = ui_quick_kind(tile, v);
 	bool editing = s->quick_edit && s->quick_focus == tile;
@@ -4532,9 +5295,10 @@ bool ui_quick_tile(int tile, const radio_view_t *v, const ui_state_t *s, char *l
 	}
 	case QT_MODE:
 		sb_str(&b, mode_word(v));	// what it is, as every other tile
-		// Only in the VFO (a channel's tile 4 is QT_TO_VFO), in a build with both VFO kinds; it keeps the mode like
-		// its other settings
-		return feat(UI_FEAT_MODE) && v->vfo && CONFIG_VFO_FM && CONFIG_VFO_DMR;
+		// On a channel and in the VFO: a channel's change is temporary (the radio core does not write the tag), and
+		// either way the build needs a second mode to offer
+		return feat(UI_FEAT_MODE) && (CONFIG_VFO_FM || CONFIG_VFO_DMR) && (CONFIG_VFO_FM || CONFIG_FM) &&
+		       (CONFIG_VFO_DMR || CONFIG_DMR || CONFIG_P25 || CONFIG_NXDN || CONFIG_YSF);
 	case QT_TO_VFO:
 		sb_str(&b, TR(QUICK_VALUE_COPY, "Copy"));
 		return CONFIG_VFO_FM || CONFIG_VFO_DMR;	// a channel the VFO can't hold is refused on the press, with the reason
@@ -4582,6 +5346,18 @@ bool ui_quick_tile(int tile, const radio_view_t *v, const ui_state_t *s, char *l
 	case QT_PRIVACY:
 		sb_str(&b, s->privacy ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off"));
 		return feat(UI_FEAT_PRIVACY) && CONFIG_DMR_PRIVACY;
+#endif
+#if CONFIG_YSF
+	case QT_DGID:
+		sb_u32(&b, editing ? s->dgid_edit : v->ysf.tx_dgid, 1);
+		return v->ch.mode == RADIO_MODE_YSF && CONFIG_YSF;
+	case QT_ROOM:
+		// The room this radio asks for: the codeplug record's destination, "ALL" until one is set. The tile opens the
+		// Rooms page (ui_app.c's quick tile), so its value is the destination the page's commands are sent with
+		sb_str(&b, v->ysf.tx_dest[0] != 0 ? v->ysf.tx_dest : TR(VALUE_NONE, "None"));
+		return v->ch.mode == RADIO_MODE_YSF && CONFIG_YSF;
+#endif
+#if CONFIG_DMR
 	case QT_TALK_TO:
 #if CONFIG_M17
 		if (v->ch.mode == RADIO_MODE_M17) {

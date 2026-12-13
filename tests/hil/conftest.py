@@ -132,6 +132,9 @@ def pytest_addoption(parser):
                 help="MHz: test_am_rx, the AM test frequency in the air band (108-137) the bench board sends full-carrier "
                      "AM on and the radio's VFO receives; the bench transmits on it: a cabled setup unless the frequency "
                      "is approved for the air; no default")
+    g.addoption("--dstar-call", default=None,
+                help="test_dstar: the callsign a person's D-STAR radio sends (MY) when test_dstar_rx_from_radio asks "
+                     "for an over; the radio is on a D-STAR channel on that radio's frequency; no default")
     g.addoption("--no-gps", action="store_true",
                 help="the radio has no GPS module fitted (a board that takes one, such as a variant without it): "
                      "test_gps_nmea skips instead of failing")
@@ -151,6 +154,9 @@ def pytest_addoption(parser):
     g.addoption("--dmrip-relay", default=os.environ.get("RFOUNDRY_DMRIP_RELAY"), metavar="route|HOST[:PORT]",
                 help="test_debuglink_dmrip over the air: the IP gateway's way to the radio (route: this host's route "
                      "to 12.0.0.0/8; HOST[:PORT]: a relay)")
+    g.addoption("--cjk-blob", default=None, metavar="FILE",
+                help="test_cjk_font: the glyph bitmaps tools/cjkfont.py --out-bin wrote, with its .json beside it "
+                     "(default $RFOUNDRY_HIL_CJK_BLOB, else build/cjk.bin)")
     hil_config.add_options(g)
     hil_run.add_options(g)
     bringup_plugin.add_options(parser)

@@ -15,6 +15,7 @@
 #include "ui/ui_app.h"
 #include "ui/ui_screens.h"
 #include "ui/gfx.h"
+#include "codeplug/codeplug.h"	// CODEPLUG_NAME_LEN: the count the text screen shows
 #include "ui/i18n.h"
 #include "ui/font.h"
 #include "ui/gfx.h"
@@ -43,6 +44,12 @@ typedef struct {
 	bool writes;		// the flow saves on purpose (else: zero codeplug writes)
 } flow_t;
 
+#define STRINGIFY(x)		#x
+#define XSTRINGIFY(x)		STRINGIFY(x)
+// A channel, a contact and a zone name are the stock record's 16-octet field (core/codeplug/codeplug.h), not the
+// native 24: the editor stops where the record does, so 16 is the count it shows
+#define NAME_COUNT		XSTRINGIFY(CODEPLUG_OPENFW_NAME_LEN)
+
 #define CALLER	"call:9991234,91,g wait:11000 "
 // 143 characters (UI_MSG_TEXT_MAX), the last word LAST
 #define LONG_TEXT	"Your_Special_Configuration_is:_Active_SMS:_LONG_SMS_Delay:_2.5_s_Retries:_3_Language:_English_" \
@@ -59,7 +66,11 @@ typedef struct {
 	{ "7 PTT in Full message calls the sender", "msg:9991234," LONG_TEXT " wait:9000 ok 2 ok ok", "ptt", \
 	  "txid=9991234 txpriv=1", 1, false },
 #define TALK_BACK	"ok 7 3 down down down down down down down down down down ok long:back quick 7 ctx 3 5 ok "	// on, and A 3 / B 5
-
+#if CONFIG_PINYIN
+// The channel editor's name field (ok 5 ok ok: Channels, the channel, Edit; the new channel's name starts empty), which
+// is where the pinyin flows type. The 4 extra presses are the setup's, not the flow's
+#define EDIT_NAME	"ok 5 ok ok "
+#endif
 static const flow_t flows[] = {
 #if CONFIG_SATELLITE_TLE
 	{ "Satellite asks to load TLEs when the store is empty", "satempty", "ok 6 9",
@@ -528,6 +539,53 @@ static const flow_t flows[] = {
 	// The status strip's USB word (#58): IP as a network adapter, with the link arrows once the computer has it up,
 	// none on serial
 	{ "1 USB network: IP on the strip, no link arrows", "usbnet:on", "", "shows=IP nomarkafter=IP", 0, false },
+#if CONFIG_YSF
+	// Fusion (docs/spec/ysf-modem.md 5): Home names the destination; a transmission takes the screen with its caller;
+	// VW is shown and said not to play; PTT shows what goes out
+	{ "1 Fusion channel: the destination", "ysf", "", "screen=home shows=ALL", 0, false },
+	{ "1 Fusion caller", "ysf ysfrx:M0ABC", "", "screen=home shows=M0ABC shows=DN", 0, false },
+	{ "1 Fusion no callsign", "ysfnocall", "", "screen=home shows=No_callsign_set", 0, false },
+	{ "1 Fusion VW joined late", "ysf ysfrx:-,vw", "", "screen=home shows=Caller_unknown shows=to_unknown hides=to_?", 0, false },
+	{ "1 Fusion VW late, radio ID", "ysf ysfrx:-,vw,0,E0abc", "", "screen=home shows=ID_E0abc hides=Caller_unknown", 0, false },
+	{ "1 Fusion DN late, radio ID", "ysf ysfrx:-,dn,0,E0abc", "", "screen=home shows=ID_E0abc", 0, false },
+	{ "1 Fusion transmit", "ysf pttdown", "", "screen=home shows=G4XYZ_>_ALL shows=DN", 0, false },
+	// The Room tile (quick tile 6) is the YSF Rooms page: it opens on a Fusion channel and the destination the radio
+	// calls is the page's first row (a user types the group their YSF2DMR maps to a talk group there)
+	{ "1 Fusion room tile opens YSF Rooms", "ysf", "quick 6", "screen=ysf-rooms shows=Talk_to shows=Refresh", 2, false },
+	{ "1 Fusion room tile shows the destination", "ysf", "quick 6", "screen=ysf-rooms shows=ALL", 2, false },
+	// Quick tile 2 is the DG-ID: digits type it and OK keeps it (long OK closes the editor and keeps it too)
+	{ "1 Fusion DG-ID typed and kept", "ysf", "quick 2 1 2 ok", "ysf_dgid=12", 5, false },
+	{ "1 Fusion DG-ID kept with a long OK", "ysf", "quick 2 3 long:ok", "ysf_dgid=3", 5, false },
+	// The callsign kept is what the radio calls from then on (over the record's), and the tile shows it
+	{ "1 Fusion room kept", "ysf ysfdest:gb7ab", "", "ysf_dest=GB7AB", 0, false },
+	{ "1 Fusion room kept, taken back to the record", "ysf ysfdest:", "", "ysf_dest=", 0, false },
+	// Tools > YSF Rooms is the same page the tile opens, and it is open only on a Fusion channel. Up from the first row
+	// wraps to the last tool, which is it in every build (the list's length differs with the satellite row)
+	{ "1 Tools: YSF Rooms opens on a Fusion channel", "ysf", "ok 6 up ok",
+	  "screen=ysf-rooms focus=Talk_to", 4, false },
+	{ "1 Tools: YSF Rooms is refused off a Fusion channel", "", "ok 6 up ok",
+	  "screen=tools toast=YSF_Rooms:_on_a_Fusion_channel focus=YSF_Rooms", 4, false },
+	// A named destination is a group call on air (CM group), which is what a YSF2DMR hotspot takes; ALL alone is radio
+	// ID mode, which a Yaesu radio shows a caller for but a hotspot drops
+	{ "1 Fusion room names the group", "ysf ysfdest:CQCQCQ", "pttdown", "screen=home shows=G4XYZ_>_CQCQCQ", 1, false },
+	{ "1 Fusion VW played", "ysf ysfrx:JA1YKX,vw,10", "", "screen=home shows=JA1YKX shows=VW hides=not_played", 0, false },
+	{ "1 Fusion transmit in VW", "ysf ysfvw pttdown", "", "screen=home shows=G4XYZ_>_ALL shows=VW", 0, false },
+	// The rooms page (docs/spec/ysf-modem.md 6.4): the node's fields and the room it is in, as a status reply filled
+	// them; a list reply is a page of rooms
+	{ "1 Fusion rooms: the node's page opens", "ysf wxrooms:status", "", "screen=ysf-rooms shows=GB3XX shows=Refresh shows=Node_ID", 0, false },
+	{ "1 Fusion rooms: a list of rooms", "ysf wxrooms:list", "", "screen=ysf-rooms shows=room_one shows=room_two",
+	  0, false },
+	// Save room keeps the room the node named, and Saved room joins it again; with none saved, there is nothing to join
+	{ "1 Fusion rooms: the saved room and Save room, at the bottom", "ysf wxrooms:status down down down down down down down down",
+	  "", "screen=ysf-rooms shows=Saved_room shows=Save_room shows=None", 8, false },
+	{ "1 Fusion rooms: Save room keeps the room the node is in", "ysf wxrooms:status down down down down down down down down ok",
+	  "", "screen=ysf-rooms toast=Room_saved hides=None", 9, false },
+	{ "1 Fusion rooms: no saved room, no join", "ysf wxrooms:status down down down down down down down ok", "",
+	  "screen=ysf-rooms toast=Rooms:_no_saved_room", 8, false },
+	{ "1 Fusion rooms: the saved room shows", "ysf ysfroom:21069 wxrooms:status down down down down down down down", "",
+	  "screen=ysf-rooms shows=21069", 7, false },
+	{ "1 Fusion VW channel's chip", "ysf ysfvw", "", "screen=home shows=VW", 0, false },
+#endif
 	{ "1 USB network brought up by the PC: the link arrows", "usbnet:up", "", "shows=IP markafter=IP", 0, false },
 	{ "1 USB serial again: no word", "usbnet:on", "usbnet:off", "hides=IP", 0, false },
 	{ "1 USB network: the PC brings the link up, the arrows appear", "usbnet:on", "usbnet:up", "markafter=IP", 0, false },
@@ -704,8 +762,8 @@ static const flow_t flows[] = {
 	{ "11 all zones (Tools > Scan > 2)", "", "ok 6 1 2", "scanning=1 toast=Scanning_all_zones screen=home", 4, false },
 	{ "11 all channels (Tools > Scan > 3)", "", "ok 6 1 3", "scanning=1 toast=Scanning_all_channels", 4, false },
 	{ "11 recent stops: empty at first", "", "ok 6 1 5", "screen=scan-log", 4, false },
-	{ "11 analyzer (Tools, Up from the top)", "", "ok 6 up ok", "screen=analyzer", 4, false },
-	{ "11 analyzer back to Tools", "ok 6 up ok 3", "back", "screen=tools", 1, false },
+	{ "11 analyzer (Tools, Up twice from the top)", "", "ok 6 up up ok", "screen=analyzer", 5, false },
+	{ "11 analyzer back to Tools", "ok 6 up up ok 3", "back", "screen=tools", 1, false },
 	{ "11 nuisance skip", "ok 6 1 1", "ctx 1", "pos=4 scanning=1", 2, false },
 	{ "11 scan stop", "ok 6 1", "back", "scanning=0", 1, false },
 	// Dual watch (docs/ux/dual-watch.md): on in a few presses, PTT on the selected channel, the other one press away
@@ -788,6 +846,16 @@ static const flow_t flows[] = {
 	{ "11 dual watch modes: NXDN channel", "nxdn chkind:3,nxdn up down quick 7", "", "dual=1 sel=A shows=NXDN hides=FM", 0, false },
 	{ "11 dual watch modes: NXDN call", "nxdn chkind:3,nxdn up down quick 7 tune:a", "fmrx",
 	  "dual=1 shows=NXDN_call hides=FM_signal hides=DMR_call", 0, false },
+#endif
+#if CONFIG_YSF
+	// A kinded channel's dual watch word is its kind's short name, as Home's mode word: a Fusion record keeps DMR in
+	// the stand-in record, and the mode shown must not come from there
+	{ "11 dual watch modes: Fusion channel", "c4fm chkind:3,ysf up down quick 7", "",
+	  "dual=1 sel=A shows=YSF hides=P25 hides=No_tone", 0, false },
+#endif
+#if CONFIG_DSTAR
+	{ "11 dual watch modes: D-STAR channel", "chkind:3,dstar up down quick 7", "",
+	  "dual=1 sel=A shows=DV hides=P25 hides=No_tone", 0, false },
 #endif
 	// Settings > Advanced > Hardware (last row): OK steps a choice without storing ("*"), holding OK stores it
 	{ "S hardware options open", "hwopt", "ok 7 up ok up ok", "screen=hwopt shows=Not_set", 6, false },
@@ -958,8 +1026,8 @@ static const flow_t flows[] = {
 	  "dual=1 sel=A avfo=1 apos=2 bvfo=1 bpos=1", 1, false },
 	{ "11 dual watch: VFO key, B the VFO, and back", "quick 7 ctx 1 vfokey ctx 1 vfokey", "vfokey",
 	  "dual=1 sel=A avfo=0 apos=3 bvfo=1 bpos=1", 1, false },
-	{ "11 dual watch: Copy to VFO", "quick 7 ctx 3 5 ok", "quick 4 wait:1000", "dual=1 sel=A avfo=1 bpos=5", 2, false },
-	{ "11 dual watch: Copy to VFO, B the VFO", "quick 7 ctx 1 vfokey ctx 1", "quick 4 wait:1000",
+	{ "11 dual watch: the VFO key and the Copy key", "quick 7 ctx 3 5 ok", "vfokey wait:1000", "dual=1 sel=A avfo=1 bpos=5", 2, false },
+	{ "11 dual watch: the VFO key, B the VFO", "quick 7 ctx 1 vfokey ctx 1", "vfokey wait:1000",
 	  "dual=1 sel=A avfo=1 apos=2 bvfo=1 bpos=1", 2, false },
 	// The A/B key only switches; off, it says how to start
 	{ "11 dual watch: A/B with the watch off", "", "abkey", "dual=0 pos=3 toast=Turn_on_dual_watch_first", 1, false },
@@ -1005,7 +1073,7 @@ static const flow_t flows[] = {
 	{ "21 keep editing", "ok 5 ok down down down down down down down down ok back", "ok", "screen=channel", 1, false },
 	{ "21 discard goes back to Channels", "ok 5 ok down down down down down down down down ok back", "down ok", "screen=channels", 2, false },
 	{ "21 the name opens text entry", "ok 5 ok", "ok", "screen=text", 1, false },
-	{ "21 text entry counts the characters", "ok 5 ok", "ok", "screen=text shows=10/16 hides=010", 1, false },
+	{ "21 text entry counts the characters", "ok 5 ok", "ok", "screen=text shows=10/" NAME_COUNT " hides=010", 1, false },
 	// Long enough to wrap on the widest panel (320 pixels)
 	{ "21 a long message wraps", "5 6 3 ctx 3 down down down down ok ctx",
 	  "1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7",
@@ -1087,6 +1155,13 @@ static const flow_t flows[] = {
 	// The contact is whom PTT calls: an RX only channel saves without one (row 6 is RX only, the contact row stays 9)
 	{ "E DMR RX only saves without a TX contact", "ok 5 ok down down down down down down", "ok down down down ok up ok long:ok",
 	  "toast=Saved_channel_3 writes=1", 8, true },
+	// D-STAR and Fusion channels call by the mode's own destination, never a DMR contact: their record is the
+	// receive-only DMR stand-in (channel-modes.md 2.3), and a refusal for its empty contact left Save only with RX only
+	// on, so such a channel could never be made to transmit again on the radio. RX only on, saved, then off, saved
+	{ "E Fusion channel saves TX without a contact", "chkind:3,ysf ok 5 ok down down down down down down",
+	  "ok long:ok ok long:ok", "toast=Saved_channel_3 writes=2 shows=YSF hides=TX_contact hides=Color_code", 4, true },
+	{ "E D-STAR channel saves TX without a contact", "chkind:3,dstar ok 5 ok down down down down down down",
+	  "ok long:ok ok long:ok", "toast=Saved_channel_3 writes=2 shows=DV hides=TX_contact hides=Timeslot", 4, true },
 	// A radio with no transmit band ("rxonly") keeps a DMR channel that is RX only, as any radio does in a receive-only
 	// band. Channel 3 is DMR on 453.625, its RX only row is 6
 	{ "E no transmit band: DMR needs RX only", "rxonly ok 5 ok", "long:ok down down down down down down",
@@ -1166,17 +1241,17 @@ static const flow_t flows[] = {
 	{ "18 VFO split: transmitting shows the TX frequency", "ok 4 up ok quick 5 up ok back", "pttdown",
 	  "shows=147.120", 1, false },
 	{ "18 a channel keeps Monitor", "down", "quick 5", "hides=TX_freq hides=TXFreq txfreq=147660000", 2, false },
-	{ "18 Copy to VFO from a DMR channel", "", "quick 4", "vfo=1 mode=dmr screen=home toast=Copied_to_VFO temporary=0",
+	{ "18 the VFO key from a DMR channel", "", "copykey", "vfo=1 mode=dmr screen=home toast=Copied_to_VFO temporary=0",
 	  2, false },
-	{ "18 Copy to VFO from an FM channel", "down", "quick 4", "vfo=1 mode=fm freq=147060000 toast=Copied_to_VFO", 2,
+	{ "18 the VFO key from an FM channel", "down", "copykey", "vfo=1 mode=fm freq=147060000 toast=Copied_to_VFO", 2,
 	  false },
-	{ "18 Copy to VFO: a temporary color code goes along", "quick 3 7 ok back", "quick 4", "vfo=1 cc=7 temporary=0",
+	{ "18 the VFO key: a temporary color code goes along", "quick 3 7 ok back", "copykey", "vfo=1 cc=7 temporary=0",
 	  2, false },
-	{ "18 Copy to VFO: the talk target goes along", "tt down ok", "quick 4", "vfo=1 talk=91 temporary=0", 2,
+	{ "18 the VFO key: the talk target goes along", "tt down ok", "copykey", "vfo=1 talk=91 temporary=0", 2,
 	  false },
-	{ "18 Copy to VFO: the channel is unchanged", "quick 3 7 ok back quick 4", "ok 4 ok", "vfo=0 cc=1 temporary=0",
+	{ "18 the VFO key: the channel is unchanged", "quick 3 7 ok back copykey", "ok 4 ok", "vfo=0 cc=1 temporary=0",
 	  3, false },
-	{ "18 Copy to VFO writes no codeplug", "quick 3 7 ok back", "quick 4", "writes=0", 2, false },
+	{ "18 the VFO key writes no codeplug", "quick 3 7 ok back", "copykey", "writes=0", 2, false },
 	{ "19 hear all latched", "", "quick 5", "hearall=1", 2, false },
 	{ "19 hear all off on BACK", "quick 5 back", "back", "hearall=0", 1, false },
 	{ "19 hear all ends with the channel", "quick 5 back", "up", "hearall=0", 1, false },
@@ -1263,6 +1338,7 @@ static const flow_t flows[] = {
 	// The own DMR ID (Settings > My radio, set76, the codeplug's): digits type it, OK saves, BACK takes the last digit
 	// back and with none typed leaves it; 0 is refused
 	{ "S DMR ID opens", "", "ok 7 0 ok", "screen=dmr-id shows=DMR_ID", 4, false },
+	// My radio holds DMR ID and name, Fusion's radio ID (CONFIG_YSF, on in this build) and About
 	{ "S About from My radio", "", "ok 7 0 down ok", "screen=about shows=Build:", 5, false },
 	{ "S DMR ID typed and saved", "ok 7 0 ok", "9 9 9 9 9 9 9 ok", "set76=9999999 toast=DMR_ID_saved", 8, false },
 	{ "S DMR ID: BACK takes a digit back", "ok 7 0 ok", "3 1 back ok", "set76=3 toast=DMR_ID_saved", 4, false },
@@ -1422,6 +1498,29 @@ static const flow_t flows[] = {
 	{ "S USB network off", "ok 6 4 ok", "ok 6 4 ok", "usbnet=0 toast=USB_is_a_serial", 4, false },
 	{ "S message failed text", "", "", "screen=home", 0, false },
 	// APRS (docs/spec/aprs.md 10): Tools 9, one row each
+#if CONFIG_DSTAR
+	// D-STAR (docs/spec/ui.md 2.6, task-flows.md 28): # on Home opens its page; the shortcuts only set UR and go Home,
+	// where the talk line says what the next over does
+	{ "D D-STAR page from Home", "dstar", "ctx", "screen=dstar focus=Send_to", 1, false },
+	{ "D talk target key opens it too", "dstar", "long:ctx", "screen=dstar", 1, false },
+	{ "D echo test in two presses", "dstar", "ctx 4", "screen=home shows=Echo_test toast=Echo:_talk", 2, false },
+	{ "D echo goes out once", "dstar ctx 4", "ptt", "shows=CQCQCQ hides=Echo_test", 1, false },
+	{ "D unlink in two presses", "dstar", "ctx 6", "screen=home shows=Unlink", 2, false },
+	{ "D link a reflector", "dstar", "ctx 5 7 7 7 3 3 wait:1200 3 3 3 long:0 long:3 long:0 2 2 2 ok",
+	  "screen=home shows=Link_REF030_C", 19, false },
+	{ "D Back on Home: the channel's UR again", "dstar ctx 4", "back", "shows=CQCQCQ toast=Back_to_the", 1, false },
+	{ "D caller and message shown while receiving", "dstar", "dstarrx:M0XYZ,5100,CQCQCQ,Hello_there",
+	  "shows=M0XYZ shows=Hello_there shows=/5100", 0, false },
+	{ "D last caller on Home after the over", "dstar dstarrx:M0XYZ,5100,CQCQCQ,Hello_there", "dstarend",
+	  "screen=home shows=M0XYZ/5100", 0, false },
+	{ "D call the last caller", "dstar dstarrx:M0XYZ,5100,CQCQCQ,Hello dstarend", "ctx 3",
+	  "screen=home shows=M0XYZ_for_now", 2, false },
+	{ "D no callsign: PTT says what to do", "dstar:nocall", "pttdown", "shows=No_callsign_set", 1, false },
+	{ "D my call typed on the radio goes out", "dstar", "ctx 8 6 long:0 2 wait:1200 2 2 wait:1200 9 9 9 9 ok",
+	  "screen=dstar focus=My_call toast=Saved", 12, false },
+	{ "D the typed call is what PTT sends", "dstar ctx 8 6 long:0 2 wait:1200 2 2 wait:1200 9 9 9 9 ok long:back",
+	  "pttdown", "shows=M0ABZ", 1, false },
+#endif
 	{ "A APRS page", "", "ok 6 8", "screen=aprs", 3, false },
 #if CONFIG_DMR_TRUNK
 	// Trunked channels (dmr-trunking.md 12.4): "t3" makes channel 3 a channel of "County" and 5 one of "Metro", not set up
@@ -1478,12 +1577,18 @@ static const flow_t flows[] = {
 #endif
 	{ "A APRS RF keeps Home with a TX APRS pill", "", "aprstx",
 	  "screen=home shows=TX_APRS shows=SENDING hides=144.390 hides=0:00 hides=left_of", 0, false },
+	// A banner says what the retune and the red LED are: the radio leaves the user's channel to send the packet
+	{ "A APRS packet going out says so", "", "aprstx", "toast=APRS_TX", 1, false },
 	{ "A APRS RF returns to the channel", "aprstx", "aprsend",
 	  "screen=home hides=TX_APRS hides=SENDING", 0, false },
 	{ "A send position now", "", "ok 6 8 1", "aprs_sent=1 toast=Sending_position", 4, false },
 	{ "A send without a callsign", "aprs:nocall", "ok 6 8 1", "aprs_sent=0 toast=Set_your_callsign", 4, false },
-	{ "A beacons on", "", "ok 6 8 2", "aprs_auto=1 toast=Beacons_on", 4, false },
-	{ "A beacons off again", "ok 6 8 2", "2", "aprs_auto=0 toast=Beacons_off", 1, false },
+	// Row 2 is "Send mode": Off, PTT (after our own transmission only), Auto (a periodic beacon). The rate rows below
+	// belong to Auto and are dimmed in the other two, so the tests that change them get there first
+	{ "A send mode starts off", "", "", "aprs_auto=0", 0, false },
+	{ "A send mode: PTT", "", "ok 6 8 2", "aprs_auto=1 aprs_after_ptt=1 toast=PTT", 4, false },
+	{ "A send mode: Auto", "", "ok 6 8 2 2", "aprs_auto=1 aprs_interval=600 toast=Auto", 6, false },
+	{ "A send mode: off again", "", "ok 6 8 2 2 2", "aprs_auto=0 toast=Beacons_off", 6, false },
 	{ "A next region", "", "ok 6 8 3", "aprs_region=1", 4, false },
 	// Custom: the step after the last region opens a frequency entry on the row; the region stays until OK
 	{ "A custom opens a frequency entry", "ok 6 8 3 3 3 3 3", "3", "aprs_region=5 hides=China shows=OK_set", 1, false },
@@ -1506,9 +1611,61 @@ static const flow_t flows[] = {
 	{ "A path: the next choice", "", "ok 6 8 5", "aprs_path=3 shows=WIDE2-1", 4, false },
 	{ "A path: WIDE2-2 then none", "ok 6 8 5 5", "5", "aprs_path=0 shows=None", 1, false },
 	{ "A path wraps to WIDE1-1", "ok 6 8 5 5 5", "5", "aprs_path=1", 1, false },
-	{ "A interval", "", "ok 6 8 6", "aprs_interval=60", 4, false },
-	{ "A SmartBeaconing", "", "ok 6 8 7", "aprs_smart=1", 4, false },
-	{ "A send via DMR", "", "ok 6 8 8", "aprs_via=1", 4, false },
+	// Interval: 1, 2, 5, 10, 15, 30. Auto starts it at 10; four rows down from the mode row is Interval. Off is not a
+	// step of it: Off is the Send mode row's, and stepping to 0 used to turn the mode into PTT (after PTT on and
+	// SmartBeaconing off is exactly that shape), dim the row and set 10 minutes again on the way back to Auto, so 1, 2
+	// and 5 minutes could not be reached at all (the owner's report, 2026-12-06)
+	{ "A interval: 15 minutes", "ok 6 8 2 2", "down down down down ok", "aprs_interval=900 shows=15_min", 5, false },
+	{ "A interval: 15 then 30", "ok 6 8 2 2 down down down down ok", "ok", "aprs_interval=1800 shows=30_min", 1, false },
+	{ "A interval wraps 30 back to 1 minute, not to Off", "ok 6 8 2 2", "6 6 6", "aprs_interval=60 shows=1_min", 3,
+	  false },
+	{ "A interval steps on to 2 and 5 minutes", "ok 6 8 2 2 6 6 6", "6 6", "aprs_interval=300 shows=5_min", 2, false },
+	// A long OK on the row steps back, as the SSID row does. The digits above left the focus on the interval row:
+	// each press of "6" steps it too, so the script holds the row rather than pressing a digit first
+	{ "A a long OK steps the interval back", "ok 6 8 2 2 6 6 6 6", "long:ok", "aprs_interval=60 shows=1_min", 1,
+	  false },
+	{ "A holding back from 1 minute wraps to 30, not to Off", "ok 6 8 2 2 6 6 6", "long:ok",
+	  "aprs_interval=1800 shows=30_min", 1, false },
+	{ "A stepping the interval never turns Auto into PTT", "ok 6 8 2 2", "6 6 6 6 6 6", "aprs_auto=1 aprs_after_ptt=1",
+	  6, false },
+	// The digit is the row's number on screen, not its enum value: picking 6 must step the interval, and picking 7 must
+	// toggle PTT, not both land on the interval (the rows list skips some ids)
+	{ "A digit 6 steps the interval", "ok 6 8 2 2", "6", "aprs_interval=900 shows=15_min", 1, false },
+	{ "A digit 7 toggles PTT, not the interval", "ok 6 8 2 2", "7", "aprs_interval=600 aprs_after_ptt=0", 1, false },
+	// The rate rows are Auto's: with the mode on Off or PTT they are dimmed and change nothing (aprs.md 6.1). Each test
+	// starts from aprs:auto, the mode that has them live
+	// The rate rows are Auto's: with the mode on Off or PTT they are dimmed and change nothing (aprs.md 6.1). What the
+	// three modes add up to is the engine's two switches, which the send mode row is what writes
+	{ "A auto keeps a rate to count from", "ok 6 8 2 2", "", "aprs_auto=1 aprs_interval=600", 0, false },
+	{ "A ptt mode has none", "ok 6 8 2", "", "aprs_auto=1 aprs_after_ptt=1 aprs_interval=0", 0, false },
+	{ "A off mode sends nothing", "ok 6 8 2 2 2", "", "aprs_auto=0 aprs_after_ptt=0", 0, false },
+	// A position just heard: the popup over whatever screen is up, then gone (aprs.md 10.1)
+	// # on the APRS frequency opens what has been heard there (aprs.md 10), the same list Tools > APRS reaches
+	{ "A # on the APRS frequency shows the stations heard", "aprsfreq", "ctx", "screen=aprs-heard", 1, false },
+	// With nothing heard yet it still opens, and the list says so: an APRS channel with no traffic is the usual state
+	// of one, and falling through to the caller actions read as "this key is about a call" (the report: # showed the
+	// call log on an APRS channel that had heard nothing)
+	{ "A # on the APRS frequency with nothing heard still opens the list", "aprs:evict aprsfreq", "ctx",
+	  "screen=aprs-heard", 1, false },
+	// Long green on the APRS frequency is the newest station with a position, on its own page — the popup's layout,
+	// not a rose of every station around ours (the report: that plot read as the radio's own position)
+	{ "A long green on the APRS frequency opens the newest station's position", "aprsfreq", "long:ok",
+	  "screen=aprs-station-pos", 1, false },
+	{ "A long green off the APRS frequency is not that page", "aprs:custom", "long:ok", "screen=home", 1, false },
+	{ "A station's rows follow its position page", "aprsfreq long:ok", "ok", "screen=aprs-station", 1, false },
+	{ "A # on the heard list opens the newest station's position", "aprsfreq ctx", "ctx", "screen=aprs-station-pos", 1, false },
+	{ "A position popup shows the station, its range and the way", "aprs:position", "",
+	  "shows=Q1SIM-9 shows=14.5_km shows=Northeast_040", 0, false },
+	// A DMR caller's GPS Info is the same panel, titled DMR: the operator is on DMR, and "APRS" there named a
+	// frequency the radio was not on
+	{ "A DMR position popup says DMR", "aprs:dmr", "",
+	  "shows=DMR shows=Q1SIM-9 shows=14.5_km", 0, false },
+	// No fix of our own: the panel says so where the distance and the way would be, instead of leaving them out as if
+	// the station had no range
+	{ "A popup with no fix of ours says so", "aprs:nopos aprs:position", "",
+	  "shows=No_fix shows=no_range hides=14.5_km hides=Northeast_040", 0, false },
+	{ "A position popup goes by itself", "aprs:position", "wait:5500", "hides=Q1SIM-9 hides=14.5_km", 0, false },
+	{ "A send via DMR", "", "ok 6 8 9", "aprs_via=1", 4, false },
 	// Settings > Location: what every position report sends (the position service; ui_position.c). The page opens on
 	// Answer GPS requests (no GPS here: the rows above are dimmed); the position rows follow it
 	{ "L position source", "ok 7 5 down", "ok", "pos_source=1 shows=GPS", 1, false },
@@ -1543,10 +1700,12 @@ static const flow_t flows[] = {
 	{ "A SSID: long OK steps back", "ok 6 8 up", "long:ok", "aprs_ssid=6", 1, false },
 	{ "A SSID wraps 15 to 0", "ok 6 8 up ok ok ok ok ok ok ok ok", "ok", "aprs_ssid=0", 1, false },
 	{ "A stations heard", "", "ok 6 8 up up up ok", "screen=aprs-heard count=2", 7, false },
-	{ "A station message survives a newer packet", "ok 6 8 up up up ok ok aprs:reorder", "ok",
+	// A station opens on its position page, its rows one OK later (aprs.md 10)
+	{ "A station message survives a newer packet", "ok 6 8 up up up ok ok ok aprs:reorder", "ok",
 	  "screen=compose shows=Q4WABC-15", 1, false },
-	{ "A station opens its Message action", "ok 6 8 up up up ok", "ok", "screen=aprs-station shows=Message", 1, false },
-	{ "A station Message fills its callsign", "ok 6 8 up up up ok ok", "ok", "screen=compose shows=Q4WABC-15", 1, false },
+	{ "A station opens on its position page", "ok 6 8 up up up ok ok", "", "screen=aprs-station-pos", 0, false },
+	{ "A station's rows follow its position page", "ok 6 8 up up up ok ok", "ok", "screen=aprs-station shows=Message", 1, false },
+	{ "A station Message fills its callsign", "ok 6 8 up up up ok ok ok", "ok", "screen=compose shows=Q4WABC-15", 1, false },
 	{ "A new APRS message appears independently of DMR format", "", "ok 2", "shows=New_APRS_message", 2, false },
 	{ "A new APRS message opens its composer", "ok 2", "ok", "screen=compose shows=To_callsign", 1, false },
 	{ "A new APRS message needs our callsign", "aprs:nocall ok 2", "", "hides=New_APRS_message", 0, false },
@@ -1971,8 +2130,12 @@ static const flow_t flows_k[] = {
 	  "screen=channels count=128 focus=41_Far_41", 3, false },
 	{ "25 add channel: a long list to its end", "channels:full ok 4 ctx 2", "ok up", "screen=zpick focus=1024_Far_1024", 2,
 	  false },
-	{ "K monitor key on DMR: digital monitor", "", "mon", "hearall=1 toast=Digital_monitor_on", 1, false },
-	{ "K monitor key on DMR, again: off", "mon", "mon", "hearall=0 toast=Digital_monitor_off", 1, false },
+	// The monitor key is held to listen, on every mode: while down the strip says MON, and letting go ends it. The
+	// latch (quick tile 5, Settings > Monitor by default) is the one that stays
+	{ "K monitor key held on DMR: digital monitor", "", "mondown", "monitor=1 strip=MON", 1, false },
+	{ "K monitor key let go: off again", "mondown", "monup", "monitor=0 nostrip=MON", 1, false },
+	// The latch: * 5, and it survives the monitor key
+	{ "K the quick tile turns the latch off", "quick 5 back", "quick 5 back", "hearall=0 nostrip=MON", 4, false },
 	// Monitor toggle (KEYFN_MONITOR_TOGGLE) does what quick tile 5 does: FM latches the squelch open, DMR digital monitor
 	{ "K a key set to monitor toggle, FM: latched", "down", "monkey", "monitor=1", 1, false },
 	{ "K a key set to monitor toggle, FM: again closes it", "down monkey", "monkey", "monitor=0", 1, false },
@@ -1997,6 +2160,11 @@ static const flow_t flows_k[] = {
 	// Dual watch: the selected channel's, wherever the receiver is (ui_dual_view)
 	{ "K talkaround key in dual watch, the receiver on B", "down quick 7", "tune:b splitkey",
 	  "split=1 toast=DIR", 1, false },
+	// BACK on Home stops the call being played: the owner pressed it while someone talked and nothing happened
+	{ "K a call playing: BACK stops it", "rx:9991234,91,g,Q1ABC_Joe", "back",
+	  "screen=home toast=Call_stopped", 1, false },
+	// With nothing playing BACK is the ordinary Home key: no "Call stopped" toast
+	{ "K nothing playing: BACK does not stop a call", "", "back", "hides=Call_stopped", 1, false },
 	{ "K a key set to key lock", "", "lockkey", "locked=1", 1, false },
 	{ "K key lock unlocks too", "lockkey", "lockkey", "locked=0", 1, false },
 	{ "K call back: the last talkgroup", CALLER, "cbkey ptt", "txid=91 txpriv=0", 2, false },
@@ -2068,6 +2236,28 @@ static const flow_t flows_k[] = {
 	{ "P a key keeps it on", "ok 7 7 down ok long:back wait:1700000", "up wait:200000", "poweroff=0", 1, false },
 	{ "P the knob holds it", "ok 7 7 down ok long:back wait:1801000", "offfailed", "poweroff=0 banner=Couldn't", 0,
 	  false },
+#if CONFIG_PINYIN
+	// Pinyin entry (CONFIG_PINYIN, ui.md 2.1): # reaches PIN after ABC, 123 and abc; a keypad digit is a letter of the
+	// reading on its face (T9, not multi-tap), a bar over the hint shows the readings the run spells, OK opens one, OK
+	// again takes its character, and BACK steps back out of them. The way in is a new channel's name field, empty
+	// (ok 5 ok ok: Channels, the first row "New from current", Edit, the name row): 你 is 3 bytes, so the count says
+	// 3/16 once it is in
+	{ "Y pin: # three times reaches the pinyin mode", EDIT_NAME, "ctx ctx ctx", "screen=text shows=PIN", 3, false },
+	{ "Y pin: 64 spells ni, the digits and its readings on the bar", EDIT_NAME, "ctx ctx ctx 6 4",
+	  "screen=text showsraw=64_ shows=ni", 5, false },
+	{ "Y pin: OK opens the reading, its characters on the bar", EDIT_NAME, "ctx ctx ctx 6 4 ok", "hides=64_", 6,
+	  false },
+	{ "Y pin: OK again takes the highlighted character", EDIT_NAME, "ctx ctx ctx 6 4 ok ok", "shows=3/16", 7,
+	  false },
+	{ "Y pin: BACK at the characters goes back to the readings", EDIT_NAME, "ctx ctx ctx 6 4 ok back",
+	  "showsraw=64_ shows=ni", 7, false },
+	{ "Y pin: BACK with no character taken drops the digit", EDIT_NAME, "ctx ctx ctx 6 4 back", "showsraw=6_", 6,
+	  false },
+	{ "Y pin: a character taken, BACK takes it away", EDIT_NAME, "ctx ctx ctx 6 4 ok ok back", "shows=0/16", 8,
+	  false },
+	{ "Y pin: # out of the mode drops the digits", EDIT_NAME, "ctx ctx ctx 6 4 ctx", "screen=text shows=ABC", 7,
+	  false },
+#endif
 };
 
 // Few-key radios (7.5): fallbacks
@@ -2389,7 +2579,9 @@ static void about_checks(void)
 		}
 		sim_run("pttup", err, sizeof err);
 		// The support info (docs/spec/support-info.md): the source, the image hash (done after a few redraws: the
-		// sim's image is one step), the MCU and the board's chips
+		// sim's image is one step), the MCU and the board's chips. A build without it (a board short of RAM) shows
+		// the firmware, the radio and the license lines alone, so there is nothing to look for
+#if CONFIG_SUPPORT_INFO
 		bool src = false, mcu = false, dmr = false, checking = false;
 		sim_reset(&sim_geoms[g], SIM_MAP_K);
 		if (sim_run("ok 7 up ok ok wait:1000", err, sizeof err)) {
@@ -2406,6 +2598,7 @@ static void about_checks(void)
 				dmr, checking);
 			fails++;
 		}
+#endif
 		// In every language built, the whole text fits its buffer: scrolling a line at a time passes where the
 		// contributors are listed and ends on the last line (the codec's)
 		for (uint8_t l = 0; l < lang_count(); l++) {
@@ -2553,33 +2746,33 @@ static void heard_checks(void)
 static void station_checks(void)
 {
 	static const struct { const char *name, *script; } cases[] = {
-		{ "position", "wait:600000 ok 6 8 up up up ok ok expect:screen=aprs-station expect:count=10 "
+		{ "position", "wait:600000 ok 6 8 up up up ok ok ok expect:screen=aprs-station expect:count=10 "
 		  "down expect:shows=14.5_km_NE down expect:shows=1m down expect:shows=Direct "
 		  "down expect:shows=10m down expect:shows=19_km/h down expect:shows=40 "
 		  "down expect:shows=/> down expect:shows=On_the_road down expect:focus=Packets expect:shows=3 "
 		  "ok expect:screen=aprs-station" },
-		{ "no local position", "aprs:nopos ok 6 8 up up up ok ok expect:count=8 down expect:shows=Heard" },
-		{ "no speed", "aprs:nospeed ok 6 8 up up up ok ok expect:count=7 down down down down expect:shows=/>" },
+		{ "no local position", "aprs:nopos ok 6 8 up up up ok ok ok expect:count=8 down expect:shows=Heard" },
+		{ "no speed", "aprs:nospeed ok 6 8 up up up ok ok ok expect:count=7 down down down down expect:shows=/>" },
 		{ "no station position", "ok 6 8 up up up ok down ok expect:count=5 down down "
 		  "expect:shows=Via_digipeater down expect:shows=At_home down expect:shows=Packets" },
-		{ "speed unknown", "aprs:speedunknown ok 6 8 up up up ok ok expect:count=8 "
+		{ "speed unknown", "aprs:speedunknown ok 6 8 up up up ok ok ok expect:count=8 "
 		  "down down down down expect:focus=Course expect:shows=40 expect:hides=Speed" },
-		{ "course unknown", "aprs:courseunknown ok 6 8 up up up ok ok expect:count=8 "
+		{ "course unknown", "aprs:courseunknown ok 6 8 up up up ok ok ok expect:count=8 "
 		  "down down down down expect:focus=Speed expect:shows=19_km/h down expect:focus=Symbol" },
-		{ "known zero motion", "aprs:zero ok 6 8 up up up ok ok expect:count=9 "
+		{ "known zero motion", "aprs:zero ok 6 8 up up up ok ok ok expect:count=9 "
 		  "down down down down expect:focus=Speed expect:shows=0_km/h down expect:focus=Course expect:shows=0" },
-		{ "equal ages", "wait:600000 aprs:sameage ok 6 8 up up up ok ok expect:count=9 "
+		{ "equal ages", "wait:600000 aprs:sameage ok 6 8 up up up ok ok ok expect:count=9 "
 		  "down down expect:focus=Heard expect:shows=1m down expect:focus=Direct down expect:focus=Speed" },
-		{ "position lost while open", "wait:600000 ok 6 8 up up up ok ok aprs:stationnopos down "
+		{ "position lost while open", "wait:600000 ok 6 8 up up up ok ok ok aprs:stationnopos down "
 		  "expect:count=6 expect:shows=Q4WABC-15 expect:focus=Heard expect:hides=km "
 		  "down expect:focus=Direct down expect:focus=Symbol" },
-		{ "empty text and symbol", "aprs:emptytext ok 6 8 up up up ok ok expect:count=7 "
+		{ "empty text and symbol", "aprs:emptytext ok 6 8 up up up ok ok ok expect:count=7 "
 		  "up expect:focus=Packets up expect:focus=Course" },
-		{ "retained text", "aprs:longtext ok 6 8 up up up ok ok up up "
+		{ "retained text", "aprs:longtext ok 6 8 up up up ok ok ok up up "
 		  "expect:focus=12345678901234567890123" },
-		{ "reordered detail", "ok 6 8 up up up ok ok aprs:reorder down expect:count=9 "
+		{ "reordered detail", "ok 6 8 up up up ok ok ok aprs:reorder down expect:count=9 "
 		  "expect:shows=Q4WABC-15 expect:shows=14.5_km_NE up ok expect:screen=compose expect:shows=Q4WABC-15" },
-		{ "evicted", "ok 6 8 up up up ok ok aprs:evict down expect:count=2 expect:shows=No_longer_in_list "
+		{ "evicted", "ok 6 8 up up up ok ok ok aprs:evict down expect:count=2 expect:shows=No_longer_in_list "
 		  "up ok expect:screen=compose expect:shows=Q4WABC-15" },
 	};
 	char err[300];

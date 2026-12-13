@@ -2,9 +2,18 @@
 
 # The Web Flasher
 
-The browser tool that backs up, installs, updates and restores a radio, from `site/static/js/flasher/`. For users it is the
-recommended way to install RadioFoundry ([Installing](../user/02-installing.md)); this page is for people who change it.
-The site that hosts it is described in [website.md](website.md).
+**The site no longer serves this tool.** On 2026-12-10 the owner had `/flash/` keep only the desktop flasher
+([flasher_gui](../../tools/flasher_gui/README.md)): the page loads no flasher script, and the modules below stay in the
+tree, unused by any page, with their tests. The browser tool used to back up, install, update and restore a radio.
+
+The Python tools implement backup and restore now: `rfoundry/backup.py` writes and reads the same
+`rfoundry-backup/1` bundles, `rfoundry backup` reads a radio through its stub loader, and `rfoundry restore` writes a
+bundle back (plan.RESTORE, the codeplug sectors, the glyph rows); the desktop window calls both. The install-time
+stock-codeplug migration is Python too: `rfoundry/codeplug_stock.py` reads the UV380-family and the 256 KB MD-family
+stock layouts and builds the open-firmware image (the site tests' synthetic fixture converts byte for byte as this
+page's `stock_tyt.js` did),
+and `cmd_flash` runs it after an install over stock firmware. The bundle format, the read choices, the restore
+targets, the conversion and the safety rules described below remain the specification.
 
 The flasher is plain ES modules. The logic ports rfoundry, and the tests check the two agree:
 
@@ -29,6 +38,7 @@ The flasher is plain ES modules. The logic ports rfoundry, and the tests check t
 | `backup.js`, `zip.js` | Backup bundles | |
 | `restore.js` | What a bundle can put back, and the plans for it | |
 | `select.js` | À la carte feature selection with the dependencies, matching prebuilt variants | |
+| `releaseimage.js` | The site's own release image for a selection that is exactly that release's build, so the common case is a download and no build service (below) | |
 | `update.js` | The Update task's build: which build a radio runs (below) and the build its update installs | |
 | `codeplug.js` | Codeplug formats and the converter registry | |
 | `migrate.js` | The original firmware's channels after an install: a stock codeplug found, converted, written and read back (below) | `tools/codeplug_port.py` |
@@ -888,11 +898,21 @@ with other SPI wiring against f4stub's test profile.
 
 ## Firmware images and custom builds
 
-The flasher gets every image, a prebuilt variant's included, by building it on request (`requestBuild` in `app.js`)
-when the build step continues. The page sends the radio, the newest release tag (`main` before the first
-release) and the feature list, waits for the build, and checks the image against its manifest. Release images on the
-site (`firmware/<radio>/`) are not used by the flasher. The `make` command that builds the same selection, and a picker
-for the image it produces, stay under "Build it yourself".
+The build step takes the site's own copy of a release image when the selection is exactly the build that release
+holds (`releaseImage` in `flasher/releaseimage.js`): the manifest's `features` list (the switches `make print-config`
+prints) compared as a set with the selection's, the start language left out as everywhere a build is matched, and each
+build option the selection names equal to the image's. The site publishes a release's images beside its pages
+(`firmware/<radio>/`, copied from the release's assets), so that path is a download with nothing to build. Everything
+else is built on request (`requestBuild` in `app.js`): the page sends the radio, the newest release tag (`main` before
+the first release) and the feature list, waits for the build, and checks the image against its manifest either way. A
+version link always builds.
+
+The service builds the **upstream** project's tree, whatever site serves the page. On a fork's page, and on a page
+whose tree carries switches the service doesn't have, a feature it doesn't know comes back `unknown feature NAME` and
+the build step says so (`flash.build.mismatch_pack`) rather than "turn it off": the way on is to build the firmware
+locally or, for Chinese, to install a Chinese pack, which carries the image and both blobs ([A Chinese build, from a
+pack](../user/02b-chinese-pack.md)). The `make` command that builds the same selection, and a picker for the image it
+produces, stay under "Build it yourself".
 
 A radio whose image depends on more than the feature switches lists the choices in board.toml `[[build_options]]`
 (`flash.build_options` in `data/radios.json`, such as a band: `BAND=uhf|vhf`). The build step asks for each one
@@ -971,7 +991,7 @@ to switch USB back to serial on the radio. The bootloader is unaffected: it is a
 ## The manual install kit
 
 Where the page can't install, `manual.js` builds a zip for installing from the command line with rfoundry (user view:
-[installing](../user/02-installing.md#install-from-the-command-line-with-a-kit)). No release carries an rfoundry
+[installing](../user/02-installing.md#advanced-rfoundry-on-the-command-line)). No release carries an rfoundry
 executable yet, and the tool must come from the site's own commit: `manifest.verify` refuses a codec profile or board
 it doesn't know. So the site build publishes `downloads/rfoundry-tool.zip` (`site/rfoundrysite/toolzip.py`): the
 `rfoundry` package, `tools/serial_loader.py`, `tools/hrc7000_codec.py`, `stub/stubtool.py` and `stub/f4stub.py` in the

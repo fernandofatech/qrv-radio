@@ -11,13 +11,22 @@
 #include "settings/settings.h"
 
 #define AUTO_MIN_S	30		// hard minimum between automatic beacons
-#define PTT_GAP_S	120		// "after PTT" only when the last beacon is older than this
+// "After PTT" only when the last beacon is older than this: a transmission soon after one is a reply, and the position
+// already went. Three minutes covers a conversation's QSO exchange, so the first over of a new contact carries a
+// position and the rest of the exchange stays voice-only
+#define PTT_GAP_S	180
 
 static void nolock(void) {}
 void (*aprs_lock_fn)(void) = nolock;
 void (*aprs_unlock_fn)(void) = nolock;
 
+#if defined(APRS_STATE_MAIN_RAM) && APRS_STATE_MAIN_RAM
+// Main RAM instead: a board short of task heap (the CCM holds the RTOS heap) gives it these 4.6 KB (the DM-1701's
+// QRV_PROFILE=ham, with M17 voice, Fusion and the GPS task)
+aprs_state_t aprs_s;
+#else
 aprs_state_t aprs_s RFOUNDRY_CPU_RAM;	// CPU only
+#endif
 
 // --- Configuration ---
 
@@ -123,6 +132,13 @@ void aprs_cfg_store_defaults(settings_t *s)
 	cfg_to_settings(&c, s);
 }
 
+// The Send mode's PTT: a beacon after each over and nothing periodic of its own, which is the one shape whose gap is
+// turned off (apply_cfg). That mode's one packet per over is the after-PTT one, so a pre-PTT beacon would be a second
+static bool ptt_mode(const aprs_cfg_t *c)
+{
+	return c->after_ptt && c->interval_s == 0 && !c->smart && c->distance_m == 0 && !c->boot;
+}
+
 // The trigger settings from the configuration (lock held)
 static void apply_cfg(void)
 {
@@ -141,7 +157,9 @@ static void apply_cfg(void)
 	b->turn_s = 30;
 	b->distance_m = c->distance_m;
 	b->after_ptt = c->after_ptt;
-	b->ptt_gap_s = PTT_GAP_S;
+	// A channel whose Send mode is PTT beacons on every press: its user asked for that, and the 3 minute gap exists to
+	// keep automatic beacons off the air, not this. Every other shape keeps the gap
+	b->ptt_gap_s = ptt_mode(c) ? 0 : PTT_GAP_S;
 	b->boot = c->boot;
 	b->min_s = AUTO_MIN_S;
 }
@@ -371,6 +389,24 @@ bool aprs_send_now(void)
 	bool ok = via_now() != APRS_VIA_RF || aprs_ax25_can_send();
 	if (ok) {
 		aprs_beacon_manual(&aprs_s.bc, aprs_s.now);
+	}
+	UNLOCK();
+	return ok;
+}
+
+// The PTT before a voice over: the same beacon, but its transmission waits for no CSMA slot (the operator pressed
+// PTT, and the voice behind it can't sit out APRS_CSMA_GIVE_UP_MS). False when nothing can go out now
+bool aprs_send_pre_ptt(void)
+{
+	LOCK();
+	// The Send mode's PTT beacons after the over instead (aprs_beacon_ptt_end): one press, one packet. Sending here too
+	// put two on the air for a single over, and the after-PTT one then found the gap it doesn't have
+	bool ok = !ptt_mode(&aprs_s.cfg) && (via_now() != APRS_VIA_RF || aprs_ax25_can_send());
+	if (ok) {
+		aprs_beacon_manual(&aprs_s.bc, aprs_s.now);
+#if CONFIG_APRS_AFSK
+		aprs_s.pre_ptt = true;
+#endif
 	}
 	UNLOCK();
 	return ok;

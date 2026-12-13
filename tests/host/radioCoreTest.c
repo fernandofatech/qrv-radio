@@ -62,6 +62,11 @@ extern board_t board;	// what the core's inline helpers read (ref_trim.h): the w
 #include "position/position.h"
 #include "radio/beep.h"
 
+#if CONFIG_DSTAR || CONFIG_YSF
+#include "radio/radio_mode_ram.h"
+#include "codeplug/codeplug_tag.h"
+#endif
+
 static int failures;
 static int checks;
 #define CHECK(c) do { checks++; if (!(c)) { failures++; printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); } } while (0)
@@ -201,11 +206,31 @@ static const hal_audio_t fake_audio = { .start = a_start, .stop = a_stop, .speak
 static bool codec_present;
 static bool v_present(void) { return codec_present; }
 static void v_reset(void) {}
-static void v_encode(const int16_t *pcm, uint8_t *bits) { (void)pcm; memset(bits, 0, VOCODER_BITS); }
+#if CONFIG_DSTAR
+// DMR's vocoder called while D-STAR's codec works in its lent state block (radioCoreTestModes): never, or the two would
+// write over each other (main's lend has no give-back: the vocoder rebuilds its state at its next call, so the radio
+// core must not call it until D-STAR has stopped)
+static uint32_t voc_clashes;
+#define VOC_CLASH()	do { if (radio_dstar_running()) voc_clashes++; } while (0)
+#else
+#define VOC_CLASH()	do { } while (0)
+#endif
+// Each block the encoder is given, to a test that looks (a Fusion start or end tone, which the vocoder is the only
+// place to see: the fake encodes nothing a receiver could read back)
+static void (*v_encode_hook)(const int16_t *pcm);
+static void v_encode(const int16_t *pcm, uint8_t *bits)
+{
+	if (v_encode_hook != NULL) {
+		v_encode_hook(pcm);
+	}
+	VOC_CLASH();
+	memset(bits, 0, VOCODER_BITS);
+}
 // Each frame the decoder is given, to a test that looks (the NXDN voice path's check)
 static void (*v_decode_hook)(const uint8_t *bits);
 static void v_decode(const uint8_t *bits, int16_t *pcm)
 {
+	VOC_CLASH();
 	if (v_decode_hook != NULL) {
 		v_decode_hook(bits);
 	}
@@ -518,6 +543,74 @@ static bool far_on_air(void) { return false; }
 #define FAKE_MODEM_VOICE	0
 #endif
 
+#if CONFIG_FM_FLAT
+// ---- fake flat FM paths (hal_audio_tap.h), for D-STAR and Fusion: what the transmit interrupt pulls is collected, and
+// the receive ring hands it back when a test plays it in (flat.loop), 8 samples a millisecond as the board's would ----
+#define FLAT_MAX	(8000u * 8u)	// 8 s
+static struct {
+	int16_t buf[FLAT_MAX];
+	uint32_t captured, rx_pos, rx_avail;
+	uint32_t ms;		// since the last transmit interrupt (one a 32 ms half, 256 samples)
+	audio_tap_pull_t pull;
+	bool rx_on, loop;
+} flat;
+static bool f_inject(audio_tap_pull_t pull, audio_tap_mode_t mode)
+{
+	if (pull != NULL && mode != AUDIO_TAP_FLAT) {
+		return false;
+	}
+	flat.pull = pull;
+	return true;
+}
+// Refused while on already, as the board's is (its flat receive owns the ring)
+static bool f_rx_start(void)
+{
+	if (flat.rx_on) {
+		return false;
+	}
+	flat.rx_on = true;
+	return true;
+}
+static void f_rx_stop(void) { flat.rx_on = false; }
+static uint16_t f_rx_read(int16_t *out, uint16_t max)
+{
+	uint32_t end = flat.rx_avail < flat.captured ? flat.rx_avail : flat.captured;
+	uint32_t n = end > flat.rx_pos ? end - flat.rx_pos : 0;
+	if (!flat.rx_on || !flat.loop) {
+		return 0;
+	}
+	if (n > max) {
+		n = max;
+	}
+	memcpy(out, &flat.buf[flat.rx_pos], n * sizeof(int16_t));
+	flat.rx_pos += n;
+	return (uint16_t)n;
+}
+static audio_tap_flat_cal_t flat_cal_v = { .tx_1khz = 9000, .tx_latency_ms = 64 };
+static const audio_tap_flat_cal_t *f_cal(void) { return &flat_cal_v; }
+static const hal_audio_tap_t fake_tap = {
+	.caps = AUDIO_TAP_FM_RX_RAW | AUDIO_TAP_FM_TX_FLAT, .fm_tx_inject = f_inject, .fm_rx_flat_rate_hz = 8000,
+	.fm_rx_flat_start = f_rx_start, .fm_rx_flat_read = f_rx_read, .fm_rx_flat_stop = f_rx_stop, .flat_cal = f_cal,
+};
+// run()'s 5 ms: the ring fills, and the transmit interrupt pulls its halves while a mode injects
+static void flat_step(void)
+{
+	flat.rx_avail += 40;
+	flat.ms += 5;
+	while (flat.ms >= 32) {
+		flat.ms -= 32;
+		if (flat.pull != NULL) {
+			int16_t half[256];
+			flat.pull(half, 256);
+			if (flat.captured + 256u <= FLAT_MAX) {
+				memcpy(&flat.buf[flat.captured], half, sizeof half);
+				flat.captured += 256u;
+			}
+		}
+	}
+}
+#endif
+
 board_t board = {
 	.name = "fake",
 	.hwopts = fake_hwopts,
@@ -543,6 +636,9 @@ board_t board = {
 	.dmr = &sim_modem,
 	.audio = &fake_audio,
 	.vocoder = &fake_vocoder,
+#if CONFIG_FM_FLAT
+	.audio_tap = &fake_tap,
+#endif
 #if CONFIG_AIR
 	.air = &fake_air0,
 #endif
@@ -757,7 +853,8 @@ bool codeplug_set_dmr_id(uint32_t id)
 	return true;
 }
 void codeplug_boot_text(char line1[CODEPLUG_NAME_LEN + 1], char line2[CODEPLUG_NAME_LEN + 1]) { line1[0] = line2[0] = 0; }
-void codeplug_radio_name(char out[CODEPLUG_NAME_LEN + 1]) { out[0] = 0; }
+static const char *radio_name = "";	// the station D-STAR and Fusion fall back to (test_mode_switch sets one)
+void codeplug_radio_name(char out[CODEPLUG_NAME_LEN + 1]) { strcpy(out, radio_name); }
 #if CONFIG_APRS_AFSK
 // APRS (radioCoreTestAprs): no APRS channel in the codeplug
 bool codeplug_aprs(uint8_t n, codeplug_aprs_t *out) { memset(out, 0, sizeof(*out)); return false; }
@@ -1235,6 +1332,17 @@ static void test_channel_step(void)
 	req(RREQ_ZONE, 7);			// no such zone
 	CHECK(sm.view.zone_index == 1);
 }
+
+#if CONFIG_DSTAR && CONFIG_YSF && defined(HAL_VOCODER_LEND_BYTES)
+// The feature list names D-STAR and Fusion in a build with them (radioCoreTestModes, the one that links build_info.c
+// with both on): the Codeplug Editor offers those channel kinds for a connected radio only by these tokens
+// (channel-modes.md 4). Without them a stored channel could be made neither while the radio was on the cable
+static void test_kind_features(void)
+{
+	CHECK(strstr(build_features_now(), "DSTAR,") != NULL);
+	CHECK(strstr(build_features_now(), "YSF,") != NULL);
+}
+#endif
 
 // A channel of a kind this build doesn't run (docs/spec/channel-modes.md 6): tuned in FM with the modem off, the squelch
 // never opens, PTT refused for the mode (before receive only), never a VFO copy, the next channel works as before
@@ -2089,6 +2197,9 @@ static void run(uint32_t ms)
 			air_step();
 #endif
 		}
+#if CONFIG_FM_FLAT
+		flat_step();
+#endif
 		if (aud.feed && aud.started && aud.cb != NULL && now % 20 == 0) {
 			static const int16_t mic[AUDIO_BLOCK_SAMPLES];
 			int16_t spk[AUDIO_BLOCK_SAMPLES];
@@ -3712,7 +3823,7 @@ static void test_dmr_voice_features(void)
 	req(RREQ_DMR_TARGET, (int32_t)(9995555u | (1u << 24)));
 	run(20);
 	CHECK(d->target_manual && d->target_id == 9995555 && d->target_private);
-	CHECK(strcmp(d->target_name, "QD9XYZ Robert Lo") == 0);
+	CHECK(strcmp(d->target_name, "QD9XYZ Robert Longname S") == 0);
 	first = sim.air_count;
 	tx_once();
 	air_lc(first, &l);
@@ -3753,7 +3864,7 @@ static void test_dmr_voice_features(void)
 		run(60);
 	}
 	CHECK(d->state == RDMR_RX && d->call.to_us && !d->call.group && d->call.emergency);
-	CHECK(strcmp(d->call.src_name, "QD9XYZ Robert Lo") == 0);
+	CHECK(strcmp(d->call.src_name, "QD9XYZ Robert Longname S") == 0);
 	burst_lc(lc, 2, true);
 	run(100);
 	CHECK(d->reply_active && d->target_private && d->target_id == 9995555);	// the reply window
@@ -4455,13 +4566,6 @@ static void test_ui_requests(void)
 	hear_call(true, 3100, 9997777, 2, 1, false);
 	CHECK(d->state == RDMR_RX_OTHER);
 	run(500);
-	req(RREQ_DMR_HEAR_ALL, 1);
-	req(RREQ_MONITOR, 1);
-	req(RREQ_MONITOR, 0);
-	CHECK(!d->hear_all_latch);		// the monitor key's press turned it off again
-	req(RREQ_MONITOR, 1);
-	req(RREQ_MONITOR, 0);
-	CHECK(d->hear_all && d->hear_all_latch);	// and on
 	req(RREQ_CH_STEP, 1);
 	req(RREQ_CH_STEP, -1);
 	run(50);
@@ -4532,6 +4636,10 @@ static void test_ui_requests(void)
 // requests go straight into the state machine here instead of through radio_task.c's queue ----
 
 uint32_t hal_millis(void) { return now; }
+#if CONFIG_YSF_VW
+// Fusion's VW timing counters read the microsecond clock (radio_ysf.c): the fake millisecond clock in microseconds
+uint32_t hal_micros(void) { return now * 1000u; }
+#endif
 void hal_delay_ms(uint32_t ms) { now += ms; }	// the PA sweep op's wait
 void radio_get_view(radio_view_t *v) { *v = sm.view; }
 uint32_t radio_view_serial(void) { return sm.serial; }
@@ -4801,6 +4909,25 @@ static void test_ui_dual(void)
 	CHECK(ui_svc_dual(pair, 0));		// a request saves the position
 	boot();
 	CHECK(!sm.view.vfo && sm.view.zone_index == 0 && sm.view.zone_pos == 0);
+#if CONFIG_P25
+	// A mode chosen for now keeps its kind across a hop. mode_request sets it, and a Fusion engine starts only on a
+	// channel whose kind is Fusion: without the kind, the pane came back as its mode with the codeplug's tag, and its
+	// PTT went out as FM
+	req(RREQ_MODE, RADIO_MODE_P25);
+	CHECK(sm.view.ch.mode == RADIO_MODE_P25 && sm.view.ch.kind == CODEPLUG_KIND_P25);
+	CHECK(ui_svc_dual(pair, 0));
+	for (int i = 0; i < 1000 && sm.dual_at != 1; i++) {
+		poll_for(RADIO_POLL_MS);
+	}
+	CHECK(sm.dual_at == 1);
+	for (int i = 0; i < 1000 && sm.dual_at != 0; i++) {
+		poll_for(RADIO_POLL_MS);
+	}
+	CHECK(sm.dual_at == 0 && sm.view.ch.mode == RADIO_MODE_P25 && sm.view.ch.kind == CODEPLUG_KIND_P25);
+	req(RREQ_MODE, RADIO_MODE_FM);
+	CHECK(sm.view.ch.kind == CODEPLUG_KIND_NONE && (sm.view.temp & RADIO_TEMP_MODE) == 0);
+	CHECK(ui_svc_dual(NULL, 0));
+#endif
 }
 
 // Two VFOs: dual watch gives each channel its own; each keeps its frequency, both come back at power on, and Copy to
@@ -6121,7 +6248,7 @@ static void test_ui_settings(void)
 	storage_job_poll();
 	CHECK(chans[1].mode == RADIO_MODE_DMR);
 	setup_codeplug();
-	char l1[17], l2[17];
+	char l1[CODEPLUG_NAME_LEN + 1], l2[CODEPLUG_NAME_LEN + 1];
 	ui_svc_boot_text(l1, l2);
 	CHECK(l1[0] == 0 && l2[0] == 0);
 	req(RREQ_CLEAR_TEMP, 0);
@@ -6953,7 +7080,11 @@ static void test_factory_reset(void)
 	CHECK(settings_flush());
 	n_ev = 0;
 	CHECK(ui_svc_factory_reset());
-	sim_flash_cut_after(452);	// the settings records (page 1: 192 + 4 bytes, page 0: 252 + 4, rounded up as the sizes are) go in, the native erase fails
+	// The cut goes after the settings records (the journal's too), so what fails is the native erase and not a
+	// settings write. Programmed bytes are the unit (sim_flash.h), and the length follows settings_t: 496 at its 456
+	// bytes, 504 when Fusion's destination callsign grew it to 464, 508 with its radio ID at 468
+	// (settings-store.md 2.1)
+	sim_flash_cut_after(508);
 	storage_job_poll();
 	sim_flash_power_on();
 	CHECK(n_ev == 1 && strstr(tr_en(last_ev.why), "native") != NULL);
@@ -8465,8 +8596,11 @@ static void test_p25_stored(void)
 	p25_view_text(buf, sizeof buf);
 	CHECK(strstr(buf, "p25.run.rx_tgid=0\n") != NULL);
 
-	// No mode change for now on a channel of a kind: its mode is the kind's
+	// A mode change on a channel of a kind is the temporary one every channel allows (channel-modes.md 6): FM while
+	// it stands, the P25 engine down, and the channel's own P25 back when it is cleared
 	req(RREQ_MODE, RADIO_MODE_FM);
+	CHECK(sm.view.ch.mode == RADIO_MODE_FM && !radio_p25_running() && (sm.view.temp & RADIO_TEMP_MODE));
+	req(RREQ_CLEAR_TEMP, 0);
 	CHECK(sm.view.ch.mode == RADIO_MODE_P25 && radio_p25_running() && !(sm.view.temp & RADIO_TEMP_MODE));
 	// Receive only from the tag: PTT refused as on any channel
 	chans[3].rx_only = true;
@@ -8516,18 +8650,27 @@ static void test_p25_stored(void)
 	run(20);
 	memset(&p25_saved, 0, sizeof p25_saved);
 	channel_t ed = sm.view.ch;
-	CHECK(ed.mode == RADIO_MODE_P25 && ed.kind == CODEPLUG_KIND_NONE);
-	CHECK(ui_svc_write_channel(6, &ed, 0));
+	CHECK(ed.mode == RADIO_MODE_P25 && ed.kind == CODEPLUG_KIND_P25);
+	// A channel of the kind carries its block: the plain write leaves a kinded record alone (there is no tag to write),
+	// so the editor's air form is the one that saves it
+	ui_air_conv_t conv0 = { .p25 = { 0x2B0, 0x2B1, P25_SQUELCH_SELECTIVE } };
+	CHECK(ui_svc_write_channel_air(6, &ed, 0, &conv0));
 	storage_job_poll();
 	CHECK(p25_saved.number == 6 && p25_saved.conv.rx_nac == 0x2B0 && p25_saved.conv.tx_nac == 0x2B1);
-	CHECK(p25_saved.conv.squelch == P25_SQUELCH_SELECTIVE && p25_saved.ch.contact == 3 && p25_saved.ch.dmo);
-	// No stored contact for the talk group: none (talk group 1); automatic talkaround, normal squelch
+	// A channel of the kind is saved as the editor's form sends it: its block and its record, not the radio's settings
+	// merged over them (that merge is the plain channel's, p25_save_now)
+	CHECK(p25_saved.conv.squelch == P25_SQUELCH_SELECTIVE && p25_saved.ch.contact == ed.contact &&
+	      p25_saved.ch.dmo == ed.dmo);
+	// The same channel with another block and another contact: the form's, both
 	s.tx_dst = 4242;
 	s.rx_tgid = 0;
 	s.talkaround = RADIO_P25_TA_AUTO;
 	radio_req_p25_settings(&s);
 	run(20);
-	CHECK(ui_svc_write_channel(6, &ed, 0));
+	ed.contact = 0;
+	ed.dmo = false;
+	ui_air_conv_t conv1 = { .p25 = { 0x2B0, 0x2B1, P25_SQUELCH_NORMAL } };
+	CHECK(ui_svc_write_channel_air(6, &ed, 0, &conv1));
 	storage_job_poll();
 	CHECK(p25_saved.ch.contact == 0 && !p25_saved.ch.dmo && p25_saved.conv.squelch == P25_SQUELCH_NORMAL);
 	p25_defaults();
@@ -8561,7 +8704,9 @@ static void test_p25_stored(void)
 	ed = sm.view.ch;
 	CHECK(ui_svc_write_channel_air(6, &ed, 0, &air));
 	storage_job_poll();
-	CHECK(p25_saved.number == 6 && p25_saved.conv.rx_nac == 0x3C3 && p25_saved.ch.contact == 3);
+	// The contact is the record's, as the editor's form sends the record: a channel of the kind is not rebuilt from
+	// the radio's settings
+	CHECK(p25_saved.number == 6 && p25_saved.conv.rx_nac == 0x3C3 && p25_saved.ch.contact == ed.contact);
 	// A write that is no P25 channel takes no block
 	ed = chans[1];
 	p25_saved.number = 0;
@@ -10291,8 +10436,11 @@ static void test_nxdn_stored(void)
 	nxdn_view_text(buf, sizeof buf);
 	CHECK(strstr(buf, "nxdn.run.rx_gid=65535\n") != NULL);
 
-	// No mode change for now on a channel of a kind: its mode is the kind's
+	// A mode change on a channel of a kind is the temporary one every channel allows (channel-modes.md 6): FM while
+	// it stands, the NXDN engine down, and the channel's own NXDN back when it is cleared
 	req(RREQ_MODE, RADIO_MODE_FM);
+	CHECK(sm.view.ch.mode == RADIO_MODE_FM && !radio_nxdn_running() && (sm.view.temp & RADIO_TEMP_MODE));
+	req(RREQ_CLEAR_TEMP, 0);
 	CHECK(sm.view.ch.mode == RADIO_MODE_NXDN && radio_nxdn_running() && !(sm.view.temp & RADIO_TEMP_MODE));
 	// Receive only from the tag: PTT refused as on any channel
 	chans[3].rx_only = true;
@@ -10336,18 +10484,24 @@ static void test_nxdn_stored(void)
 	run(20);
 	memset(&nxdn_saved, 0, sizeof nxdn_saved);
 	channel_t ed = sm.view.ch;
-	CHECK(ed.mode == RADIO_MODE_NXDN && ed.kind == CODEPLUG_KIND_NONE);
-	CHECK(ui_svc_write_channel(6, &ed, 0));
+	CHECK(ed.mode == RADIO_MODE_NXDN && ed.kind == CODEPLUG_KIND_NXDN);
+	// A channel of the kind carries its block: the plain write leaves a kinded record alone, so the editor's air form
+	// is the one that saves it
+	ui_air_conv_t conv0 = { .nxdn = { false, 12, 13, NXDN_SQUELCH_SELECTIVE } };
+	CHECK(ui_svc_write_channel_air(6, &ed, 0, &conv0));
 	storage_job_poll();
 	CHECK(nxdn_saved.number == 6 && !nxdn_saved.conv.rate9600 && nxdn_saved.conv.rx_ran == 12 &&
 	      nxdn_saved.conv.tx_ran == 13);
-	CHECK(nxdn_saved.conv.squelch == NXDN_SQUELCH_SELECTIVE && nxdn_saved.ch.contact == 3);
+	// The contact is the record's, as the editor's form sends the record
+	CHECK(nxdn_saved.conv.squelch == NXDN_SQUELCH_SELECTIVE && nxdn_saved.ch.contact == ed.contact);
 	// No stored contact for the group: none (group 1); RAN squelch
 	s.tx_dst = 4242;
 	s.rx_gid = 0;
 	radio_req_nxdn_settings(&s);
 	run(20);
-	CHECK(ui_svc_write_channel(6, &ed, 0));
+	ed.contact = 0;
+	ui_air_conv_t conv1 = { .nxdn = { false, 12, 13, NXDN_SQUELCH_RAN } };
+	CHECK(ui_svc_write_channel_air(6, &ed, 0, &conv1));
 	storage_job_poll();
 	CHECK(nxdn_saved.ch.contact == 0 && nxdn_saved.conv.squelch == NXDN_SQUELCH_RAN);
 	nxdn_defaults();
@@ -12693,9 +12847,9 @@ bool m17_chan_store(uint16_t number, const channel_t *ch, const m17_chan_t *m)
 	return true;
 }
 
-bool m17_callsign_load(const char *radio_name, char out[M17_CP_CALL_LEN])
+bool m17_callsign_load(const char *rname, char out[M17_CP_CALL_LEN])
 {
-	strcpy(m17_name_seen, radio_name);
+	strcpy(m17_name_seen, rname);
 	memcpy(out, m17_record_call, M17_CP_CALL_LEN);
 	return out[0] != '\0';
 }
@@ -12706,11 +12860,11 @@ bool m17_callsign_stored(char out[M17_CP_CALL_LEN])
 	return out[0] != '\0';
 }
 
-bool m17_callsign_pick(const uint8_t *b, int len, const char *radio_name, char out[M17_CP_CALL_LEN])
+bool m17_callsign_pick(const uint8_t *b, int len, const char *rname, char out[M17_CP_CALL_LEN])
 {
 	(void)b;
 	(void)len;
-	return m17_callsign_load(radio_name, out);
+	return m17_callsign_load(rname, out);
 }
 
 bool m17_callsign_store(const char *text)
@@ -13446,6 +13600,447 @@ static void test_detour(void)
 	sim_flash_free();
 }
 #endif
+
+#endif
+#if CONFIG_DSTAR && CONFIG_YSF && defined(HAL_VOCODER_LEND_BYTES)
+// ---- Mode switches (radioCoreTestModes): DMR, D-STAR, Fusion and FM back and forth through the real radio core, with
+// the modes' real engines and codecs on the fake flat paths. The loans are checked at every step: the mode area
+// (radio_mode_ram.h), held by the one of D-STAR and Fusion that runs and by nobody otherwise, with D-STAR's codec state
+// and Fusion's VW state in it; and the DMR vocoder's state block (main's hal_vocoder_t.lend, 7 KB here as on the
+// HR_C7000), which D-STAR's codec works in while D-STAR runs. Main's lend has no give-back, so the guard is that the
+// vocoder is never called while D-STAR holds it (voc_clashes), that D-STAR borrows it at each start, and that DMR and
+// Fusion (which use the vocoder itself) work after it. After each switch the mode that runs is made to work: DMR hears
+// a call, FM opens and keys, and D-STAR and Fusion send an over and hear it back through the receive path. The fork's
+// test also swept the spectrum scope between them; the scope is not in this tree ----
+enum { M_DMR, M_DSTAR, M_YSF, M_FM };
+#define POS_FM		0	// zone "Local": channel 1
+#define POS_DSTAR	2	// channel 3
+#define POS_DMR		3	// channel 4
+#define POS_YSF		4	// channel 5
+
+static uint32_t dstar_overs(void)
+{
+	radio_dstar_stats_t s;
+	radio_dstar_stats(&s);
+	return s.rx_overs;
+}
+
+static uint32_t ysf_overs(void)
+{
+	radio_ysf_stats_t s;
+	radio_ysf_stats(&s);
+	return s.rx_overs;
+}
+
+// Who holds what while each mode runs
+static void check_loans(int m, int line)
+{
+	bool dstar = m == M_DSTAR, ysf = m == M_YSF;
+	radio_mode_ram_owner_t want = dstar ? RADIO_MODE_RAM_DSTAR : ysf ? RADIO_MODE_RAM_YSF : RADIO_MODE_RAM_FREE;
+	int f = failures;
+	CHECK(radio_mode_ram_owner() == want);
+	CHECK(voc_clashes == 0);
+	CHECK(radio_dstar_running() == dstar && sm.view.dstar.on == dstar);
+	CHECK(radio_ysf_running() == ysf && sm.view.ysf.on == ysf);
+	CHECK(!dstar || sm.view.dstar.voice_off == RDSTAR_VOICE_OK);	// the codec bound to the lent block
+	CHECK(flat.rx_on == (dstar || ysf));
+	CHECK(flat.pull == NULL);
+	if (failures != f) {
+		printf("  (loans for mode %d, from line %d)\n", m, line);
+	}
+}
+
+// One over on the channel, then what went out played back into the receive path
+static void loop_over(void)
+{
+	flat.captured = flat.rx_pos = 0;
+	req(RREQ_PTT, 1);
+	CHECK(sm.view.state == RS_TX && hw.tx_hz == sm.view.ch.tx_hz && flat.pull != NULL);
+	run(1000);
+	req(RREQ_PTT, 0);
+	run(1500);
+	CHECK(sm.view.state == RS_IDLE && flat.pull == NULL && flat.captured > 8000u);
+	flat.rx_pos = flat.rx_avail = 0;
+	flat.loop = true;
+	run(flat.captured / 8u + 1500u);
+	flat.loop = false;
+}
+
+static void use_mode(int m, int line)
+{
+	int f = failures;
+	switch (m) {
+	case M_DMR: {
+		req(RREQ_ZONE_POS, POS_DMR);
+		run(100);
+		check_loans(m, line);
+		CHECK(hw_mode == RADIO_MODE_DMR && sm.dmr_running && sm.view.dmr.codec);
+		hear_call(true, 201, 9991234, 2, 1, true);
+		CHECK(sm.view.dmr.last.src == 9991234 && sm.view.state == RS_IDLE);
+		break;
+	}
+	case M_FM:
+		req(RREQ_ZONE_POS, POS_FM);
+		run(100);
+		check_loans(m, line);
+		CHECK(hw_mode == RADIO_MODE_FM && hw.rx_hz == 146520000u);
+		rx_signal(10, true);
+		run(50);
+		CHECK(sm.view.state == RS_RX && hw.audio);
+		rx_signal(120, true);
+		run(500);
+		req(RREQ_PTT, 1);
+		CHECK(sm.view.state == RS_TX && hw.tx_hz == 146520000u);
+		req(RREQ_PTT, 0);
+		run(100);
+		CHECK(sm.view.state == RS_IDLE);
+		break;
+	case M_DSTAR: {
+		uint32_t lent = lends;
+		req(RREQ_ZONE_POS, POS_DSTAR);
+		run(100);
+		check_loans(m, line);
+		CHECK(lends == lent + 1);	// borrowed afresh at the start, whatever ran before
+		uint32_t heard = dstar_overs();
+		loop_over();
+		CHECK(dstar_overs() > heard && sm.view.dstar.heard && strcmp(sm.view.dstar.my, "Q1RAD") == 0);
+		check_loans(m, line);
+		break;
+	}
+	case M_YSF: {
+		req(RREQ_ZONE_POS, POS_YSF);
+		run(100);
+		check_loans(m, line);
+		CHECK(sm.view.ysf.codec && sm.view.ysf.fault == RYSF_OK && !sm.view.ysf.no_call);
+		uint32_t heard = ysf_overs();
+		loop_over();
+		CHECK(ysf_overs() > heard && sm.view.ysf.heard && strcmp(sm.view.ysf.src, "Q1RAD") == 0);
+		check_loans(m, line);
+		break;
+	}
+	}
+	if (failures != f) {
+		printf("  (in mode %d, from line %d)\n", m, line);
+	}
+}
+
+// PTT pressed again while the last D-STAR or Fusion over still sends its queued voice and end after the release (the
+// core stays in RS_TX until the module is done). Refused (here the TX inhibit set in between): the refusal shows, and
+// the transmitter is unkeyed and stays so through the release. Allowed: a fresh over on air, ended by its own release.
+// A refusal there once left the transmitter keyed with the state idle, so no time-out ever ended it
+static void dv_repress(int pos)
+{
+	req(RREQ_ZONE_POS, pos);
+	run(100);
+	radio_settings_t set = sm.set;
+	for (int refused = 1; refused >= 0; refused--) {
+		set.tx_inhibit = false;
+		radio_sm_set_settings(&sm, &set, now);
+		req(RREQ_PTT, 1);
+		CHECK(sm.view.state == RS_TX && hw.keyed && flat.pull != NULL);
+		run(600);
+		req(RREQ_PTT, 0);
+		run(40);
+		CHECK(sm.view.state == RS_TX && hw.keyed);	// still sending what was queued
+		if (refused) {
+			set.tx_inhibit = true;
+			radio_sm_set_settings(&sm, &set, now);
+		}
+		req(RREQ_PTT, 1);
+		if (refused) {
+			CHECK(sm.view.state == RS_TX_DENIED && sm.view.tx_deny == TXDENY_INHIBIT);
+			CHECK(!hw.keyed && flat.pull == NULL);
+			run(3000);
+			CHECK(!hw.keyed && flat.pull == NULL);
+		} else {
+			CHECK(sm.view.state == RS_TX && hw.keyed && flat.pull != NULL);
+			run(600);
+			CHECK(sm.view.state == RS_TX && hw.keyed && flat.pull != NULL);
+		}
+		req(RREQ_PTT, 0);
+		run(1500);
+		CHECK(sm.view.state == RS_IDLE && !hw.keyed && flat.pull == NULL);
+	}
+	set.tx_inhibit = false;
+	radio_sm_set_settings(&sm, &set, now);
+}
+
+// Fusion's start and end tones as the over's own frames (radio_sm.c ysf_tone, radio_ysf.c tx_block): the encoder is
+// given the tone instead of the microphone, from the over's first blocks for the start and from the blocks after PTT
+// release for the end. The fake vocoder's output carries nothing a receiver could read, so the check is on what it is
+// given: a tone block has energy, the test microphone's silence has none
+static uint32_t enc_blocks, enc_loud;
+static int16_t enc_peak;
+static void v_encode_look(const int16_t *pcm)
+{
+	enc_blocks++;
+	int32_t peak = 0;
+	for (int i = 0; i < AUDIO_BLOCK_SAMPLES; i++) {
+		int32_t a = pcm[i] < 0 ? -pcm[i] : pcm[i];
+		peak = a > peak ? a : peak;
+	}
+	if (peak > 1000) {
+		enc_loud++;
+	}
+	enc_peak = peak > enc_peak ? (int16_t)peak : enc_peak;
+}
+
+static void test_ysf_tones(void)
+{
+	// A Fusion channel of its own in zone Local's free position (channel 3), so the zone's own rows stay as the other
+	// tests leave them
+	setup_codeplug();
+	add(3, "C4FM simp", 145600000, RADIO_MODE_FM, false, CODEPLUG_POWER_DEFAULT);
+	chans[3].kind = CODEPLUG_KIND_YSF;
+	radio_name = "Q1RAD";
+	codec_present = true;
+	start();
+	aud.feed = true;
+	radio_settings_t set = sm.set;
+	set.sig_fm[SIG_EV_BEGIN] = SIG_OUT_AIR;		// a Fusion channel reads the FM row (sig_out)
+	set.sig_fm[SIG_EV_END] = SIG_OUT_AIR;
+	memset(set.sig_hz, 0, sizeof set.sig_hz);
+	memset(set.sig_ms, 0, sizeof set.sig_ms);
+	set.sig_hz[SIG_EV_BEGIN][0] = 1000;
+	set.sig_ms[SIG_EV_BEGIN][0] = 20;		// 200 ms
+	set.sig_hz[SIG_EV_END][0] = 800;
+	set.sig_ms[SIG_EV_END][0] = 10;			// 100 ms
+	radio_sm_set_settings(&sm, &set, now);
+
+	req(RREQ_ZONE_POS, 2);				// zone position 2: channel 3, the Fusion one
+	run(100);
+	CHECK(radio_ysf_running() && sm.view.ch.mode == RADIO_MODE_YSF);
+
+	v_encode_hook = v_encode_look;
+	enc_blocks = enc_loud = 0;
+	enc_peak = 0;
+	req(RREQ_PTT, 1);
+	run(300);					// the 200 ms chain plays out inside it
+	CHECK(sm.view.state == RS_TX);
+	CHECK(enc_loud >= 8 && enc_loud <= 12);		// ten blocks of it, the guard in sig_chain aside
+	CHECK(enc_peak > 1000);				// a tone, not the test microphone's silence
+	run(600);					// past it: the microphone again, whose silence is not a tone
+	CHECK(enc_loud <= 12);				// the chain ended, nothing else was a tone
+
+	// PTT let go: the end tone's blocks are encoded after the release, where this used to stop encoding entirely
+	enc_blocks = enc_loud = 0;
+	req(RREQ_PTT, 0);
+	run(400);
+	CHECK(enc_loud >= 4);				// 100 ms is five blocks
+	CHECK(enc_loud <= 6);				// and only its own length
+	run(2000);
+	CHECK(sm.view.state == RS_IDLE && !hw.keyed && flat.pull == NULL);
+	v_encode_hook = NULL;
+
+	// A channel that allows no beeps sends neither
+	chans[3].no_beep = true;
+	req(RREQ_RELOAD, 0);
+	run(200);
+	v_encode_hook = v_encode_look;
+	enc_blocks = enc_loud = 0;
+	req(RREQ_PTT, 1);
+	run(600);
+	CHECK(enc_loud == 0);				// a no-beep channel sends no start tone
+	req(RREQ_PTT, 0);
+	run(1500);
+	CHECK(sm.view.state == RS_IDLE);
+	v_encode_hook = NULL;
+
+	chans[3].no_beep = false;
+	req(RREQ_RELOAD, 0);
+	run(200);
+
+	// The speaker copy, which had none before: a start row set to the speaker plays a beep as the transmitter keys.
+	// beep_play counts the pattern, so the check needs the beep engine's stream (this test's fake audio is that one)
+	set.sig_fm[SIG_EV_BEGIN] = SIG_OUT_LOCAL;
+	radio_sm_set_settings(&sm, &set, now);
+	beep_stats_t b0, b1;
+	beep_get_stats(&b0);
+	req(RREQ_PTT, 1);
+	run(200);
+	beep_get_stats(&b1);
+	CHECK(b1.played == b0.played + 1);		// one pattern at PTT, from the start row's chain
+	req(RREQ_PTT, 0);
+	run(1500);
+
+	// And the talk permit's own tone at the row's default, with the switch on
+	set.sig_fm[SIG_EV_BEGIN] = SIG_OUT_DEFAULT;
+	set.talk_permit = true;
+	radio_sm_set_settings(&sm, &set, now);
+	beep_get_stats(&b0);
+	req(RREQ_PTT, 1);
+	run(200);
+	beep_get_stats(&b1);
+	CHECK(b1.played == b0.played + 1);		// the talk permit beep
+	req(RREQ_PTT, 0);
+	run(1500);
+	// The switch off: nothing
+	set.talk_permit = false;
+	radio_sm_set_settings(&sm, &set, now);
+	beep_get_stats(&b0);
+	req(RREQ_PTT, 1);
+	run(200);
+	beep_get_stats(&b1);
+	CHECK(b1.played == b0.played);			// off: no beep
+	req(RREQ_PTT, 0);
+	run(1500);
+
+	// The Room tile and the DG-ID write the channel's record and ask for a reload; the channel must still be the
+	// Fusion one after it. The reload re-reads the record and load_channel makes the mode from its kind, so a kind
+	// lost on the way leaves the radio on plain FM (the report this guards: typing a room switched the channel to FM).
+	// This harness's channels are plain arrays with no codeplug tag and codeplug_set_channel keeps only the record, so
+	// the write reports that it could not keep the tag: refused, not a crash, and the view keeps the destination
+	CHECK(sm.view.ch.mode == RADIO_MODE_YSF && radio_ysf_running());
+	CHECK(!ui_svc_ysf_dest("GB7AB"));			// no tag can be written here: refused, not a crash
+	req(RREQ_RELOAD, 0);
+	run(200);
+	CHECK(sm.view.ch.mode == RADIO_MODE_YSF);		// still Fusion
+	CHECK(radio_ysf_running());
+
+	// A mode chosen for now and undone: the channel's kind comes back with its mode. It is the third thing a
+	// temporary mode change touches (mode_request sets it, clear_temporary restores it), and a channel left kindless
+	// read as C4FM on every screen while its record could not be written: the Room tile said "pick a Fusion channel"
+	// on a Fusion channel (the report this guards)
+	CHECK(sm.view.ch.kind == CODEPLUG_KIND_YSF);
+	req(RREQ_MODE, RADIO_MODE_FM);				// the Mode tile: FM for now
+	run(200);
+	CHECK(sm.view.ch.mode == RADIO_MODE_FM && sm.view.ch.kind == CODEPLUG_KIND_NONE);
+	CHECK((sm.view.temp & RADIO_TEMP_MODE) != 0);
+	req(RREQ_MODE, RADIO_MODE_YSF);				// and back
+	run(200);
+	CHECK(sm.view.ch.mode == RADIO_MODE_YSF && sm.view.ch.kind == CODEPLUG_KIND_YSF);
+	req(RREQ_MODE, RADIO_MODE_FM);
+	run(200);
+	req(RREQ_CLEAR_TEMP, 0);				// BACK on Home: the channel's own settings
+	run(200);
+	CHECK(sm.view.ch.mode == RADIO_MODE_YSF && sm.view.ch.kind == CODEPLUG_KIND_YSF);
+	CHECK(!sm.view.temporary && radio_ysf_running());
+
+	// Saving while a mode is in force for now: the record takes the mode shown, kind and all, so the channel stays the
+	// mode the user is on. Taking only the mode left the record a Fusion one, and clearing the temporary change put the
+	// channel back to C4FM right after the save (the report: long-save on another mode, and it returns to YSF)
+	req(RREQ_MODE, RADIO_MODE_FM);
+	run(200);
+	CHECK(sm.view.ch.mode == RADIO_MODE_FM && sm.view.ch.kind == CODEPLUG_KIND_NONE);
+	CHECK(ui_svc_save_channel());
+	storage_job_poll();
+	CHECK(chans[3].mode == RADIO_MODE_FM && chans[3].kind == CODEPLUG_KIND_NONE);
+	run(200);						// the core re-reads the channel
+	CHECK(sm.view.ch.mode == RADIO_MODE_FM && sm.view.ch.kind == CODEPLUG_KIND_NONE);
+	CHECK(!sm.view.temporary && !radio_ysf_running());
+
+	// Back to Fusion for the rest of this test: the record is a Fusion one again (the walk back through the Mode tile)
+	chans[3].kind = CODEPLUG_KIND_YSF;
+	req(RREQ_RELOAD, 0);
+	run(200);
+	req(RREQ_MODE, RADIO_MODE_YSF);
+	run(200);
+
+	radio_name = "";
+	codec_present = false;
+	aud.feed = false;
+	radio_sm_set_settings(&sm, &sm.set, now);
+}
+
+// A DMR channel whose record says 25 kHz: the view and the receiver both use 12.5 kHz, the only width the modem
+// decodes. At 25 the radio heard a repeater's signal at full strength and decoded nothing from it, so it never saw the
+// repeater and refused every PTT ("no_repeater"): a channel switched to DMR by the Mode tile and saved kept its FM
+// width. P25 and NXDN normalise the width in their own take(); this is DMR's
+static void test_dmr_width(void)
+{
+	setup_codeplug();
+	start();
+	req(RREQ_ZONE_POS, 3);				// zone Local position 3: channel 4, the DMR one
+	run(100);
+	CHECK(sm.view.ch.mode == RADIO_MODE_DMR && hw.rx_bw == RADIO_BW_12K5);
+	chans[4].bw = RADIO_BW_25K;
+	req(RREQ_RELOAD, 0);
+	run(100);
+	CHECK(sm.view.ch.mode == RADIO_MODE_DMR && sm.view.ch.bw == RADIO_BW_12K5);
+	CHECK(hw.rx_bw == RADIO_BW_12K5);		// the record's width is not what the modem gets
+	// The transmitter takes the view's width as well (dmr_ptt_down keys with ch->bw, the data path too), so the
+	// normalised value is what both ask for
+	chans[4].bw = RADIO_BW_25K;
+	req(RREQ_RELOAD, 0);
+	run(100);
+	CHECK(sm.view.ch.bw == RADIO_BW_12K5);
+}
+
+// A reference trim stepped during a D-STAR or Fusion over: the retune waits for the over's end (retune_pending), and
+// that tune starts the mode again before the module goes back to receive. The receiver must be its own still: the
+// module once started the board's flat receive a second time there, took the board's refusal as its answer and read
+// nothing more, Fusion then refusing PTT for a fault it did not have
+static void dv_retune_tail(int pos, int m)
+{
+	req(RREQ_ZONE_POS, pos);
+	run(100);
+	req(RREQ_PTT, 1);
+	CHECK(sm.view.state == RS_TX);
+	req(RREQ_RETUNE, 0);
+	run(RADIO_RETUNE_SETTLE_MS + 200);
+	CHECK(sm.view.state == RS_TX && sm.retune_pending);
+	req(RREQ_PTT, 0);
+	run(1500);
+	CHECK(sm.view.state == RS_IDLE && !sm.retune_pending && flat.rx_on && !hw.keyed);
+	CHECK(m == M_DSTAR ? sm.view.dstar.fault == RDSTAR_OK : sm.view.ysf.fault == RYSF_OK);
+	use_mode(m, __LINE__);		// an over sent and heard back through the receiver
+}
+
+static void test_mode_switch(void)
+{
+	// One area, the size of the larger of what the two modes keep there: D-STAR's engine and codec state, Fusion's
+	// engine and VW state
+	size_t big = sizeof(radio_dstar_area_t) > sizeof(radio_ysf_area_t) ? sizeof(radio_dstar_area_t) :
+		sizeof(radio_ysf_area_t);
+	CHECK(radio_mode_ram_size() >= big && radio_mode_ram_size() < big + 8);
+	// The codec's working memory fits the 7 KB the vocoder lends, which the whole codec no longer does
+	CHECK(sizeof(dstar_codec_scratch_t) <= HAL_VOCODER_LEND_BYTES && sizeof(dstar_codec_t) +
+	      sizeof(dstar_codec_scratch_t) > HAL_VOCODER_LEND_BYTES);
+	setup_codeplug();
+	add(3, "DV simplex", 145375000, RADIO_MODE_FM, false, CODEPLUG_POWER_DEFAULT);
+	chans[3].kind = CODEPLUG_KIND_DSTAR;
+	add(5, "C4FM simplex", 145600000, RADIO_MODE_FM, false, CODEPLUG_POWER_DEFAULT);
+	chans[5].kind = CODEPLUG_KIND_YSF;
+	radio_name = "Q1RAD";
+	codec_present = true;
+	voc_clashes = 0;
+	start();
+	aud.feed = true;
+	check_loans(M_FM, __LINE__);
+	static const int seq[] = {
+		M_DMR, M_DSTAR, M_YSF, M_FM, M_DSTAR, M_YSF, M_DSTAR, M_DMR, M_YSF, M_DSTAR,
+		M_FM, M_YSF, M_DMR, M_YSF, M_DSTAR, M_DMR, M_DSTAR, M_FM,
+	};
+	for (unsigned i = 0; i < sizeof seq / sizeof seq[0]; i++) {
+		use_mode(seq[i], __LINE__);
+	}
+	// A take out of turn is refused, never granted by stealing: Fusion asks while D-STAR holds the area
+	use_mode(M_DSTAR, __LINE__);
+	CHECK(radio_mode_ram_take(RADIO_MODE_RAM_YSF, 1) == NULL && radio_mode_ram_owner() == RADIO_MODE_RAM_DSTAR);
+	radio_mode_ram_give(RADIO_MODE_RAM_YSF);	// not its to give: nothing
+	CHECK(radio_mode_ram_owner() == RADIO_MODE_RAM_DSTAR);
+	use_mode(M_FM, __LINE__);
+	// No block to lend (a vocoder that can't now): D-STAR runs without voice, says so, and DMR still works after
+	lend_refuse = true;
+	req(RREQ_ZONE_POS, POS_DSTAR);
+	run(100);
+	CHECK(radio_dstar_running() && sm.view.dstar.voice_off == RDSTAR_VOICE_NO_RAM);
+	lend_refuse = false;
+	use_mode(M_DMR, __LINE__);
+	dv_repress(POS_DSTAR);
+	check_loans(M_DSTAR, __LINE__);
+	dv_repress(POS_YSF);
+	check_loans(M_YSF, __LINE__);
+	dv_retune_tail(POS_DSTAR, M_DSTAR);
+	dv_retune_tail(POS_YSF, M_YSF);
+	use_mode(M_FM, __LINE__);
+	test_ysf_tones();		// its own board: one Fusion channel and the tone chains
+	test_dmr_width();
+	printf("# mode switches: %u lends to D-STAR, no vocoder call during one\n", (unsigned)lends);
+	radio_name = "";
+	codec_present = false;
+	aud.feed = false;
+}
 #endif
 
 int main(void)
@@ -13481,6 +14076,9 @@ int main(void)
 	test_squelch();
 	test_squelch_step();
 	test_squelch_voice_peak();
+#if CONFIG_DSTAR && CONFIG_YSF && defined(HAL_VOCODER_LEND_BYTES)
+	test_kind_features();
+#endif
 	test_parked_kind();
 	test_tx();
 	test_deny_flash_then_tx();
@@ -13614,6 +14212,9 @@ int main(void)
 	test_m17_talk_to_dual_vfos();
 #endif
 	test_m17_talk_to_context();
+#endif
+#if CONFIG_DSTAR && CONFIG_YSF && defined(HAL_VOCODER_LEND_BYTES)
+	test_mode_switch();	// first of the last: it runs the audio stream and the modes' engines
 #endif
 	test_dmr_data_glue();	// (last: the data service's state carries over)
 	test_factory_reset();

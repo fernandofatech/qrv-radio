@@ -181,7 +181,7 @@ static uint8_t tuned_pane(const radio_view_t *v)
 }
 
 // The mode a channel runs in: a stored channel of a kind keeps DMR in its record (channel-modes.md 2), its kind's mode
-// is the one shown. Tier III and AES channels run on their record's DMR
+// is the one shown. Tier III and AES run on the record's DMR; D-STAR runs as narrow FM, its module taking over
 static uint8_t shown_mode(const channel_t *c)
 {
 	if (!codeplug_kind_built(c->kind))
@@ -194,7 +194,11 @@ static uint8_t shown_mode(const channel_t *c)
 		return RADIO_MODE_NXDN;
 	case CODEPLUG_KIND_M17:
 		return RADIO_MODE_M17;
-	default:
+	case CODEPLUG_KIND_YSF:
+		return RADIO_MODE_YSF;
+	case CODEPLUG_KIND_DSTAR:
+		return RADIO_MODE_FM;
+	default:	// no kind, DMR, its Tier III and AES kinds: the record's own mode
 		return c->mode;
 	}
 }
@@ -231,10 +235,13 @@ static void pane_fill(uint8_t i)
 	if (radio_listen_band(tmp_ch.rx_hz))
 		tmp_ch.mode = RADIO_MODE_FM;	// the radio core receives FM (or AM) there, whatever the record says
 	p->mode = shown_mode(&tmp_ch);
+	p->kind = tmp_ch.kind;
 	p->am = p->mode == RADIO_MODE_FM && radio_am_channel(&tmp_ch);	// as the receiver hears it (Home's mode word)
 	p->rx_hz = tmp_ch.rx_hz;
-	if (p->mode == RADIO_MODE_P25 || p->mode == RADIO_MODE_NXDN)
-		return;	// no tone or slot: the engine's own squelch (the channel's settings say which)
+	// A mode's engine opens its own squelch: no tone or slot to show. D-STAR runs as FM, so its kind says so
+	if (p->mode == RADIO_MODE_P25 || p->mode == RADIO_MODE_NXDN || p->mode == RADIO_MODE_YSF ||
+	    p->kind == CODEPLUG_KIND_DSTAR)
+		return;
 	sbuf_t b;
 	sb_init(&b, p->detail, sizeof p->detail);
 	if (p->am) {
@@ -1393,7 +1400,8 @@ static void pick_item(uint16_t i, ui_item_t *it)
 	sb_freq(&b, tmp_ch.rx_hz);
 	sb_chr(&b, ' ');
 	uint8_t mode = shown_mode(&tmp_ch);
-	sb_str(&b, mode == RADIO_MODE_FM && radio_am_channel(&tmp_ch) ? "AM" : ui_mode_name(mode));
+	sb_str(&b, tmp_ch.kind != CODEPLUG_KIND_NONE ? codeplug_kind_name(tmp_ch.kind) :
+		mode == RADIO_MODE_FM && radio_am_channel(&tmp_ch) ? "AM" : ui_mode_name(mode));
 	sb_str(&b, TEXT_ALT_NEXT);
 	sb_freq(&b, tmp_ch.rx_hz);
 	sb_str(&b, TEXT_ALT_CLOSE);

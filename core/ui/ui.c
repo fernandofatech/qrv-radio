@@ -39,10 +39,21 @@
 // lookup adds 48 bytes under every fill. 516 words (2064 bytes) leave the 208 byte port overhead, the 128 byte margin and 8 bytes.
 // Every word here is RAM on all radios: raise it only by what the check shows
 #ifndef UI_TASK_STACK_WORDS		// a board may set more (board.mk) for a deeper chain on its platform
-#define UI_TASK_STACK_WORDS	516
+#define UI_TASK_STACK_WORDS	620	// 580 was 80 short once APRS gained its position panel (make stack-check); 160 B spare
 #endif
 
-#define SPLASH_MS		1000
+// The splash's own wait, in ms: config/features.mk CONFIG_SPLASH_MS, which a board raises when its start-up needs
+// longer than the default before the first screen is right (a board whose chip has long datasheet waits sets 2.5 s).
+// The splash is up before the radio
+// core is, so this is also the time in which keys are dropped rather than acted on
+#ifndef CONFIG_SPLASH_MS
+#define CONFIG_SPLASH_MS	1000
+#endif
+#define SPLASH_MS		CONFIG_SPLASH_MS
+// The longest the splash waits for the radio core: a core that never reports ready (no radio task, a board that refused
+// its start) then still lets the UI open. Well past the slowest start-up measured on a board with a HR_C6000 and an
+// AT1846S, whose init alone is 372 ms of datasheet waits
+#define SPLASH_MAX_MS		8000
 #define SPLASH_POLL_MS		20
 #define FRAME_MIN_MS		50	// at most 20 redraws a second
 // Keys still waiting put a redraw off, so a burst of keys costs one: a changed list repaints most of a large panel
@@ -172,7 +183,7 @@ static void ui_task(void *arg)
 	char line1_keep[CODEPLUG_NAME_LEN + 1] = "", line2_keep[CODEPLUG_NAME_LEN + 1] = "";
 	if (have_fb) {
 		ui_layout_init();
-		char line1[17], line2[17];
+		char line1[CODEPLUG_NAME_LEN + 1], line2[CODEPLUG_NAME_LEN + 1];
 		ui_svc_boot_text(line1, line2);
 		memcpy(line1_keep, line1, sizeof line1_keep);
 		memcpy(line2_keep, line2, sizeof line2_keep);
@@ -185,34 +196,38 @@ static void ui_task(void *arg)
 	rested = hal_millis();
 	gfx_set_rest(ui_rest);
 	set_backlight(backlight_wake());
-#if CONFIG_UI_COLOR
-	if (have_fb) {
-		// The intro (ui_draw_intro): stars, then the call and name, with the fanfare once the first second is past
-		char ver[24];
-		snprintf(ver, sizeof ver, "%s", RFOUNDRY_RELEASE[0] != '\0' ? RFOUNDRY_RELEASE : RFOUNDRY_GIT);
-		const uint32_t t0 = hal_millis();
-		bool fanfare = false;
-		for (;;) {
+	// The splash stays up until the radio core has finished its first poll (radio_ready): the channel loaded, the board's
+	// mode set and the DMR modem started. Drawing the first screen before that showed the wrong channel on a slow board,
+	// and a PTT pressed then was refused as "DMR modem not running" until the mode was in. The minimum below keeps a fast
+	// board's splash visible long enough to read, and the bound covers a core that never reports ready (a board whose
+	// radio task cannot start): the UI then opens anyway rather than leaving the radio on the splash for good
+	const uint32_t t0 = hal_millis();
+	bool intro = have_fb && CONFIG_UI_COLOR;
+	bool fanfare = false;
+	char ver[24];
+	snprintf(ver, sizeof ver, "%s", RFOUNDRY_RELEASE[0] != '\0' ? RFOUNDRY_RELEASE : RFOUNDRY_GIT);
+	while ((uint32_t)(hal_millis() - t0) < (intro ? UI_INTRO_MS : SPLASH_MS) || !radio_ready()) {
+		if ((uint32_t)(hal_millis() - t0) >= SPLASH_MAX_MS) {
+			break;
+		}
+		if (intro) {
 			uint32_t ms = hal_millis() - t0;
-			if (ms >= UI_INTRO_MS)
-				break;
+			if (!fanfare && radio_ready()) {
 #if CONFIG_BEEP
-			if (!fanfare && ms >= 1000u) {
 				ui_svc_beep(UI_BEEP_BOOT);
+#endif
 				fanfare = true;
 			}
-#endif
-			if (ms > 300u && input_next(&ev, 0))
-				break;	// a key skips the rest (the fanfare too, if it hasn't played)
+			if (ms > 300u && radio_ready() && input_next(&ev, 0))
+				break;	// a key skips the rest once the radio is up (the fanfare too, if it hasn't played)
 			gfx_frame_begin();
 			if (ui_draw_intro(ms, ver, line1_keep, line2_keep))
 				gfx_flush();
 			vTaskDelay(pdMS_TO_TICKS(30));
+			continue;
 		}
-		(void)fanfare;
-	} else
-#endif
-	vTaskDelay(pdMS_TO_TICKS(SPLASH_MS));
+		vTaskDelay(1);
+	}
 	while (board.boot_busy != NULL && board.boot_busy())
 		vTaskDelay(pdMS_TO_TICKS(SPLASH_POLL_MS));
 	while (input_next(&ev, 0))

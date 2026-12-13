@@ -481,6 +481,35 @@ static void configure(uint16_t interval_s, bool smart)
 	aprs_set_cfg(&c, now);
 }
 
+// The channel in use onto the APRS frequency, as a user of a PTT-mode channel would have it: the Send mode's PTT is
+// answered there and nowhere else (radio_sm.c aprs_poll), so the PTT tests need the radio on that channel
+static void tune_to_aprs(void)
+{
+	chan.rx_hz = chan.tx_hz = APRS_HZ;
+	req(RREQ_RELOAD, 0);
+	run(500);	// the reload runs on a poll, and its own config read must be done before the test sets one
+}
+
+// A fix and no beacons of its own: only a PTT can put a position on the air (the pre-PTT tests)
+static void configure_no_beacons(void)
+{
+	aprs_cfg_t c;
+	fixed_position(490583333, -720291667);
+	aprs_get_cfg(&c);
+	c.tx_on = false;
+	c.interval_s = 0;
+	c.smart = false;
+	c.after_ptt = false;
+	c.compressed = false;
+	// The channel on the APRS frequency itself: a press sends its beacon before the voice only there (aprs.md 6.1).
+	// The radio is started again on it, as test_rx_release_on_retune does
+	chan.rx_hz = chan.tx_hz = APRS_HZ;
+	radio_sm_init(&sm, now);	// aprs_init: before the config, which the start-up would otherwise undo
+	aprs_set_cfg(&c, now);
+	aprs_set_test_call("Q1TST");
+	run(200);
+}
+
 static bool host_out_has(const char *needle)
 {
 	static uint8_t buf[2048];
@@ -556,6 +585,25 @@ static void test_beacon_on_air(void)
 	run(55u * 1000u);
 	CHECK(hw.starts == 1);
 	CHECK(wait_start(2, 8000));
+}
+
+// A beacon carries the position in use, not a snapshot: with a GPS fix younger than 60 s the packet has the GPS
+// position, not the fixed one the settings also hold
+static void test_beacon_gps(void)
+{
+	const char *rmc = "$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6A";
+	reset();
+	aprs_set_test_call("Q1TST");
+	configure(60, false);	// the fixed position is 49 03.50 N 072 01.75 W
+	position_nmea(rmc, strlen(rmc), true, now);
+	run(100);
+	aprs_view_t v;
+	aprs_get_view(&v);
+	CHECK(v.pos_valid && v.pos_src == POSITION_SRC_GPS && v.lat == 481173000);
+	CHECK(aprs_send_now());
+	CHECK(wait_start(1, 5000));
+	CHECK(nframes == 1 && strstr(frames[0], ":!4807.04N/01131.00E[084/022") != NULL);
+	wait_idle();
 }
 
 // The test TX limit refuses a beacon whose frequency isn't on its list at key-up (APRS_RF_NO_KEY): nothing keyed, the
@@ -697,6 +745,80 @@ static void test_ptt_cuts(void)
 	CHECK(sm.view.state == RS_IDLE && hw.rx_hz == CH_HZ);
 	run(20u * 1000u);	// the beacon goes again later
 	CHECK(hw.starts >= 1);
+}
+
+// A PTT on the APRS channel itself, with the last position long ago: the beacon goes first and the voice after it
+static void test_pre_ptt(void)
+{
+	reset();
+	aprs_set_test_call("Q1TST");
+	configure_no_beacons();		// only a press can put a position on the air
+	run(2000);
+	int starts = hw.starts;
+	req(RREQ_PTT, 1);
+	// The press didn't key the voice yet: the beacon has to go out first on the APRS frequency
+	CHECK(sm.view.state != RS_TX || hw.tx_hz == APRS_HZ || hw.tx_hz == 0);
+	CHECK(wait_start(starts + 1, 4000));
+	wait_idle();
+	run(100);				// the poll after the beacon keys the voice the press asked for
+	CHECK(sm.view.state == RS_TX);		// and then the voice, the press still held
+	CHECK(hw.tx_hz == APRS_HZ);		// the channel is the APRS frequency here (configure_no_beacons)
+	req(RREQ_PTT, 0);
+	run(100);
+	CHECK(sm.view.state == RS_IDLE);
+	// A second press within the three minutes: voice at once, no beacon
+	starts = hw.starts;
+	req(RREQ_PTT, 1);
+	CHECK(sm.view.state == RS_TX && hw.tx_hz == APRS_HZ);
+	run(2000);
+	CHECK(hw.starts == starts);
+	req(RREQ_PTT, 0);
+	run(100);
+}
+
+// The beacon has its own timestamp: three minutes after it, a press sends one again
+static void test_pre_ptt_gap(void)
+{
+	reset();
+	aprs_set_test_call("Q1TST");
+	configure_no_beacons();		// only a press can put a position on the air
+	int starts = hw.starts;
+	req(RREQ_PTT, 1);
+	CHECK(wait_start(starts + 1, 4000));
+	wait_idle();
+	req(RREQ_PTT, 0);
+	run(200);
+	// Just inside the three minutes: nothing
+	run(170u * 1000u);
+	starts = hw.starts;
+	req(RREQ_PTT, 1);
+	run(1500);
+	CHECK(hw.starts == starts);
+	req(RREQ_PTT, 0);
+	run(200);
+	// Past it: the next press sends one
+	run(20u * 1000u);
+	starts = hw.starts;
+	req(RREQ_PTT, 1);
+	CHECK(wait_start(starts + 1, 4000));
+	wait_idle();
+	req(RREQ_PTT, 0);
+	run(100);
+}
+
+// A press released while its beacon runs: the voice never starts
+static void test_pre_ptt_release(void)
+{
+	reset();
+	aprs_set_test_call("Q1TST");
+	configure_no_beacons();		// only a press can put a position on the air
+	int starts = hw.starts;
+	req(RREQ_PTT, 1);
+	run(60);		// the beacon is under way, the voice not keyed yet
+	req(RREQ_PTT, 0);
+	run(4000);
+	CHECK(hw.starts == starts || hw.starts == starts + 1);	// the beacon may have gone: the press let go
+	CHECK(sm.view.state != RS_TX);				// and the voice did not
 }
 
 #if CONFIG_DUAL_WATCH
@@ -849,9 +971,17 @@ static void test_manual_and_ptt_trigger(void)
 	CHECK(aprs_send_now());
 	CHECK(wait_start(1, 5000));
 	wait_idle();
-	// after PTT, with automatic beacons on
+	// after PTT, with automatic beacons on. On the APRS channel: that is the only one whose PTT is answered with a
+	// beacon (radio_sm.c aprs_poll), the one whose Send mode is PTT
+	tune_to_aprs();
+	// The channel change reloads the settings, which is where the engine's config comes from: read it back and set
+	// the PTT mode on top of what the reload left
+	aprs_get_cfg(&c);
 	c.tx_on = true;
 	c.after_ptt = true;
+	c.interval_s = 0;	// the PTT mode: no periodic beacon of its own
+	c.smart = false;
+	c.distance_m = 0;
 	aprs_set_cfg(&c, now);
 	run(200u * 1000u);
 	CHECK(hw.starts == 1);
@@ -863,12 +993,15 @@ static void test_manual_and_ptt_trigger(void)
 	aprs_view_t v;
 	aprs_get_view(&v);
 	CHECK(v.last_why == APRS_WHY_PTT);
-	// again right away: the gap isn't reached
+	// Again right away: the Send mode's PTT has no gap, so this press beacons too. That is what the mode is for — the
+	// 3 minute gap exists to keep automatic beacons off the air, and a user whose channel beacons on every over asked
+	// for one per over. The press waits only PTT_SETTLE_MS, so the second packet is in flight by the end of the run
 	req(RREQ_PTT, 1);
 	run(2000);
 	req(RREQ_PTT, 0);
-	run(5000);
-	CHECK(hw.starts == 2);
+	CHECK(wait_start(3, 6000));
+	wait_idle();
+	run(200u * 1000u);
 #if !CONFIG_APRS_DMR
 	// A build without the DMR backend (this one) has one way out: "Send via: DMR" left in the settings by another
 	// build is not asked, and the beacon goes out on RF
@@ -2194,12 +2327,14 @@ static void mute_case(bool hook)
 	run(100);
 	CHECK(hook ? spk_on && spk_muted : !spk_on);
 	// the end of a packet: the squelch closes and the speaker never plays for a moment on the way (with the hook,
-	// speaker_mute(false) before audio(false) did), nor when the next carrier opens it
+	// speaker_mute(false) before audio(false) did), nor when the next carrier opens it. A board with speaker_mute
+	// keeps audio() on while the path runs — the FM feed-through a decoder reads is gated by it — with the amp held
+	// silent, so the next packet's preamble is what opens the squelch rather than being lost behind it
 	spk_blips = 0;
 	blip_watch = true;
 	hw.noise_on_aprs = 120;
 	run(300);
-	CHECK(!spk_on && (!hook || spk_muted));
+	CHECK(hook ? spk_on && spk_muted : !spk_on);
 	hw.noise_on_aprs = 30;
 	run(300);
 	CHECK(hook ? spk_on && spk_muted : !spk_on);
@@ -2568,6 +2703,7 @@ int main(void)
 {
 	test_defaults();
 	test_beacon_on_air();
+	test_beacon_gps();
 	test_tx_limit();
 	test_afsk_not_ready();
 	test_min_interval();
@@ -2575,6 +2711,9 @@ int main(void)
 	test_retry_wait_uptime();
 	test_bcast_channel();
 	test_ptt_cuts();
+	test_pre_ptt();
+	test_pre_ptt_gap();
+	test_pre_ptt_release();
 #if CONFIG_DUAL_WATCH
 	test_dual_watch_beacon();
 	test_dual_receiver_beacon();

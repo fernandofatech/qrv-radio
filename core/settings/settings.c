@@ -29,7 +29,7 @@ _Static_assert(SETTINGS_PAGES <= SETTINGS_PAGES_MAX, "settings_t outgrew its pag
 _Static_assert(sizeof(settings_t) % 4 == 0, "settings_t has tail padding");
 _Static_assert(offsetof(settings_t, dual_b) == SETTINGS_PAGE_BYTES, "page 1 starts at its first field");
 _Static_assert(offsetof(settings_t, ref_trim_ppb) % 2 == 0, "ref_trim_ppb is aligned");
-_Static_assert(sizeof(settings_t) == 412, "settings_t changed size: update docs/spec/settings-store.md 3 and this");
+_Static_assert(sizeof(settings_t) == 468, "settings_t changed size: update docs/spec/settings-store.md 3 and this");
 
 static settings_t live;			// under the quick lock
 static settings_t saved;		// what the newest record holds (or the defaults)
@@ -70,6 +70,13 @@ void settings_defaults(settings_t *s)
 	s->vfo2_cc = 1;
 	s->vfo2_ts = 1;
 	s->satellite_index = SETTINGS_UNSET8;
+	// A DG-ID stays the channel's own record's until one is set here: 0 would be a radio-wide "any DG-ID" overriding
+	// every Fusion channel's own, since radio_ysf.c reads any value <= 99 as set
+	s->ysf_tx_dgid = SETTINGS_UNSET8;
+	s->ysf_rx_dgid = SETTINGS_UNSET8;
+	// The destination stays the record's until one is typed here: spaces are what an older record reads, and a
+	// zeroed block would be a call to everyone overriding every Fusion channel's own
+	memset(s->ysf_dest, ' ', sizeof s->ysf_dest);
 	s->power_levels = board.power_count;
 }
 
@@ -84,6 +91,9 @@ static void power_levels_check(settings_t *s)
 	s->vfo2_power = SETTINGS_UNSET8;
 	s->master_power = SETTINGS_UNSET8;
 	s->aprs_power = 0u;	// the radio's current level
+	// A position after a voice over (docs/spec/aprs.md 6.1): on, so a fresh radio sends where it is within the first
+	// three minutes of talking without being set up first. The PTT-before packet has its own path and doesn't use this
+	s->aprs_flags = SETTINGS_APRS_AFTER_PTT;
 	s->power_levels = board.power_count;
 }
 

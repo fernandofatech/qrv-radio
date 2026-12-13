@@ -608,11 +608,12 @@ C7_BOARDS = {b.id: dict({"id": b.stub["id"], "name": b.model, "names": tuple(b.d
                          "key": b.stub["key"], "nand": b.stub["nand"], "progmem": b.stub["progmem"],
                          "rom_entry": b.stub.get("rom_entry"), "led": b.stub.get("led") or {"red": LED_RED, "green": LED_GREEN},
                          "protect": b.protect, "write_test": b.stub.get("write_test"), "part_of": getattr(b, "part_of", None),
-                         "pair": getattr(b, "part_of", None) is not None or b.id in _PAIRED},
+                         "pair": getattr(b, "part_of", None) is not None or b.id in _PAIRED, "font": b.stub.get("font")},
                         **{k: v for k, v in b.stub.items() if k in ("uart", "bridge")})
              for b in rfoundryboards.BOARDS.values() if b.stub and b.stub["tool"] == "stubtool"}
 GENERIC = {"id": 0, "name": "HR_C7000 radio", "names": (), "latch": 255, "key": 255, "nand": False, "progmem": 0x100000,
-           "rom_entry": None, "led": {"red": 255, "green": 255}, "protect": [], "write_test": None}   # an unknown radio: no pin driven as an LED
+           "rom_entry": None, "led": {"red": 255, "green": 255}, "protect": [], "write_test": None,
+           "font": None}   # an unknown radio: no pin driven as an LED
 # The tool installs at one application start, which every board must use: a radio whose bootloader ends elsewhere has to
 # give this tool and the web flasher a per-board start first, or an install would overwrite the end of that bootloader
 for _b in rfoundryboards.BOARDS.values():
@@ -1545,10 +1546,16 @@ class Radio:
 
     def write_ok(self, mem):
         """The regions a write or erase may touch besides the application: the program flash's test sectors, and the data
-        flash's the board profile names (none on a radio without one)."""
+        flash's the board profile names (none on a radio without one): its test area, and the CJK glyph region."""
         if mem == "q128":
+            ok = []
             wt = self.profile.get("write_test")
-            return [tuple(wt)] if wt is not None else []
+            if wt is not None:
+                ok.append(tuple(wt))
+            fn = self.profile.get("font")
+            if fn is not None:
+                ok.append(tuple(fn))
+            return ok
         return list(WRITE_OK.get(mem, []))
 
     def erase_sectors(self, mem, start, end):
@@ -3736,6 +3743,13 @@ def main(argv=None, raise_errors=False):
     ap.add_argument("--verify-q128", metavar="FILE", help="compare the data flash with FILE by CRC")
     ap.add_argument("--write-q128", metavar="FILE", help="STM32 radios: write FILE into the SPI flash from --q128-range's "
                     "start (default 0), changed 4 KB sectors only, each verified by CRC")
+    ap.add_argument("--font-row", choices=("font", "pinyin"), default="font", metavar="{font,pinyin}",
+                    help="with --write-font: the row to write (default font, the glyph bitmaps)")
+    ap.add_argument("--check-font", choices=("font", "pinyin"), metavar="{font,pinyin}",
+                    help="STM32 radios: read the board's font (or pinyin) row back and compare it with --write-font's "
+                         "file, writing nothing")
+    ap.add_argument("--write-font", metavar="FILE", help="STM32 radios: write the CJK glyph bitmaps FILE (tools/cjkfont.py "
+                    "--out-bin) into the board's font region (board.toml [flash.stub] font), changed sectors only")
     ap.add_argument("--secreg", metavar="FILE", help="STM32 radios: read the SPI flash's three 256-byte security registers "
                     "(the DM-1701 family's factory calibration and flags) into FILE (768 bytes), and print their lock bits")
     ap.add_argument("--write-secreg", metavar="FILE", help="STM32 radios: write FILE (768 bytes, registers 1-3) into the "
@@ -3808,7 +3822,10 @@ def main(argv=None, raise_errors=False):
     if a.self_test:
         import f4stub
         return self_test() | f4stub.self_test()
-    if not a.port and a.rfoundry_enter:
+    if not a.port and (a.rfoundry_enter or a.attach):
+        # --rfoundry-enter: the radio is running RadioFoundry. --attach: a stub an earlier run left in charge, which
+        # answers under the same USB identity (1FC9:0094) but may have come back on another COM name; rfoundry prepare
+        # writes its second row (pinyin) this way and cannot know the name the stub re-enumerated on.
         a.port = find_running_radio()
     if not a.port:
         ap.error("give PORT")
@@ -3824,7 +3841,7 @@ def main(argv=None, raise_errors=False):
                 ap.error("--nand needs --nand-range (the chip is 256 MB)")
             jobs.append((mem, f, rng))
     if not (jobs or a.probe or a.peek or a.verify_progmem or a.verify_q128 or a.verify_nand or a.led_test or a.led_seq or a.boot or a.write_test or a.write_app or a.write_q128
-            or a.secreg or a.write_secreg):
+            or a.secreg or a.write_secreg or a.write_font or a.check_font):
         ap.error("nothing to do: give --progmem, --q128, --verify-*, --probe, --peek or OUT")
     if (a.secreg or a.write_secreg) and a.board in C7_BOARDS:
         ap.error("--secreg and --write-secreg are for the STM32 radios; the HR_C7000 stub has no security register ops")

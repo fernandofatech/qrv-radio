@@ -188,7 +188,7 @@ What the records don't hold yet: limits and known problems from the bring-up pag
 |---|---|---|
 | DM-1701 | Not yet checked: split duplex with a real pair of radios, standalone SFR, roaming to a repeater, IP over DMR end to end, VOX with a voice, privacy scrambling against another radio | [on-air-coverage](testing/on-air-coverage.md) |
 | DM-32UV | GPS data seen, no fix yet. The transmit half of a split duplex pair not checked. FM transmit deviation at 12.5 kHz, both slots through a duplex hotspot. A DMR receive fault after hours of uptime (2026-10-16, cause unknown). USB not available | [dm32-bringup](testing/dm32-bringup.md) |
-| DM-1801 Pro | The receive half of a split duplex pair, VHF transmit, VOX and APRS receive not checked. Chinese is unavailable: the 5x8 words leave no 16 px line for a CJK glyph, so a hand-tuned small-height CJK face and a layout to match are needed, not a switch ([UI spec](spec/ui.md) 2.5) | [hardware-dm1801pro](spec/hardware-dm1801pro.md) |
+| DM-1801 Pro | The receive half of a split duplex pair, VHF transmit, VOX and APRS receive not checked. The Chinese image (the 8 px face, `BOARD_CJK_FACE := 8`) builds and renders in the host simulator, untested on a radio | [hardware-dm1801pro](spec/hardware-dm1801pro.md) |
 | DB25-D PRO | The older FD6818 batches (D64, D66, D6T) are driven by the same image, untested on a radio. Split duplex not built. Standalone and MMDVM SFR checked on the SDR bench (experimental). DMR audio from the speaker, a GPS fix and settings kept across power off not confirmed | [hardware-db25d](spec/hardware-db25d.md) |
 | MD-380 | Fully operational (UHF)¹. DCS, the VHF image, tone deviation and data from a DMR VFO not checked. Split duplex and SFR not available (HR_C5000). The Chinese image builds in ci but is untested on a radio | [md380-bringup](testing/md380-bringup.md) |
 
@@ -472,6 +472,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | Start in Spanish | `LANG_DEFAULT_ES` | 0 | 0 | The language the radio starts in until the user picks one (needs `LANG_ES`); the web flasher sets it from its Radio language choice |
 | Start in Italian | `LANG_DEFAULT_IT` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_IT`) |
 | Start in French | `LANG_DEFAULT_FR` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_FR`) |
+| Start in Brazilian Portuguese | `LANG_DEFAULT_PT` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_PT`) |
 | Start in Chinese | `LANG_DEFAULT_ZH` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_ZH`) |
 
 ## Storage
@@ -503,6 +504,11 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 Link time optimization is on by default on both radios. On the DM-1701 `LTO_3P=1` would take another 3 KB or so off
 by optimizing the third-party code too.
 
+The DM-1701's app region is sectors 3-9, 0x0800C000..0x080BFFFF, 737,280 bytes (720 KB). Fusion is on by default and
+the split duplex repeater is what gives it the RAM (`CONFIG_HOTSPOT_SPLIT=n`). A Chinese build keeps its glyphs and
+pinyin tables in the data flash: the app region cannot hold the GB2312 face, and with Fusion in the image the
+satellite tables go too. Its Chinese line is 12 px, so it keeps the layout's 7 list rows.
+
 The MD-380's app region is sectors 3-10, 0x0800C000..0x080DFFFF, 868,352 bytes (848 KB). The codec runs in place in
 sector 11 ([codec-md380.md](spec/codec-md380.md)). With link time optimization, its default:
 
@@ -529,6 +535,7 @@ of the linker's regions; the RTOS heap, 40 KB with every task stack, is inside t
 | default, `TCP_CONNS=4` | 365,236 | 155,956 (9,656 free) | 24,392 |
 | default, `TCP_CONNS=2` | 365,276 | 152,892 (12,720 free) | 24,392 |
 | maximal (also `AUDIO_PROBE`, `FONT_XL`) | 372,856 | 155,740 (9,872 free) | 24,392 |
+| Chinese (the release: full GB2312 face in the image, hotspot and LTO kept, satellite tracking, SNMP and mDNS off) | 889,476 of 901,120 (2026-12-06) | — | — |
 
 The margin kept, about 11 KB of main RAM, is what the image had before the network went in. RAM_LO has 3.5 KB left
 for the RAM code (`.ramfunc`) and the core's `RFOUNDRY_CPU_RAM` state to grow.
@@ -537,6 +544,11 @@ Flash each network switch costs on the DM-32UV (default minus the build with it 
 service 51,428 (`NET_PPP` or `DMR_IP_GATEWAY` off), TCP and what runs on it 17,028, SNMP 9,116, mDNS 7,220, TFTP
 6,584, HTTP 5,076, rigctld 4,020, APRS-IS 2,964, KISS 688, control station 272. Each TCP connection is about 1.5 KB
 of RAM (TCP, HTTP, rigctld).
+
+The Chinese image carries the whole face in the image (`BOARD_CJK_FACE := full`) beside the hotspot, which the 880 KB
+region holds only without satellite tracking, SNMP and mDNS: the board's config.mk turns those off with `CONFIG_LANG_ZH`
+on, and the maximal build leaves Chinese out (`MAXIMAL_SKIP`). The face and the hotspot together leave no room for the
+pinyin tables, so the Chinese image has no pinyin entry.
 
 ### DB25-D PRO
 
@@ -548,3 +560,8 @@ iGate, USB, broadcast FM, air band AM, `FONT_XL`, `AUDIO_PROBE` (`boards/db25d/c
 |---|---:|---:|---:|
 | DMR only (hotspot, VFO and network off) | 295,460 | 139,952 (25,472 free) | 19,024 (33,888 free) |
 | default (hotspot, PPP, gateway, every service but USRP, 3 TCP connections; no split duplex) | 362,364 | 150,080 (15,344 free) | 28,584 (24,328 free) |
+| Chinese (the release: full GB2312 face and pinyin in the image, LTO on, satellite tracking off) | 863,916 of 897,024 (2026-12-06) | 171,336 of 216,576 | — |
+
+The Chinese image carries the whole face and the pinyin tables in the image (`BOARD_CJK_FACE := full`), which the
+876 KB region holds only without satellite tracking: the board's config.mk turns it off with `CONFIG_LANG_ZH` on, and
+the maximal build leaves Chinese out (`MAXIMAL_SKIP`).

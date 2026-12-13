@@ -45,7 +45,7 @@ int main(void)
 	CHECK(mic_gain_offset_db(0) == -10 && mic_gain_offset_db(5) == 0 && mic_gain_offset_db(10) == 10);
 	CHECK(mic_gain_offset_db(7) == 4 && mic_gain_offset_db(200) == 10);
 
-	// No board hook: the step scales the PCM before the encoders (DMR's, pushed)
+	// No board hook: the step scales the PCM before the encoders (DMR's, pushed; Fusion DN reads it)
 	CHECK(!mic_gain_on_board() && mic_gain_available());
 	CHECK(radio_mic_pcm_db() == 0 && radio_mic_pcm_q8() == MICLIMIT_UNITY);
 	radio_set_mic_gain(8);

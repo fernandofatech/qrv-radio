@@ -13,8 +13,8 @@
 
 // What each package provides, ORed; a package defines its own ui_svc_feat_* when it connects its calls
 WEAK uint32_t ui_svc_feat_voice(void) { return 0; }
-WEAK void ui_svc_boot_text(char line1[17], char line2[17]) { line1[0] = line2[0] = '\0'; }
-WEAK void ui_svc_name_get(uint8_t which, char out[17]) { (void)which; out[0] = '\0'; }
+WEAK void ui_svc_boot_text(char line1[CODEPLUG_NAME_LEN + 1], char line2[CODEPLUG_NAME_LEN + 1]) { line1[0] = line2[0] = '\0'; }
+WEAK void ui_svc_name_get(uint8_t which, char out[CODEPLUG_NAME_LEN + 1]) { (void)which; out[0] = '\0'; }
 WEAK bool ui_svc_name_set(uint8_t which, const char *text) { (void)which; (void)text; return false; }
 #if CONFIG_M17
 WEAK bool ui_svc_m17_call_show(char out[10], bool *stored)
@@ -25,6 +25,10 @@ WEAK bool ui_svc_m17_call_show(char out[10], bool *stored)
 }
 WEAK bool ui_svc_m17_call_set(const char *text) { (void)text; return false; }
 #endif
+WEAK void ui_svc_ysf_callsign_get(char out[11]) { out[0] = '\0'; }
+WEAK bool ui_svc_ysf_callsign(const char *call) { (void)call; return false; }
+WEAK uint32_t ui_svc_ysf_room_get(void) { return 0; }
+WEAK bool ui_svc_ysf_room_set(uint32_t id) { (void)id; return false; }
 WEAK uint32_t ui_svc_feat_data(void) { return 0; }
 WEAK uint32_t ui_svc_feat_storage(void) { return 0; }
 WEAK uint32_t ui_svc_feat_radio(void) { return 0; }
@@ -95,6 +99,12 @@ WEAK void ui_svc_dtmf_block(bool blocked) { (void)blocked; }
 WEAK void ui_svc_volume_hold(bool hold) { (void)hold; }
 WEAK void ui_svc_aprs_msg_poll(void) { }
 WEAK bool ui_svc_aprs_view(aprs_view_t *v) { memset(v, 0, sizeof(*v)); return false; }
+// The position popup's range (ui_screens.c): the UI tests link this file without the APRS or position modules
+WEAK bool ui_svc_aprs_range_at(int32_t lat, int32_t lon, uint32_t *m, uint16_t *deg)
+{
+	(void)lat; (void)lon; (void)m; (void)deg;
+	return false;
+}
 WEAK void ui_svc_poll(void)
 {
 #if CONFIG_APRS_RX

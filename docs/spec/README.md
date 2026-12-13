@@ -16,6 +16,10 @@ Past bugs, by subsystem: [gotchas.md](gotchas.md). Contributors read [docs/dev](
 | [radio-features.md](radio-features.md) | Scan, the FM transmit extras (tones, burst, roger beep), beeps, battery and power management |
 | [airband-and-broadcast.md](airband-and-broadcast.md) | Air band AM receive and broadcast FM receive, chosen by the frequency |
 | [aprs.md](aprs.md) | APRS on FM and over DMR |
+| [dstar-modem.md](dstar-modem.md) | D-STAR DV: the GMSK modem, the framing, the path a board needs, the RAM budget |
+| [dstar-codec.md](dstar-codec.md) | The software D-STAR voice codec (AMBE 3600x2400): structure, cost, quality, provenance |
+| [dstar-ambe-frame.md](dstar-ambe-frame.md) | The D-STAR AMBE voice frame: its three words, field map, Golay code, whitening and air interleave, and how the interleave was derived |
+| [ysf-modem.md](ysf-modem.md) | Yaesu System Fusion: the hardware path, the C4FM modem, the framing, what a radio test settles |
 | [position.md](position.md) | The radio's position: sources, settings, who reads it |
 | [satellite.md](satellite.md) | PC-managed orbital data, satellite passes and Doppler frequency compensation |
 | [ui.md](ui.md) | The user interface as built: screens, keys, the drawing layer ([docs/ux](../ux/) has the design) |
@@ -82,6 +86,9 @@ Past bugs, by subsystem: [gotchas.md](gotchas.md). Contributors read [docs/dev](
 | [ham-trunking.md](ham-trunking.md) | The recommended ham Tier III and P25 trunked systems, and their templates |
 | [nxdn-codeplug.md](nxdn-codeplug.md) | NXDN conventional channels in the codeplug |
 | [m17-codeplug.md](m17-codeplug.md) | M17 channels and the M17 callsign in the codeplug |
+| [dstar-codeplug.md](dstar-codeplug.md) | D-STAR DV channels and the radio-wide callsign and message in the codeplug |
+| [ysf-codeplug.md](ysf-codeplug.md) | Yaesu System Fusion channels and the radio-wide callsign and radio ID in the codeplug |
+| [ysf-porting-guide.md](ysf-porting-guide.md) | Adding Fusion to a board: the two routes to the air, the profile, and what the port still has to write |
 | [settings-store.md](settings-store.md) | Settings store and safe flash writes |
 | [nand-sectors.md](nand-sectors.md) | NOR-like 4 KB sectors over NAND, for the settings store on NAND radios |
 | [nand-blocks.md](nand-blocks.md) | A large block-mapped device over NAND, for the ID database: copies in address order, 2 bytes of RAM per 128 KB |

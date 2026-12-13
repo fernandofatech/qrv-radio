@@ -7,6 +7,7 @@ import os
 import random
 import re
 import sys
+import tempfile
 import threading
 import time
 import urllib.request
@@ -132,6 +133,12 @@ def accept_variant(args, board, code):
         return True
     say(c["ack"])
     return ask_yes("Accept and install?", default=False)
+def inform(board, steps, wait_s):
+    """Something to read before a wait, not a question: the CLI prints it, the window shows a dialog with one OK. The
+    lines below the dialog say the same in English, which is what a terminal reads."""
+    print("", flush=True)
+    print("Put the %s in its bootloader now: %s" % (board.name, steps), flush=True)
+    print("Waiting up to %d s..." % wait_s, flush=True)
 
 
 def ask_yes(question, default=False):
@@ -233,6 +240,49 @@ def check_options(board, man, opts):
             raise UsageError("the image is the %s=%s build, the radio needs %s=%s: refusing" % (k, have.get(k), k, v))
 
 
+def stock_brief(board):
+    """One stock file of this radio's and how many there are: enough to point a user at the right download without
+    printing a list of forty names in an error line (stock_hint does that for a hint, not for a refusal)."""
+    hooks = [h for h in board.codec_stock if h in stockfw.PROFILES
+             and not stockfw.codec_only(stockfw.PROFILES[h])]
+    if not hooks:
+        return "its own stock firmware file"
+    name = stockfw.PROFILES[hooks[0]]["name"]
+    if len(hooks) == 1:
+        return name
+    return "%s (or one of the %d stock files for it)" % (name, len(hooks))
+
+
+def check_stock_for_board(stock, board):
+    """Refuse a stock file that can serve this radio neither its codec nor its bootloader key.
+
+    A file for another radio is still useful when its codec is this radio's: the DM-1701 takes the MD-9600's codec, so
+    an MD-9600 file is a codec source there, and the key comes from the radio or a saved copy. When the codec is
+    another radio's too, the file is simply the wrong one, and the run used to end on "the bootloader needs its
+    1024-byte key": a message about the key for a file that could not have given the codec either. Say which file it
+    is and which radios it serves instead."""
+    if not stockfw.is_container(stock) or board.codec is None:
+        return
+    try:
+        prof = stockfw.find_profile(stock, board=board.id)
+    except stockfw.StockError:
+        return						# unknown files are named by the paths that read them
+    if prof["board"] == board.id or prof["codec_profile"] == board.codec.id:
+        return
+    owner = prof.get("file_radio") or boards.get(prof["board"]).name
+    raise UsageError(
+        "the stock file is %s, %s firmware: the %s can take neither its codec (%s) nor its bootloader key. Give %s, "
+        "or save the key once with `rfoundry key --stock FILE --save` and leave --stock off: refusing"
+        % (prof["name"], owner, board.name, prof["codec_profile"], stock_brief(board)))
+
+
+def stock_radio(prof):
+    """The radio a stock file is the firmware of: the one named by "file_radio" when the file only serves this radio's
+    codec, else the profile's board. A stock_board message has to name the model the user picked in the file dialog,
+    not the model whose codec the profile happens to place."""
+    return prof.get("file_radio") or boards.get(prof["board"]).name
+
+
 def stock_board(stock, board_id):
     """The board a stock file or flash readout is for (its codec profile), checked against --board when both are
     given."""
@@ -243,8 +293,11 @@ def stock_board(stock, board_id):
         return pick_board(board_id, "an unknown stock file")
     board = boards.get(prof["board"])
     if board_id and boards.get(board_id).id != board.id:
-        raise UsageError("the stock file is %s firmware, but --board says %s: refusing"
-                         % (board.name, boards.get(board_id).name))
+        want = boards.get(board_id)
+        raise UsageError("%s is %s firmware, and the %s can take neither its codec (%s) nor its bootloader key. Give "
+                         "%s, or save its key once with `rfoundry key --save` while the radio runs RadioFoundry and "
+                         "leave --stock off: refusing"
+                         % (prof["name"], stock_radio(prof), want.name, prof["codec_profile"], stock_brief(want)))
     return board
 
 
@@ -625,15 +678,24 @@ def _usb_where(dev):
     return (getattr(dev, "bus", None), getattr(dev, "address", None))
 
 
-def wait_for_dfu(usb, board, wait_s, log=say, gone=None):
+def wait_for_dfu(usb, board, wait_s, log=say, gone=None, inform=None):
     """The bootloader's device. gone: a device with the same USB IDs that is not the bootloader (the original firmware
-    running normally, learn_original_version): it is passed over until the radio comes back as another device."""
+    running normally, learn_original_version): it is passed over until the radio comes back as another device.
+
+    inform: called as inform(board, steps, wait_s) before the wait starts, when the radio is not there yet. The window
+    shows it as a dialog with one OK button, so the user reads the key combination and answers before the countdown uses
+    its wait up on a radio that is still switched off. None means only the log lines below, as the CLI always had."""
     def find():
         return [d for d in dfumod.find(usb, board) if gone is None or _usb_where(d) != _usb_where(gone)]
     devs = find()
     if not devs and wait_s > 0:
+        steps = bootloader_steps(board)
+        if inform is not None:
+            # (the radio, its steps, the wait): the window words this in Chinese for a board it knows, and falls back to
+            # these lines when it does not. It is not a sentence yet for exactly that reason.
+            inform(board, steps, wait_s)
         log("")
-        log("Put the %s in its bootloader now: %s" % (board.name, bootloader_steps(board)))
+        log("Put the %s in its bootloader now: %s" % (board.name, steps))
         log("Waiting up to %d s..." % wait_s)
         end = time.monotonic() + wait_s
         while not devs and time.monotonic() < end:
@@ -848,6 +910,8 @@ def cmd_flash(args):
         raise UsageError("--route is for the radios flashed over a programming cable (DM-1801 Pro, DM-32UV) and "
                          "--route stub (radios running RadioFoundry with stub entry)")
     stock = load_stock(args)
+    if isinstance(stock, bytes):
+        check_stock_for_board(stock, board)
     if merged and stock is not None:
         say("stock    the image carries the codec, so the stock file only gives the bootloader key")
 
@@ -866,6 +930,8 @@ def cmd_flash(args):
             raise UsageError("the radio is a %s, the image is for the %s: refusing" % (pb.name, board.name))
     check_options(board, man, resolve_options(args, board, probe))
     interactive = None if (args.yes or args.dry_run) else ask_yes
+    # The window replaces this with a dialog that has one OK button; a terminal prints the lines, as it always has
+    notice = None if (args.yes or args.dry_run) else inform
     saved = None
     if not merged and not sim:
         saved = get_saved_codec(args, board, probe)
@@ -918,7 +984,8 @@ def cmd_flash(args):
         # a radio already running RadioFoundry has no original firmware to ask
         if not probe:
             learned = learn_original_version(args, usb, board, ask=interactive)
-        dev = wait_for_dfu(usb, board, args.wait, gone=learned["dev"] if learned else None)
+        # The window answers this one; --yes and --dry-run runs (interactive None) only log it, as before
+        dev = wait_for_dfu(usb, board, args.wait, gone=learned["dev"] if learned else None, inform=notice)
     check_bootloader(usb, dev, board)
     if not args.yes and not sim and not ask_yes("Erase and write %d sector(s) now?" % len(p.erase), default=True):
         say("nothing done")
@@ -962,8 +1029,13 @@ def cmd_flash(args):
     if args.no_verify:
         if learned and learned["choice"]:
             say("note     " + learned_hint(board, learned))
+        if _was_stock_install(args, probe):
+            _migrate_stock_codeplug(board, args)
         return 0
-    return verify_after(args, board, man, d, learned=learned)
+    rc = verify_after(args, board, man, d, learned=learned)
+    if rc == 0 and _was_stock_install(args, probe):
+        _migrate_stock_codeplug(board, args)
+    return rc
 
 
 def _progress(unit):
@@ -1020,6 +1092,8 @@ def stub_codec_move(args, board, image, merged=None):
                          % where)
     saved = get_saved_codec(args, board, probe, move=True)
     stock = None if merged else load_stock(args)
+    if isinstance(stock, bytes):
+        check_stock_for_board(stock, board)
     have_stock = stock is not None or bool(merged)
     if former:
         d = decide_codec(board, {}, args.codec, have_stock, probe, None, None, have_saved=saved is not None)
@@ -1273,9 +1347,21 @@ def verify_serial(dev, board, man, expect_codec, wait_s=25, probe_fn=None, sleep
             "flash again through update mode (--route bootloader).")
         return 0
     want_git = man.get("git")
-    if want_git and want_git != "unknown" and not (p.get("git") or "").startswith(want_git):
-        warn("the radio reports git %s, the image is %s" % (p.get("git"), want_git))
-        return 1
+    got_git = p.get("git") or ""
+    if want_git and want_git != "unknown" and not got_git.startswith(want_git):
+        if got_git in ("", "unknown"):
+            # A warning, not a failure. The image was built in a tree without .git, so its own git string is "unknown"
+            # while the manifest names the commit: the sectors were erased, written and read back, and the radio came up
+            # and answered, which is a good flash. Reporting it failed told a user with a working radio that it had
+            # failed.
+            warn("the radio reports git %s because the image was built outside a git checkout; the manifest says %s. "
+                 "The flash itself succeeded" % (got_git or "unknown", want_git))
+        else:
+            # Two real build labels that differ: another build is on the radio, not the one just written. That is what
+            # this check is for.
+            warn("the radio reports git %s, the image is %s: the radio is not running the build that was just written"
+                 % (got_git, want_git))
+            return 1
     say("radio    running RadioFoundry git %s, codec %s" % (p.get("git"), p.get("codec")))
     if board.codec_present(p.get("codec")):
         say("ok       DMR voice is ready")
@@ -1341,9 +1427,21 @@ def verify_after(args, board, man, d, wait_s=25, learned=None):
     store_learned(p["port"], board, learned)
     hwopt_prompt(p["port"], board)
     want_git = man.get("git")
-    if want_git and want_git != "unknown" and not (p.get("git") or "").startswith(want_git):
-        warn("the radio reports git %s, the image is %s" % (p.get("git"), want_git))
-        return 1
+    got_git = p.get("git") or ""
+    if want_git and want_git != "unknown" and not got_git.startswith(want_git):
+        if got_git in ("", "unknown"):
+            # A warning, not a failure. The image was built in a tree without .git, so its own git string is "unknown"
+            # while the manifest names the commit: the sectors were erased, written and read back, and the radio came up
+            # and answered, which is a good flash. Reporting it failed told a user with a working radio that it had
+            # failed.
+            warn("the radio reports git %s because the image was built outside a git checkout; the manifest says %s. "
+                 "The flash itself succeeded" % (got_git or "unknown", want_git))
+        else:
+            # Two real build labels that differ: another build is on the radio, not the one just written. That is what
+            # this check is for.
+            warn("the radio reports git %s, the image is %s: the radio is not running the build that was just written"
+                 % (got_git, want_git))
+            return 1
     say("radio    running RadioFoundry git %s, codec %s" % (p.get("git"), p.get("codec")))
     if board.codec_present(p.get("codec")):
         say("ok       DMR voice is ready")
@@ -1374,6 +1472,300 @@ def cmd_probe(args):
             "moves it")
     else:
         say("note     no codec to keep; flash with --stock FILE (%s)" % stock_hint(b))
+    return 0
+
+
+def cmd_log(args):
+    """The crash log the radio kept from its last crash (docs/spec/crash-log.md), read over the debug link.
+
+    A radio that reboots writes what happened before it starts again: the kind (fault, stack overflow, out of memory,
+    assert, hang, stall), the program counter and the registers. That record is the only evidence of a crash that leaves
+    nothing on the screen, so reading it is the first thing to do when a radio restarts on its own.
+
+    --save writes it beside the other rfoundry files, named for the radio and the time, so a report can carry the file
+    instead of a screenshot. --raw prints the view's own keys too (the record's flags, its age), for a bug report that
+    has to say whether the radio had already restarted since."""
+    p = debuglink.probe(args.port, log=say)
+    if p is None:
+        raise UsageError("no radio running RadioFoundry found on USB (1FC9:0094). Start it normally (not in the "
+                         "bootloader) and connect the cable")
+    b = boards.from_debuglink_name(p.get("board") or "")
+    link = debuglink.Link(p["port"])
+    try:
+        view = link.view(["crash"])
+    except Exception as e:
+        raise UsageError("the radio did not answer with its crash log: %s" % e)
+    finally:
+        link.close()
+    lines = ["%s=%s" % (k, v) for k, v in view.items() if k.startswith("crash.") or args.raw]
+    if not lines:
+        say("no crash record: the radio has not crashed since this firmware started")
+        return 0
+    say("radio    %s on %s, RadioFoundry git %s" % (p.get("board"), p["port"], p.get("git")))
+    say("")
+    for ln in lines:
+        say(ln)
+    if args.save:
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        import json as _json
+        path = os.path.join(state.config_dir(), "logs", "crash-%s-%s.txt" % (b.id if b else "radio", stamp))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write("# RadioFoundry crash log\n")
+            f.write("# radio: %s\n# git: %s\n# read: %s\n\n" % (p.get("board"), p.get("git"), stamp))
+            f.write("\n".join(lines) + "\n")
+        say("")
+        say("saved    %s" % path)
+    return 0
+
+
+def cmd_font(args):
+    """Burn the CJK glyph bitmaps, or the pinyin tables, into the data flash region the board names.
+
+    The image is what tools/cjkfont.py --out-bin (or tools/pinyin_table.py --out-bin) wrote: the bytes in the order the
+    firmware's lookup reads them at CONFIG_CJK_FONT_ADDR (--pinyin: CONFIG_PINYIN_ADDR). The radio must be running
+    RadioFoundry with CONFIG_STUB_ENTRY, as for a serial flash: stub/stubtool.py --write-font does the work (it enters
+    its monitor, writes only the sectors that differ and verifies them by CRC), and this hands it the address from the
+    board's record."""
+    b = pick_board(args.board, "font")
+    what = "pinyin" if args.pinyin else "font"
+    region = b.stub.get(what) if b.stub else None
+    if region is None:
+        raise UsageError("%s has no %s region (board.toml [flash.stub] %s); nothing to write" % (b.name, what, what))
+    lo, hi = region
+    try:
+        size = os.path.getsize(args.image)
+    except OSError as e:
+        raise UsageError(str(e))
+    block = 0x1000
+    if not size or size % block or size > hi - lo:
+        raise UsageError("%s is %d bytes: the %s region at 0x%X holds 0x%X bytes in whole 4 KB sectors (%s --out-bin "
+                         "writes it)" % (args.image, size, what, lo, hi - lo,
+                                         "tools/pinyin_table.py" if args.pinyin else "tools/cjkfont.py"))
+    if args.check and size != hi - lo:
+        # A comparison has to cover the whole row: a shorter file would call a radio identical whose tail is another
+        # build's
+        raise UsageError("%s is %d bytes but the %s region holds %d: --check compares the whole row, so give the file "
+                         "that was burned there" % (args.image, size, what, hi - lo))
+    say("%-8s %s: %d bytes into 0x%06X-0x%06X, %d sectors" % (what, b.name, size, lo, lo + size, size // block))
+    # The file's own record says which index it was built for (tools/cjkfont.py writes it beside the blob). A radio
+    # whose firmware reports a different index would draw the wrong glyph for a character, so check before writing.
+    # A radio that does not answer (off, in its bootloader) is not refused: the stub route asks it again anyway
+    if not args.pinyin:
+        meta = args.image + ".json"
+        if os.path.exists(meta):
+            try:
+                with open(meta, encoding="utf-8") as fm:
+                    want = json.load(fm)
+            except (OSError, ValueError) as e:
+                raise UsageError("%s: %s" % (meta, e))
+            table = None
+            link = None
+            try:
+                link = debuglink.Link(args.port) if args.port else None
+                if link is None:
+                    p = debuglink.probe(log=None)
+                    link = debuglink.Link(p["port"]) if p else None
+                if link is not None:
+                    table = link.font_table()
+            except Exception:
+                table = None		# no radio, or one that does not report its table: nothing to compare
+            finally:
+                # Closed before stubtool opens the same port: Windows gives a COM port to one handle at a time
+                if link is not None:
+                    link.close()
+            if table and table.get("glyphs") != want.get("glyphs"):
+                raise UsageError(
+                    "the radio's firmware was built for %s characters and %s for %s: they come from one run of "
+                    "tools/cjkfont.py, so flash the firmware that matches this font"
+                    % (table.get("glyphs"), args.image, want.get("glyphs")))
+            if table and table.get("in_flash") and table.get("index_hash") != int(want["index_hash"], 0):
+                raise UsageError(
+                    "the radio's index hash is 0x%08X and %s was built with %s: flash the firmware that matches it"
+                    % (table["index_hash"], args.image, want["index_hash"]))
+    # stub/stubtool.py is not on the import path of an installed rfoundry: serialflash.tool() finds it in a checkout
+    # or, in the single-file executable, in the copy bundled there
+    stubtool = serialflash.tool("stubtool")
+    # The row's address is the board's and the stub tools take it from the same record, so no range is passed here: one
+    # number in two places is one that can disagree
+    #
+    # --rfoundry-enter: the radio is RUNNING RadioFoundry (this command's own check above insists on it), so the stub
+    # has to be loaded over the debug link and jumped to. Without this stubtool waits for a boot-ROM stub that is
+    # never coming: the radio stays in its firmware, its port never goes away and never comes back, and every run
+    # ended in "the stub's USB port did not come back within 20 s" (owner, 2026-12-02)
+    argv = ["--board", b.id, "--rfoundry-enter"]
+    if args.check:
+        # Read the row back and compare, writing nothing: is this file the one the radio has?
+        argv += ["--check-font", what, "--write-font", args.image]
+    else:
+        argv += ["--font-row", what, "--write-font", args.image]
+    # --boot reset, both ways: the stub is a bare polled loop with no power switch, so a radio left in it does not
+    # answer the knob and only a battery pull starts it (owner, 2026-12-02). The reset sends it back to its firmware,
+    # which is where the row is read from anyway
+    argv += ["--boot", "reset"]
+    # stubtool's port is its one positional argument, and without it it stops with "give PORT". --port is optional, so
+    # the port is looked for here the way every other command finds a running radio: a radio in network mode has no COM
+    # port at all, and the window calls this with no --port, which used to leave stubtool with no port to open.
+    port = args.port
+    if not port and not args.dry_run:
+        found = debuglink.probe(log=None)
+        if found is None:
+            raise UsageError("no radio running RadioFoundry answered, and the glyph row is written through it: switch "
+                             "the radio on (not in its bootloader), connect the cable, and try again")
+        port = found["port"]
+    if port:
+        argv.insert(0, port)
+    if args.dry_run:
+        say("dry run  would run: stubtool.py %s" % " ".join(argv))
+        return 0
+    return stubtool.main(argv)
+
+
+def cmd_prepare(args):
+    """A Chinese build in one go: the font and the pinyin tables checked against the firmware, then the firmware and
+    the two blobs written, then the rows read back.
+
+    A Chinese image keeps its glyphs and its pinyin tables in the data flash (CONFIG_CJK_FONT_IN_FLASH,
+    CONFIG_PINYIN_IN_FLASH), so flashing only the firmware leaves those rows as they were: a different build's glyphs
+    draw the wrong character, and a radio that never had them draws boxes. This runs both halves in the order that
+    leaves nothing half-written.
+    """
+    b = pick_board(args.board, "prepare")
+    fonts = []
+    for what, path in (("font", args.font), ("pinyin", args.pinyin)):
+        if path is None:
+            continue
+        region = b.stub.get(what) if b.stub else None
+        if region is None:
+            if what == "font":
+                raise UsageError("%s has no font row (board.toml [flash.stub] font)" % b.name)
+            warn("%s has no pinyin row; %s not written" % (b.name, path))
+            continue
+        lo, hi = region
+        size = os.path.getsize(path)
+        block = 0x1000
+        if not size or size % block or size > hi - lo:
+            raise UsageError("%s is %d bytes: the %s row holds 0x%X bytes in whole 4 KB sectors"
+                             % (path, size, what, hi - lo))
+        # The font's own record says which index its bitmaps were built for. The firmware reports the index it looks
+        # glyphs up with, and a radio that disagrees draws the wrong character for every one of them. A blob without
+        # its record is still written: the row is what the radio lacks, and the warning says the check was skipped.
+        # (It used to be dropped from the list instead, so a payload without the .json -- the v26.12.17 window shipped
+        # one -- flashed nothing and ended in "nothing to do" once the table check was fixed.)
+        if what == "font":
+            meta = path + ".json"
+            if os.path.exists(meta):
+                try:
+                    with open(meta, encoding="utf-8") as fm:
+                        fonts.append((what, path, json.load(fm)))
+                except (OSError, ValueError) as e:
+                    raise UsageError("%s: %s" % (meta, e))
+            else:
+                warn("%s has no .json: its character count and index hash can't be checked against the firmware"
+                     % path)
+                fonts.append((what, path, None))
+        else:
+            fonts.append((what, path, None))
+
+    # What the radio's firmware says it draws with: its cjk view (account only, its own firmware size). Asked before
+    # anything is written, so a font for another build stops here
+    table = None
+    link = None
+    try:
+        link = debuglink.Link(args.port) if args.port else None
+        if link is None:
+            p = debuglink.probe(log=None) if not args.no_probe else None
+            link = debuglink.Link(p["port"]) if p else None
+        if link is not None:
+            table = link.font_table()
+    except Exception:
+        table = None		# a radio in its bootloader, or one whose build has no cjk view: nothing to compare
+    finally:
+        # The rows below go through stubtool, which opens the same port itself. Windows gives a COM port to one
+        # handle: leaving this one open made every write fail with PermissionError(13) "access denied" right after
+        # the checks passed (seen on a Windows DM-1701). Linux allows the second open, which is why it went unnoticed
+        if link is not None:
+            link.close()
+    if table:
+        # The view names the table by its character count and, when the glyphs live in the data flash, the row's
+        # address and the index hash; the cell is the build's CONFIG_CJK_CELL and is not reported, so it is not
+        # checked here (a font for another cell fails the index hash or the count first)
+        say("firmware  %s draws %s characters%s" % (b.name, table.get("glyphs"),
+                                                    (", glyphs at 0x%X" % table["addr"]) if table.get("addr") else ""))
+        for what, path, meta in fonts:
+            if meta is None:
+                continue
+            if table.get("glyphs") != meta.get("glyphs"):
+                raise UsageError(
+                    "%s draws %s characters and %s holds %s: flash the firmware built with this font (both come from "
+                    "one run of tools/cjkfont.py)" % (b.name, table.get("glyphs"), path, meta.get("glyphs")))
+            if table.get("index_hash") is not None and meta.get("index_hash") is not None and \
+                    table["index_hash"] != int(meta["index_hash"], 0):
+                raise UsageError("the radio's index hash is 0x%08X and %s was built with %s: they must come from the "
+                                 "same run of tools/cjkfont.py" % (table["index_hash"], path, meta["index_hash"]))
+            say("ok        %s matches the firmware's index" % path)
+    else:
+        warn("the radio did not report its glyph table (not running, or a build without CONFIG_DEBUGLINK): "
+             "the font's index can't be checked against it")
+
+    # The firmware first: a radio whose rows are already right needs no second step, and one whose firmware just
+    # changed has the index the blobs are then checked against
+    if args.image:
+        # cmd_flash's own arguments, as this command settles them: the codec kept, nothing downloaded, the board and
+        # port the user gave. --dry-run here means "check and print", so the firmware is left for the caller to flash
+        if args.dry_run:
+            say("dry run   would flash %s (kept codec), then the rows below" % args.image)
+        else:
+            fl = argparse.Namespace(image=args.image, board=args.board, port=args.port, option=args.option,
+                                    no_probe=args.no_probe, codec="keep", release=None, manifest=None, repo=None,
+                                    stock=None, stock_installed=None, key=None, yes=True, wait=120, route="auto",
+                                    dry_run=False, no_verify=False, no_version_read=False, no_reporting=True,
+                                    simulate=None)
+            rc = cmd_flash(fl)
+            if rc:
+                return rc
+    # The font rows go through the stub the same way `rfoundry font` does: the radio is running RadioFoundry by now
+    # (the flash above left it there), so --rfoundry-enter loads the stub over the debug link and jumps to it. The port
+    # is looked for here when --port was not given: the window calls prepare with none, and the read-back below needs
+    # the same port, which cannot be found at all while the stub is in charge of the radio
+    port = args.port
+    if fonts and not port and not args.dry_run:
+        found = debuglink.probe(log=None)
+        if found is None:
+            raise UsageError("no radio running RadioFoundry answered, and the glyph rows are written through it: "
+                             "switch the radio on (not in its bootloader), connect the cable, and try again")
+        port = found["port"]
+    for i, (what, path, _meta) in enumerate(fonts):
+        # --boot reset on the last row only: the stub has no power switch, so a radio left in it answers no knob
+        # (owner, 2026-12-02), and a reset between two rows would mean entering the stub again for the second.
+        # The first row enters the stub over the debug link; the radio is IN the stub afterwards, so the rows after
+        # it attach to the stub that is running. Asking that stub to answer the debug link's VERSION (what
+        # --rfoundry-enter does first) only times out: the second row of every two-row write failed that way.
+        argv = ["--board", b.id, "--font-row", what, "--write-font", path]
+        if i == 0:
+            argv += ["--rfoundry-enter"]
+            if port:
+                # the debug link's port: that is where the running RadioFoundry answers
+                argv.insert(0, port)
+        else:
+            # No port: the radio is in the stub, which comes back under 1FC9:0094 on a COM name that may differ from
+            # the debug link's, so stubtool finds it (--attach without a port).
+            argv += ["--attach"]
+        if i == len(fonts) - 1:
+            argv += ["--boot", "reset"]
+        if args.dry_run:
+            say("dry run   would write %s to the %s row: stubtool.py %s" % (path, what, " ".join(argv)))
+            continue
+        say("%-9s %s" % (what, path))
+        # The write verifies every sector back by CRC itself (spi_write), so there is no second pass here: the stub
+        # takes the radio over on this call, and a follow-up invocation would have to find the port it came back on
+        rc = serialflash.tool("stubtool").main(argv)
+        if rc:
+            return rc
+        say("ok        %s written and verified" % what)
+    if not fonts and not args.image:
+        raise UsageError("nothing to do: give an image, --font, or --pinyin")
+    say("done      the radio draws Chinese")
     return 0
 
 
@@ -1502,6 +1894,355 @@ def cmd_download(args):
     return 0
 
 
+BACKUP_BLOCK = 4096
+
+
+def _backup_parts(board, what):
+    """What a backup reads from `board`, as loader jobs: file, what, addr, opt (the loader's option), range_opt and the
+    lo..hi byte offsets in that memory. Raises UsageError for a kind the board has no source for."""
+    spec = getattr(board, "backup", None) or {}
+    stub = getattr(board, "stub", None) or {}
+    tool, rom = stub.get("tool"), board.rom_base
+    spi = spec.get("spi_size") or 0
+    parts = []
+    if tool == "f4stub":
+        if what in ("everything", "firmware"):
+            parts.append({"file": "internal-flash.bin", "what": "internal-flash", "addr": board.app_base,
+                          "opt": "--progmem", "range_opt": "--progmem-range",
+                          "lo": board.app_base - rom, "hi": board.flash_end - rom})
+        if what in ("everything", "codeplug"):
+            size = spi if what == "everything" else min(spi, 0x120000)
+            parts.append({"file": "spi-flash.bin", "what": "spi-flash", "addr": 0, "opt": "--q128",
+                          "range_opt": "--q128-range", "lo": 0, "hi": size})
+        if what in ("everything", "firmware", "calibration"):
+            parts.append({"file": "security-registers.bin", "what": "security-registers", "addr": 0x1000,
+                          "opt": "--secreg", "range_opt": None, "lo": 0, "hi": 768})
+    elif tool == "stubtool":
+        if what in ("everything", "firmware"):
+            parts.append({"file": "program-memory.bin", "what": "c7000-progmem", "addr": rom, "opt": "--progmem",
+                          "range_opt": "--progmem-range", "lo": 0, "hi": stub.get("progmem") or 0x100000})
+        if what == "everything":
+            if spi:
+                parts.append({"file": "data-memory.bin", "what": "c7000-data", "addr": 0, "opt": "--q128",
+                              "range_opt": "--q128-range", "lo": 0, "hi": spi})
+            elif stub.get("nand"):
+                parts.append({"file": "nand.bin", "what": "c7000-nand", "addr": 0, "opt": "--nand",
+                              "range_opt": "--nand-range", "lo": 0, "hi": 0x10000000})
+        # the stock codeplug's area: on its own for --what codeplug/calibration, else it is inside the data part
+        cal = stub.get("calibration") or {}
+        area = cal.get("area") if isinstance(cal, dict) else None
+        if what in ("codeplug", "calibration"):
+            if not area:
+                raise UsageError("the %s keeps its calibration where this tool does not read it yet" % board.name)
+            parts.append({"file": "original-channels.bin", "what": "c7000-data-start", "addr": 0,
+                          "opt": "--q128", "range_opt": "--q128-range", "lo": 0, "hi": area})
+    if not parts:
+        raise UsageError("nothing to read from the %s for --what %s" % (board.name, what))
+    return parts
+
+
+def _stub_backup(board, probe, args, parts):
+    """Read every part through the board's loader, one boot; returns the parts with their bytes."""
+    from . import serialflash
+    tool = serialflash.tool("stubtool")
+    tmp = tempfile.mkdtemp(prefix="rfoundry-backup-")
+    argv = []
+    if args.port:
+        argv.append(args.port)
+    if probe:
+        argv.append("--rfoundry-enter")
+    argv += ["--board", board.id]
+    paths = {}
+    for p in parts:
+        path = os.path.join(tmp, p["file"])
+        paths[p["file"]] = path
+        argv += [p["opt"], path]
+        if p["range_opt"]:
+            argv += [p["range_opt"], "%d:%d" % (p["lo"], p["hi"])]
+    if not probe:
+        argv += ["--wait", str(args.wait)]
+    if any(p["opt"] == "--q128" or p["opt"] == "--nand" for p in parts):
+        pass
+    rc = tool.main(argv, raise_errors=True)
+    if rc not in (0, None):
+        raise UsageError("the flash loader failed (exit %s)" % rc)
+    out = []
+    for p in parts:
+        with open(paths[p["file"]], "rb") as f:
+            raw = f.read()
+        size = p["hi"] - p["lo"]
+        if len(raw) < size:
+            raise UsageError("%s: the loader read %d bytes, wanted %d" % (p["file"], len(raw), size))
+        out.append(dict(p, data=raw[p["lo"] % BACKUP_BLOCK:][:size] if p["lo"] % BACKUP_BLOCK else raw[:size]))
+    return out
+
+
+def cmd_backup(args):
+    from . import backup as bk
+    probe = None if args.no_probe else get_probe(args)
+    board = boards.get(args.board) if args.board else None
+    if probe:
+        pb = boards.from_debuglink_name(probe.get("board") or "")
+        if pb is not None:
+            if board is not None and board.id != pb.id:
+                raise UsageError("the radio is a %s, not the %s: refusing" % (pb.name, board.name))
+            board = pb
+    if board is None:
+        raise UsageError("which radio? give --board, or connect a radio running RadioFoundry")
+    stub = getattr(board, "stub", None) or {}
+    if stub.get("tool") not in ("f4stub", "stubtool"):
+        raise UsageError("the %s has no flash loader to read it with" % board.name)
+    parts = _backup_parts(board, args.what)
+    who = board.name
+    if probe:
+        who += " (RadioFoundry %s)" % (probe.get("git") or "?")
+    say("radio    %s" % who)
+    for p in parts:
+        say("read     %-20s %s..%s (%d bytes)" % (p["what"], "0x%X" % p["lo"], "0x%X" % p["hi"], p["hi"] - p["lo"]))
+    if args.dry_run:
+        say("dry run: nothing was read")
+        return 0
+    if stub.get("tool") == "f4stub" and not probe:
+        raise UsageError("the %s is read through its stub entry: turn it on with RadioFoundry running, then retry"
+                         % board.name)
+    if not probe and not args.port:
+        raise UsageError("the radio is off or on its original firmware: give --port (its programming cable)")
+    if probe and "STUB_ENTRY" not in (probe.get("features") or []):
+        raise UsageError("the %s runs a build without stub entry: update it to a build with CONFIG_STUB_ENTRY, or "
+                         "back it up from its original firmware before installing" % board.name)
+    got = _stub_backup(board, probe, args, parts)
+    radio = {"board": board.id, "name": board.name, "model": board.model}
+    if probe:
+        radio["uid"] = probe.get("uid")
+        radio["version"] = probe.get("version") or probe.get("git")
+    meta = {"radio": radio}
+    if probe:
+        meta["firmware_now"] = {"kind": "rfoundry", "git": probe.get("git"), "codec": probe.get("codec"),
+                                "features": probe.get("features") or []}
+    else:
+        meta["firmware_now"] = {"kind": "stock", "version": args.stock_installed or None}
+    blob = bk.make_bundle(meta, got, site={"git": None, "url": None})
+    out = args.out or bk.default_dir()
+    if os.path.isdir(out) or not out.lower().endswith(".zip"):
+        os.makedirs(out, exist_ok=True)
+        out = os.path.join(out, bk.bundle_name(meta))
+    if bk.inside_git(os.path.dirname(os.path.abspath(out))):
+        raise UsageError("%s is inside a git work tree: flash contents are never written there" % out)
+    with open(out, "wb") as f:
+        f.write(blob)
+    say("saved    %s (%d bytes, %d parts)" % (out, len(blob), len(got)))
+    return 0
+
+
+def _wait_debug_link(seconds=40):
+    """The port of the radio once it boots (the restore's second half needs its CPS)."""
+    for _ in range(seconds * 2):
+        ports = debuglink.find_ports()
+        if ports:
+            return ports[0]
+        time.sleep(0.5)
+    return None
+
+
+def _stub_run(args, board, probe, extra):
+    from . import serialflash
+    tool = serialflash.tool("stubtool")
+    argv = []
+    if args.port:
+        argv.append(args.port)
+    if probe:
+        argv.append("--rfoundry-enter")
+    argv += ["--board", board.id] + extra
+    if not probe:
+        argv += ["--wait", str(args.wait)]
+    rc = tool.main(argv, raise_errors=True)
+    if rc not in (0, None):
+        raise UsageError("the flash loader failed (exit %s)" % rc)
+
+
+def _restore_codeplug(board, spi, port):
+    """Write the codeplug regions of the backed-up SPI image, only the sectors that differ (protect checked)."""
+    from . import serialflash
+    cps = serialflash.tool("cps_client")
+    sess = cps.open_cps(port)
+    try:
+        img = bytearray(spi[:0x120000])
+        if len(img) < 0x120000:
+            img += bytes([0xFF]) * (0x120000 - len(img))
+        cur = sess.read_image(cps.REGIONS["radio"])
+        n = len(cps.plan_write(img, cps.REGIONS["radio"], cur))
+        if not n:
+            say("codeplug nothing to write: the radio already holds the backup's")
+            return
+        sess.write_image(img, cps.REGIONS["radio"], base=cur, protect=board)
+        say("codeplug %d sector(s) written and read back" % n)
+    finally:
+        sess.close()
+
+
+def _restore_rows(board, spi, args, probe):
+    """The Chinese face and pinyin rows from a full SPI read, when the board keeps them in the data flash."""
+    stub = getattr(board, "stub", None) or {}
+    todo = []
+    for what in ("font", "pinyin"):
+        row = stub.get(what)
+        if not row:
+            continue
+        lo, hi = row
+        if hi > len(spi):
+            continue
+        data = spi[lo:hi]
+        if data == bytes([0xFF]) * len(data):
+            continue
+        todo.append((what, data))
+    if not todo:
+        return
+    tmp = tempfile.mkdtemp(prefix="rfoundry-restore-")
+    for what, data in todo:
+        path = os.path.join(tmp, what + ".bin")
+        with open(path, "wb") as f:
+            f.write(data)
+        _stub_run(args, board, probe, ["--write-font", path, "--font-row", what, "--boot", "reset"])
+        say("%s     the %s row written (%d bytes)" % (what, what, len(data)))
+
+
+def cmd_restore(args):
+    from . import backup as bk
+    with open(args.file, "rb") as f:
+        doc, parts = bk.open_bundle(f.read())
+    radio = doc.get("radio") or {}
+    board = boards.get(radio.get("board") or args.board)
+    if board is None:
+        raise UsageError("the backup names no radio this rfoundry knows")
+    if args.board and args.board != board.id:
+        raise UsageError("the backup is for the %s, not the %s" % (board.name, args.board))
+    probe = None if args.no_probe else get_probe(args)
+    if probe:
+        pb = boards.from_debuglink_name(probe.get("board") or "")
+        if pb is not None and pb.id != board.id:
+            raise UsageError("the radio is a %s, the backup is for the %s: refusing" % (pb.name, board.name))
+    stub = getattr(board, "stub", None) or {}
+    prog = parts.get("program-memory.bin")
+    internal = parts.get("internal-flash.bin")
+    spi = parts.get("spi-flash.bin") or parts.get("data-memory.bin")
+    say("radio    %s" % board.name)
+
+    if prog is not None and stub.get("tool") == "stubtool":
+        lo = board.app_base - board.rom_base
+        size = board.flash_end - board.app_base
+        if len(prog) < lo + size:
+            raise UsageError("program-memory.bin is %d bytes; the %s needs %d from 0x%X"
+                             % (len(prog), board.name, lo + size, board.app_base))
+        data = prog[lo:lo + size]
+        say("plan     write %d bytes at 0x%08X, the application area (the boot ROM is never written)"
+            % (len(data), board.app_base))
+        if args.dry_run:
+            say("dry run: nothing was written")
+            return 0
+        if not args.yes and not ask_yes("Write the program memory back now?", default=True):
+            say("nothing done")
+            return 1
+        tmp = tempfile.mkdtemp(prefix="rfoundry-restore-")
+        path = os.path.join(tmp, "progmem.bin")
+        with open(path, "wb") as f:
+            f.write(data)
+        _stub_run(args, board, probe, ["--write-app", path, "--boot", "reset"])
+        say("done     the radio restarts with the backed-up program memory")
+        return 0
+
+    if internal is None:
+        raise UsageError("this backup has no internal flash or program memory to write")
+    size = board.flash_end - board.app_base
+    if len(internal) != size:
+        raise UsageError("internal-flash.bin is %d bytes; the %s needs %d (0x%08X..0x%08X)"
+                         % (len(internal), board.name, size, board.app_base, board.flash_end))
+    p = planmod.make_plan(board, [(board.app_base, internal)], planmod.RESTORE)
+    say("plan:")
+    for line in p.describe():
+        say("  " + line)
+    if args.dry_run:
+        say("dry run: nothing was erased or written")
+        return 0
+    if not args.yes and not ask_yes("Erase and write %d sector(s) now?" % len(p.erase), default=True):
+        say("nothing done")
+        return 1
+    stock = load_stock(args) if getattr(args, "stock", None) else None
+    if isinstance(stock, bytes):
+        check_stock_for_board(stock, board)
+    key = get_key(args, board, stock if isinstance(stock, bytes) else None)
+    usb = dfumod.import_usb()
+    dev = wait_for_dfu(usb, board, args.wait)
+    check_bootloader(usb, dev, board)
+    intf = dfumod.open_device(usb, dev)
+    try:
+        dfumod.Dfu(dev, intf, log=lambda m: say("         " + m)).run(p, key)
+    finally:
+        dfumod.release(usb, dev)
+    state.forget_probe()
+    say("done     the radio restarts with the backed-up firmware")
+
+    if spi is not None:
+        port = _wait_debug_link()
+        if port is None:
+            warn("the radio did not come back on its debug link: the codeplug was not written. Connect it and run "
+                 "restore again")
+            return 0
+        try:
+            _restore_codeplug(board, spi, port)
+        except Exception as e:
+            warn("the codeplug was not written (%s); the firmware is restored" % e)
+        try:
+            _restore_rows(board, spi, args, probe)
+        except Exception as e:
+            warn("the Chinese glyph rows were not written (%s); the firmware is restored" % e)
+    return 0
+
+
+def _was_stock_install(args, probe):
+    """An install where the radio answered nothing over the debug link: it ran its original firmware (or another
+    firmware this tool cannot read), so its stock codeplug is still in the SPI flash."""
+    return probe is None and not args.no_probe and not getattr(args, "simulate", None)         and not getattr(args, "no_migrate", False)
+
+
+def _migrate_stock_codeplug(board, args):
+    """Bring the stock codeplug over after an install: read the SPI flash, convert the TYT layout, write the
+    RadioFoundry records (codeplug_stock.py). The web installer's last install step did the same."""
+    from . import codeplug_stock, serialflash
+    spec = getattr(board, "backup", None) or {}
+    if not spec.get("spi_size"):
+        return
+    port = _wait_debug_link()
+    if port is None:
+        warn("the codeplug was not migrated: the radio did not come back on its debug link")
+        return
+    cps = serialflash.tool("cps_client")
+    try:
+        sess = cps.open_cps(port)
+        try:
+            span = sess.read_image([(0, 0x1A0000)], image=bytearray(bytes([0xFF]) * 0x1A0000))
+            got = codeplug_stock.migrate(span)
+            if got is None:
+                say("codeplug no stock codeplug in this radio: nothing to migrate")
+                return
+            conv, counts, notes = got
+            cur = sess.read_image(cps.REGIONS["radio"])
+            img = codeplug_stock.overlay(cur, conv)
+            n = len(cps.plan_write(img, cps.REGIONS["radio"], cur))
+            if not n:
+                say("codeplug the radio already holds these records")
+                return
+            sess.write_image(img, cps.REGIONS["radio"], base=cur, protect=board)
+            say("codeplug %d channel(s), %d contact(s), %d list(s), %d zone(s) migrated"
+                % (counts["channels"], counts["contacts"], counts["rxLists"], counts["zones"]))
+            if notes:
+                say("         notes: " + ", ".join(
+                    "%s%s" % (k, "" if v == 1 else " x%d" % v) for k, v in sorted(notes.items())))
+        finally:
+            sess.close()
+    except Exception as e:
+        warn("the codeplug was not migrated (%s); the firmware is installed" % e)
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="rfoundry", description="Flash RadioFoundry onto a radio, keeping or "
                                  "writing the radio's own AMBE codec.", epilog=EPILOG,
@@ -1546,6 +2287,9 @@ def build_parser():
                         "[flash.original_version]): don't read that firmware's version before the bootloader")
     f.add_argument("--no-reporting", action="store_true",
                    help="don't send the RadioFoundry project the radio model, build and result of this flash")
+    f.add_argument("--no-migrate", action="store_true",
+                   help="after installing over a stock radio, don't bring its codeplug over (the stock channels, "
+                        "contacts and zones)")
     f.add_argument("--simulate", choices=("stock", "rfoundry-codec", "rfoundry-nocodec", "blank"),
                    help="run against a fake radio (testing: no USB); --stock synthetic gives a synthetic stock file")
     common(f)
@@ -1558,6 +2302,31 @@ def build_parser():
     d = sub.add_parser("detect", help="look for the radio: running RadioFoundry and/or in its bootloader")
     common(d)
     d.set_defaults(fn=cmd_detect)
+
+    fnt = sub.add_parser("font", help="write the CJK glyph bitmaps into the radio's data flash",
+                         formatter_class=argparse.RawDescriptionHelpFormatter)
+    fnt.add_argument("image", help="the glyph bitmaps tools/cjkfont.py --out-bin wrote")
+    fnt.add_argument("--board", help="the radio (its board.toml names the font row)")
+    fnt.add_argument("--port", help="serial port of the radio running RadioFoundry")
+    fnt.add_argument("--pinyin", action="store_true", help="the file is the pinyin tables (tools/pinyin_table.py --out-bin) for the board's pinyin row, not the glyph bitmaps")
+    fnt.add_argument("--check", action="store_true",
+                     help="read the region back and compare it with the file, writing nothing: says whether this "
+                          "file is the one the radio has")
+    fnt.add_argument("--dry-run", action="store_true", help="print what would be written and stop")
+    fnt.set_defaults(fn=cmd_font)
+
+    pr = sub.add_parser("prepare", help="a Chinese build in one go: the firmware, the glyph bitmaps and the pinyin "
+                                        "tables, checked against each other and read back",
+                        formatter_class=argparse.RawDescriptionHelpFormatter,
+                        epilog="The font file is what tools/cjkfont.py --out-bin writes; it can't ship with the "
+                               "firmware, the outline face it is rendered from is not ours to redistribute.")
+    pr.add_argument("image", nargs="?", help="the firmware image (build/<board>/rfoundry_<board>.bin)")
+    pr.add_argument("--font", help="the glyph bitmaps tools/cjkfont.py --out-bin wrote (with its .json beside it)")
+    pr.add_argument("--pinyin", help="the pinyin tables tools/pinyin_table.py --out-bin wrote")
+    pr.add_argument("--dry-run", action="store_true", help="check everything, print what would be written, write "
+                                                          "nothing")
+    common(pr)
+    pr.set_defaults(fn=cmd_prepare)
 
     k = sub.add_parser("key", help="get the bootloader key from a radio running RadioFoundry, or from a stock firmware file")
     k.add_argument("--stock", help="derive it from this stock file instead of reading it from the radio")
@@ -1586,6 +2355,16 @@ def build_parser():
     r.add_argument("--yes", "-y", action="store_true", help="don't ask")
     r.add_argument("--no-reporting", action="store_true", help="don't send the RadioFoundry project the result")
     r.set_defaults(fn=cmd_restore_stock)
+    g = sub.add_parser("log", help="read the crash log a radio kept from its last crash",
+                       description="The crash log (docs/spec/crash-log.md), read over the debug link. A radio that "
+                                   "reboots on its own writes what happened before it started again: the kind, the "
+                                   "program counter and the registers. This is the only evidence of a crash that leaves "
+                                   "nothing on the screen, so it is the first thing to read when a radio restarts.")
+    g.add_argument("--port", help="serial port of the radio (default: the one with the debug link's USB ids)")
+    g.add_argument("--save", action="store_true",
+                   help="also write it to %s\\logs\\crash-<board>-<time>.txt, to send with a report" % state.config_dir())
+    g.add_argument("--raw", action="store_true", help="every key the crash view returned, not only crash.*")
+    g.set_defaults(fn=cmd_log)
 
     g = sub.add_parser("download", help="download a release image and manifest, verified")
     g.add_argument("--release", default="latest")
@@ -1594,6 +2373,27 @@ def build_parser():
     g.add_argument("--board")
     g.add_argument("--option", action="append", metavar="NAME=VALUE", help="a hardware build option (BAND=vhf)")
     g.set_defaults(fn=cmd_download)
+
+    b = sub.add_parser("backup", help="read the radio into a backup file the same tools restore (rfoundry-backup/1)")
+    b.add_argument("--out", help="the .zip file, or a folder for it (default: the desktop)")
+    b.add_argument("--what", choices=("everything", "firmware", "codeplug", "calibration"), default="everything",
+                   help="everything (default), firmware, codeplug or calibration")
+    b.add_argument("--stock-installed", metavar="VERSION",
+                   help="the stock firmware the radio runs, for the bundle's record")
+    b.add_argument("--dry-run", action="store_true", help="print what would be read; read nothing")
+    b.add_argument("--wait", type=int, default=120, help="seconds to wait for the radio to be switched on")
+    common(b)
+    b.set_defaults(fn=cmd_backup)
+
+    r = sub.add_parser("restore", help="write a backup file back to the radio (rfoundry-backup/1)")
+    r.add_argument("file", help="the .zip the backup command (or an earlier release's web installer) wrote")
+    r.add_argument("--key", metavar="FILE", help="the 1024-byte bootloader key (else from --stock, the saved key, or the radio)")
+    r.add_argument("--stock", metavar="FILE", help="the radio's stock firmware file, for the bootloader key")
+    r.add_argument("--dry-run", action="store_true", help="print the sectors that would be written; touch nothing")
+    r.add_argument("--yes", "-y", action="store_true", help="don't ask")
+    r.add_argument("--wait", type=int, default=120, help="seconds to wait for the bootloader")
+    common(r)
+    r.set_defaults(fn=cmd_restore)
     return ap
 
 

@@ -35,12 +35,12 @@ The manual names keys by the job they do. Each radio puts those jobs on its own 
 | **\*** | Quick settings / lock or unlock the keys | **\*** | **\*** | **\*** | **\*** | P1 | **\*** |
 | **#** | Actions / Recent | **#** | **#** | **#** | **#** | P2 | **#** |
 | **0** to **9** | Number keys | Number keys | Number keys | Number keys | Number keys | None | Number keys |
-| **Monitor** | FM: squelch open while held. DMR: digital monitor on / off | SK1 | SK1 | SK1 | SK1 | P3 | SK1 |
+| **Monitor** | FM: squelch open while held. DMR: digital monitor while held | SK1 | SK1 | **\***, **5**, or hold SK1 | SK1 | P3 | SK1 |
 | **Talk target** | Talk target picker | Hold **#** | Hold **#** | Hold **#** | Hold **#** | Hold **P2** | Hold **#** |
 | **A/B** | Dual watch: the other channel / dual watch on or off | SK2 | SK2 | SK2 | SK2 | TONE/T.SEL | A/B key, SK2 |
 | **Power level** | Next power level / emergency (held 1.5 s) | SK3 | None | None | None | None | None |
 | **Previous zone**, **Next zone** | Step the zone on Home | P1, P2 | None | None | P1, P2 | None | Left, Right |
-| **VFO** | Between the channel and the VFO / copy the channel to the VFO | None | None | None | None | None | VFO/MR key |
+| **VFO** | Between the channel and the VFO / copy the channel to the VFO | None | None | SK1 (press) | None | None | VFO/MR key |
 | **Volume** | Open the volume editor. Radios without a volume knob only | None: the knob | None: the knob | None: the knob | None: the knob | VOL/SQL | None: the knob |
 | **PTT** | Transmit | PTT | PTT | PTT | PTT | PTT on the microphone | PTT |
 | Channel knob | One step per click | Channel knob | Channel switch (16 positions) | Channel knob | Channel knob | Front knob | None: Up and Down |
@@ -152,9 +152,9 @@ The Codeplug Editor converts these when you open them ([Files](04-programming.md
 
 | Radio | Files it opens | Convert first |
 |---|---|---|
-| DM-1701, RT84 | The web installer's backup, a dump of the radio's data flash | The manufacturer's MD-UV380 family CPS file (`.rdt`): `dmrconf decode --manufacturer --radio dm1701 FILE.rdt FILE.yaml`, then open the YAML |
-| MD-380, MD-390, RT3 | The web installer's backup, a dump of the radio's data flash, the manufacturer's CPS file (`.rdt`) | |
-| DM-32UV | The web installer's backup taken on the stock firmware, its `data-memory.bin` or `original-channels.bin` (the first 84 channels) | Past 84 channels, or offline: `tools/backup_codeplug.py BACKUP.zip -o DIR`, then open `DIR/<name>-ported.yaml` ([From a web installer backup](19-moving-from-stock-dm32.md#from-a-web-installer-backup)) |
+| DM-1701, RT84 | A backup an earlier web installer made, a dump of the radio's data flash | The manufacturer's MD-UV380 family CPS file (`.rdt`): `dmrconf decode --manufacturer --radio dm1701 FILE.rdt FILE.yaml`, then open the YAML |
+| MD-380, MD-390, RT3 | A backup an earlier web installer made, a dump of the radio's data flash, the manufacturer's CPS file (`.rdt`) | |
+| DM-32UV | A backup an earlier web installer made on the stock firmware, its `data-memory.bin` or `original-channels.bin` (the first 84 channels) | Past 84 channels, or offline: `tools/backup_codeplug.py BACKUP.zip -o DIR`, then open `DIR/<name>-ported.yaml` ([From a web installer backup](19-moving-from-stock-dm32.md#from-an-earlier-web-installer-backup)) |
 
 ## Baofeng DM-1701
 
@@ -232,28 +232,45 @@ manual are this size.
 
 ### DM-1701 languages
 
-The default image is English and Spanish. Chinese builds beside it: the app region is sectors 3-9, 720 KB, and the
-two languages leave room with the debug link on
-([the feature matrix](../feature-matrix.md#whole-images)). Pick Chinese as the Radio language when you install with the
-web flasher ([Installing](02-installing.md)), or build it:
+The released image is Chinese. Its glyphs go in the radio's data flash rather than the image, because the app region
+is sectors 3-9, 720 KB, which holds the catalogs' characters but not the whole GB2312 face (176 KB of bitmaps). Every
+Chinese build of this radio carries the whole face: any character GB2312 codes draws, so a name you type never comes
+out as a box. The flasher writes the image and both rows in one step. From a checkout, build and write it with:
 
 ```
-make BOARD=dm1701 CONFIG_LANG_ZH=y CONFIG_LANG_DEFAULT_ZH=y
+make BOARD=dm1701 CONFIG_LANG_ZH=y CONFIG_LANG_DEFAULT_ZH=y \
+     CONFIG_PINYIN=y CONFIG_PINYIN_IN_FLASH=y CONFIG_SATELLITE_TLE=n
+rfoundry prepare build/dm1701/rfoundry_dm1701.bin --font build/cjk.bin --pinyin build/pinyin.bin --board dm1701
 ```
 
-The CI build (`board.toml [ci] extra`) builds the same image. A Chinese line is 16 pixels high, so while the radio is
-in Chinese the screen shows 5 list rows instead of 7 and Home has no zone line; English and Spanish keep the tighter
-layout.
+`CONFIG_CJK_FONT_IN_FLASH` is already on in such a build (it follows `CONFIG_LANG_ZH` on this radio), and a build
+that turns it off stops with an error rather than shipping the catalogs-only subset.
+
+`rfoundry prepare` writes the image and both data rows (`board.toml` `[flash.stub] font` and `pinyin`), checking the
+font against the firmware's own table first ([a Chinese build, from a pack](02b-chinese-pack.md) explains the three
+files). Without the rows burned, Chinese draws boxes. The build turns satellite tracking off: Fusion takes the room
+it needs, and Fusion is on by default here.
+
+The CI build (`board.toml [ci] extra`) builds the same image. The 12 px cell matches the 6x12 words this layout
+already draws, so the layout stays as it is in English: Chinese screens keep their 7 list rows and Home its zone line,
+while English and Spanish draw unchanged. An English image (`CONFIG_LANG_ZH=n`) keeps satellite tracking.
 
 ### What the DM-1701 lacks
 
-- No GPS from the factory. LRRP location requests get "no fix". APRS positions come from a computer or a fixed
-  position. If you fit a GPS module yourself, wire its NMEA output to PA10 (STM32 pin 69) and its power enable, if it
-  has one, to PA9. The radio finds it at start-up ([hardware-dm1701.md 14.2](../spec/hardware-dm1701.md#142-gps-module))
-  and powers it only while **Settings > Location > GPS** is on.
+- No GPS, and the firmware doesn't include it: the driver, the NMEA parsing, the sky view and the satellite tracker are
+  55 KB, and the application region has no room for them beside the rest. LRRP location requests get "no fix". APRS
+  positions come from a computer or a fixed position (**Settings > My radio**), so APRS works without GPS.
+  An owner who fits a module (wire its NMEA output to PA10, STM32 pin 69, and its power enable, if it has one, to PA9;
+  [hardware-dm1701.md 14.2](../spec/hardware-dm1701.md#142-gps-module)) needs a build of their own with `CONFIG_GPS ?= y`
+  and `CONFIG_GPS_SKY ?= y` in `boards/dm1701/config.mk`. The radio then finds the module at start-up and powers it only
+  while **Settings > Location > GPS** is on.
 - APRS receive needs the squelch open: the radio hears packets strong enough to open the squelch, not weaker ones.
 - No APRS iGate (passing heard packets to APRS-IS) in the default image: `CONFIG_APRS_IGATE` is off by default.
 - No vibration motor: **Settings > Sound > Vibrate** isn't in the image.
+- No Fusion Voice FR (VW): the full-rate voice needs the flat FM tap this board doesn't have, so `CONFIG_YSF_VW`
+  stays off. DN voice, and Fusion's callsign data, work.
+- No split duplex repeater in the hotspot: Fusion takes the RAM it needs, so `CONFIG_HOTSPOT_SPLIT` is off. A
+  simplex hotspot works; a duplex one needs two radios ([the feature matrix](../feature-matrix.md#whole-images)).
 
 ### Verified on the DM-1701
 
@@ -277,7 +294,9 @@ Partly checked: VOX. Silence and the radio's own beeps don't key it. Keying on a
 With split duplex built in (a custom build), each half of the split duplex repeater passes on air with one radio;
 a real pair of radios hasn't been tested.
 Host-tested only: IP over DMR to another radio and the services in USB network mode, control station mode, roaming,
-ARS and LRRP.
+ARS and LRRP. Fusion is built in and host tested but **has not been checked on this radio**: it runs the same
+HR_C6000 FM-copy route as the radios that share this board glue, where it was checked on air, so treat it as
+unverified until a bench run here.
 
 ## TYT MD-380
 
@@ -391,13 +410,32 @@ Follow [Installing](02-installing.md) with these values.
 | Green Menu key | **OK** |
 | Red Back key | **Back** |
 | Arrow keys | **Up**, **Down** |
-| SK1 (upper side key) | **Monitor** |
+| SK1 (upper side key) | **VFO**: press goes between the channel and the VFO, hold listens (**Monitor**) |
 | SK2 (lower side key) | **A/B** |
 | **PTT** | **PTT** |
 | Channel knob | Channel knob |
 
 No **P1**, **P2**, **SK3** or top key, so no **Power level** or zone keys and no emergency key. Change the zone with
 **OK**, **4**, the power with **\***, **1**.
+
+### MD-UV380: Fusion's Voice FR, or the hotspot
+
+This radio's build has room for one of the two. Yaesu System Fusion is on, and so is its **Voice FR** (VW) mode; the
+MMDVM **hotspot** is off. Both want the same working memory, and the build has 1,900 B left with neither: VW's codec
+state is 4,288 B, the hotspot's buffers 2,496 B.
+
+To have the hotspot instead, build or get an image with the two switched:
+
+```
+make BOARD=mduv380 CONFIG_HOTSPOT=y CONFIG_YSF_VW=n
+```
+
+The hotspot joins the radio to a computer as a modem; VW plays and sends Fusion's full-rate voice. C4FM itself, DN
+voice included, works either way.
+
+**Wires-X rooms** ([Fusion](14b-fusion.md#ysf-rooms-wires-x-node-commands), the Tools > YSF Rooms page) are in this radio's
+build beside Voice FR: it fits with about 600 B of RAM left, so it is the last feature this radio has room for. A build
+with the hotspot instead keeps it too.
 
 ### MD-UV380 power levels
 
@@ -416,6 +454,14 @@ As on the DM-1701: the switch is on the volume knob, and RadioFoundry sees it tu
 ### MD-UV380 display
 
 A 160 x 128 color screen, every row visible.
+
+### MD-UV380 languages
+
+The released image is Chinese, with the layout as it is in English: the 12 px cell matches the 6x12 words this class
+draws, so no line moves and lists keep their rows. Its application region cannot hold the whole face, so the glyphs
+and the pinyin tables live in the data flash: flash it with `rfoundry prepare` and both blobs as
+[a Chinese build, from a pack](02b-chinese-pack.md) describes. The 10 W image is the same build with `POWER=10w`. For
+English and Spanish, build the image with `CONFIG_LANG_ZH=n` (the board default).
 
 ### What the MD-UV380 lacks
 
@@ -486,6 +532,14 @@ The volume control works on the audio amplifier directly. RadioFoundry doesn't r
 ### DM-32UV display
 
 A 240 x 320 color screen. RadioFoundry uses its full resolution, with smooth (anti-aliased) bold text one size larger than on other 240 x 320 radios.
+
+### DM-32UV languages
+
+The released image is Chinese. The 12 px cell fits the 8x16 words this screen draws, so the layout stays as it is in
+English, and the image carries the whole GB2312 face beside the hotspot: no step after flashing it. For the room, a
+Chinese build leaves out satellite tracking, SNMP and mDNS; an English image (built with `CONFIG_LANG_ZH=n`, the board
+default) keeps all of them. The pinyin tables do not fit beside the face and the hotspot, so names are typed in a
+codeplug, not on the radio.
 
 ### What the DM-32UV lacks
 
@@ -603,6 +657,13 @@ voltage, so nothing warns about it.
 
 A 1.77" color screen, 160 x 128.
 
+### DB25-D PRO languages
+
+The released image is Chinese. The 12 px cell matches the 6x12 words this class draws, so the layout stays as it is in
+English, and the image carries the whole GB2312 face and the pinyin tables: no step after flashing it. For the room, a
+Chinese build leaves out satellite tracking (the hotspot stays); an English image (built with `CONFIG_LANG_ZH=n`, the
+board default) keeps it.
+
 There is no volume knob. Press **VOL/SQL**, turn the front knob (or press Up and Down) to set the volume from 0 (mute)
 to 16, and press OK or Back, or wait 3 seconds, to close it. The screen shows the step as a large number over a bar of
 16 segments. The level is also in Settings > Sound > Volume. RadioFoundry sets it at the receiver chip's audio output and
@@ -703,6 +764,10 @@ set from L and haven't been measured. A channel without a power in the codeplug 
 until RadioFoundry can read its factory calibration. The battery
 reading is scaled from a measurement on one radio. The screen is monochrome; the backlight is on or off.
 The radio vibrates for messages, call alerts and emergencies (**Settings > Sound > Vibrate**).
+
+The released image is Chinese. The 128 x 64 screen's words are 5 and 6 pixels high, so this radio uses an 8 px CJK
+face: it matches those lines, nothing moves, and the image carries the whole GB2312 face and the pinyin tables, so
+there is no step after flashing it. For English and Spanish, build with `CONFIG_LANG_ZH=n` (the board default).
 
 ### What the DM-1801 Pro lacks today
 
@@ -971,6 +1036,12 @@ instead of a battery level and never warns about a low battery. The voltage's sc
 ### MD-9600 display
 
 A 128 x 64 monochrome screen.
+
+The released image is Chinese, in an 8 px face: the layout's words are 5 and 6 pixels high and nothing moves. The
+full GB2312 face leaves no room for satellite tracking or the hotspot in 720 KB, so a Chinese build leaves both out.
+The pinyin tables do not fit beside the face, so names are typed in a codeplug, not on the radio. For the full
+feature set, build with `CONFIG_LANG_ZH=n` (the board default): that image is English and has the hotspot and
+satellite tracking.
 
 ### What the MD-9600 lacks today
 

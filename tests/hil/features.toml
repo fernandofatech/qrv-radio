@@ -336,6 +336,34 @@ planned_tests = ["tests/hil/test_sfr_standalone.py::test_sfr_user_dualpath_rx"]
 switch = "SFR_CWID"
 spec = "docs/spec/sfr.md"
 
+[feature.dstar]
+switch = "DSTAR"
+spec = "docs/spec/dstar-modem.md"
+manual = "the first radio session's plan, docs/testing/dstar-bench.md: an Icom radio's over received, the transmit path on the SDR (tools/dstar_bench.py txpath), our over decoded by an Icom radio, the echo reflector"
+
+[feature.ysf]
+switch = "YSF"
+spec = "docs/spec/ysf-modem.md"
+manual = "the first radio tests' plan, docs/testing/ysf-bench.md: our over decoded off the SDR (tools/ysf_bench.py over), a synthesized and a replayed transmission into the radio through attenuation (tools/ysf_bench.py synth, watch), then a visiting Yaesu radio both ways (tools/ysf_bench.py session)"
+
+[feature.ysf_vw]
+switch = "YSF_VW"
+spec = "docs/spec/ysf-modem.md"
+source = ["core/ysf/ysf_vw.c", "core/ysf/ysf_vw.h", "core/radio/radio_ysf_vw.c", "core/radio/radio_ysf_vw.h", "core/mbe/imbe_dec.c", "core/mbe/imbe_enc.c", "tools/ysf_vw_ref.py"]
+manual = "docs/testing/ysf-bench.md part two, steps 5 and 7: a Yaesu radio in VW played on ours (ysf.mode=vw), and ours on a channel set to VW played on the Yaesu (ysf.tx_vw=1)"
+
+[feature.ysf_air]
+switch = "YSF_AIR"
+spec = "docs/spec/ysf-modem.md"
+source = ["core/ysf/ysf_air.c", "core/ysf/ysf_air.h", "core/radio/radio_ysf.c"]
+manual = "docs/testing/ysf-bench.md over a radio whose only C4FM route is the chip's FM copy: the same steps as ysf, after checking the debug link's ysf view shows the soft modem's counters rather than the correlator's"
+
+[feature.ysf_wx]
+switch = "YSF_WX"
+spec = "docs/spec/ysf-modem.md"
+source = ["core/ysf/ysf_wx.c", "core/ysf/ysf_wx.h", "core/ui/ui_rooms.c", "core/ysf/ysf_frame.c"]
+manual = "docs/testing/ysf-bench.md against a node that answers Wires-X commands: the room list arrives on the channel's rooms page, connect and disconnect show the node's status, and a search returns its matches"
+
 [feature.aprs]
 switch = "APRS"
 spec = "docs/spec/aprs.md"
@@ -613,7 +641,22 @@ spec = "docs/spec/ui.md"
 [feature.cjk_glyphs]
 switch = "CJK_GLYPHS"
 spec = "docs/spec/ui.md"
-source = ["core/ui/cjk_font.c", "core/ui/cjk_font_data.c"]
+source = ["core/ui/cjk_font.c", "core/ui/cjk_font_data.c", "core/ui/cjk_font_data_full.c", "core/ui/cjk_font_data_8.c"]
+
+[feature.cjk_font_in_flash]
+switch = "CJK_FONT_IN_FLASH"
+spec = "docs/dev/translating.md"
+source = ["core/ui/cjk_font.c", "core/ui/cjk_font_data.c", "core/ui/cjk_font_data_full.c", "core/ui/cjk_font_data_8.c"]
+
+[feature.pinyin]
+switch = "PINYIN"
+spec = "docs/dev/translating.md"
+source = ["core/ui/pinyin.c", "core/ui/pinyin_data.c", "core/ui/ui_menus.c"]
+
+[feature.pinyin_in_flash]
+switch = "PINYIN_IN_FLASH"
+spec = "docs/dev/translating.md"
+source = ["core/ui/pinyin.c", "core/ui/pinyin_data.c"]
 
 [feature.lang_default_es]
 switch = "LANG_DEFAULT_ES"

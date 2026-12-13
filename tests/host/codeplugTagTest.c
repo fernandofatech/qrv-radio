@@ -167,6 +167,38 @@ static void test_live_rule(void)
 	CHECK(codeplug_tag_write(10, "T Ops", &(codeplug_tag_t){ .kind = TEST_KIND, .flags = CODEPLUG_TAG_BASE_OWN }, NULL, 0));
 	c = get(10);
 	CHECK(c.kind == TEST_KIND && c.mode == RADIO_MODE_FM && c.rx_only);
+
+	// Fusion and D-STAR channels transmit, so their stand-in record is theirs with transmit allowed too. Testing the
+	// receive-only bit alone lost their tags the moment a user switched RX Only off, and load_channel makes the mode
+	// from the kind: no kind left the channel plain FM, with no DG-ID and none of the mode's screens
+	fresh();
+	channel_t ysf = make("T YSF", RADIO_MODE_DMR, false);	// the stand-in a Fusion channel's record is
+	CHECK(codeplug_set_channel(10, &ysf));
+	CHECK(codeplug_tag_write(10, "T YSF", &(codeplug_tag_t){ .kind = CODEPLUG_KIND_YSF, .flags = CODEPLUG_TAG_TX },
+				 NULL, 0));
+	c = get(10);
+	CHECK(c.kind == CODEPLUG_KIND_YSF && !c.rx_only);
+	// Receive only it is live too (that was the only shape the old rule accepted). Writing the record without a kind
+	// first is what an editor that doesn't know kinds does, and that legitimately drops the tag — so the tag goes on
+	// after the record, as the tools that know the kind write it
+	channel_t ysf_rx = make("T YSF", RADIO_MODE_DMR, true);
+	CHECK(codeplug_set_channel(10, &ysf_rx));
+	CHECK(codeplug_tag_write(10, "T YSF", &(codeplug_tag_t){ .kind = CODEPLUG_KIND_YSF, .flags = 0 }, NULL, 0));
+	c = get(10);
+	CHECK(c.kind == CODEPLUG_KIND_YSF && c.rx_only);
+	// A D-STAR channel the same way
+	channel_t dv = make("T DV", RADIO_MODE_DMR, false);
+	CHECK(codeplug_set_channel(10, &dv));
+	CHECK(codeplug_tag_write(10, "T DV", &(codeplug_tag_t){ .kind = CODEPLUG_KIND_DSTAR, .flags = CODEPLUG_TAG_TX },
+				 NULL, 0));
+	c = get(10);
+	CHECK(c.kind == CODEPLUG_KIND_DSTAR && !c.rx_only);
+	// Other kinds keep the rule: a record made ordinary (FM, transmitting) is not their channel
+	channel_t other = make("T Ops", RADIO_MODE_FM, false);
+	CHECK(codeplug_set_channel(10, &other));
+	CHECK(codeplug_tag_write(10, "T Ops", &(codeplug_tag_t){ .kind = TEST_KIND, .flags = CODEPLUG_TAG_TX }, NULL, 0));
+	c = get(10);
+	CHECK(c.kind == CODEPLUG_KIND_NONE);
 }
 
 static void test_write_follows(void)
@@ -406,6 +438,18 @@ static void put_rec(uint16_t key, uint8_t kind, uint8_t flags, const char *name,
 	CHECK(codeplug_kv_set(key, v, (uint16_t)(CODEPLUG_REC_HDR + len)));
 }
 
+// The same record as a build wrote it while the name field was 16 octets: 8 octets shorter, the rest 8 octets earlier
+static void put_rec_old(uint16_t key, uint8_t kind, uint8_t flags, const char *name, const uint8_t *rest, uint16_t len)
+{
+	uint8_t v[CODEPLUG_REC_HDR_OLD + 64];
+	v[0] = kind;
+	v[1] = flags;
+	memset(&v[2], 0xFF, 16);
+	memcpy(&v[2], name, strlen(name));
+	memcpy(&v[CODEPLUG_REC_HDR_OLD], rest, len);
+	CHECK(codeplug_kv_set(key, v, (uint16_t)(CODEPLUG_REC_HDR_OLD + len)));
+}
+
 static void test_records(void)
 {
 	fresh();
@@ -432,6 +476,12 @@ static void test_records(void)
 	CHECK(codeplug_target(r1, TEST_KIND, &h, addr, 3) == 5 && addr[2] == 0x03 && h.flags == 0x41u);
 	CHECK(codeplug_target(r2, TEST_KIND, &h, addr, 16) == -1);		// another kind's
 	CHECK(codeplug_target((codeplug_ref_t){ 0, 0 }, TEST_KIND, &h, addr, 16) == -1);
+	// A record an older build wrote, with a 16-octet name field: the upgrade reads it whole
+	put_rec_old(CODEPLUG_KEY_TARGET + 5, TEST_KIND, CODEPLUG_TARGET_ALL, "Old target", call, sizeof call);
+	codeplug_ref_t r5 = { 6, codeplug_name_check("Old target") };
+	CHECK(codeplug_target(r5, TEST_KIND, &h, addr, 16) == 6 && memcmp(addr, call, 6) == 0);
+	CHECK(strcmp(h.name, "Old target") == 0);
+
 	// Replaced under the reference: a new name doesn't resolve
 	put_rec(CODEPLUG_KEY_TARGET + 0, TEST_KIND, CODEPLUG_TARGET_ALL, "Someone else", call, sizeof call);
 	CHECK(codeplug_target(r0, TEST_KIND, &h, addr, 16) == -1);

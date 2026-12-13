@@ -59,8 +59,8 @@ radio.
 
 The first write to a radio that came straight from its original firmware may ask to **Prepare Radio**. The original
 firmware's data is still in the area where RadioFoundry keeps its settings, and until that area is erased the radio
-can't store a codeplug or keep its settings when turned off. The [web installer](02-installing.md) does this by itself
-after the backup it takes when it installs RadioFoundry. The backup holds a copy of that data. The calibration isn't
+can't store a codeplug or keep its settings when turned off. The [Codeplug Editor](02-installing.md) offers this by itself
+before the first write, and saves the original data in the backup it takes first. The calibration isn't
 touched.
 
 A radio whose memory chip is too small for RadioFoundry's settings area can't store a codeplug at all. The editor
@@ -111,6 +111,22 @@ lists the modes the connected radio's firmware reports, and any mode the codeplu
 mode shows that mode's fields under **Mode settings**; a trunked channel takes its frequencies from its system. A radio
 whose firmware doesn't run a channel's mode shows the mode's short name, receives nothing on it and doesn't transmit.
 The [feature matrix](../feature-matrix.md) lists which builds run which mode.
+
+A **D-STAR** channel (short name `DV`) has three callsign fields and a switch. **UR** is the station called: blank
+calls CQ, and a reflector link such as `REF030CL` goes here too. **RPT1** is the repeater's callsign with its module
+letter in the 8th place, **RPT2** the same callsign with `G` there to go beyond the repeater; tick **Via a repeater**
+for a repeater channel and leave both blank for a direct one. Callsign fields take `A`-`Z`, `0`-`9`, spaces and `/`, up
+to 8 characters; lower case is stored as upper case. The radio-wide fields are on the **Radio** tab: your **D-STAR
+callsign** (blank uses the radio's DMR callsign), a **suffix** of up to 4 characters and a **message** of up to 20,
+sent with every over. A new D-STAR channel may transmit; tick **RX Only** to stop it.
+
+A **Fusion** channel (short name `YSF`, Yaesu System Fusion, C4FM) has a **Destination** (blank calls `ALL`, a group
+call), the **DG-ID sent** and the **DG-ID heard** (0-99; 0 heard means every DG-ID) and, under the advanced fields,
+**Narrow deviation**. Callsign fields take `A`-`Z`, `0`-`9`, spaces, `/` and `-`, up to 10 characters. The radio-wide
+fields are on the **Radio** tab: your **Fusion callsign** (blank uses the radio name), a **radio ID** of up to 5
+characters, and a **Saved room** of 1 to 5 digits, the room **YSF Rooms** joins again (blank: none). The radio sends DN
+(V/D mode 2) voice; it shows VW and data transmissions as heard but doesn't play them. A new Fusion channel may
+transmit; tick **RX Only** to stop it.
 
 The **Systems** tab adds a system of a type. One form holds all of it, in sections: the system's identity, its
 control channels (a row per frequency, **+** to add one, **−** to remove it, tried top to bottom), this radio
@@ -239,7 +255,7 @@ A new M17 channel starts at CAN 0, with squelch on and a broadcast destination. 
 **Open File** takes:
 
 - a codeplug file (`.bin`) saved by the editor, `tools/cps_client.py read` or a TFTP read;
-- a backup from the web installer (`.zip`);
+- a backup an earlier web installer made (`.zip`);
 - a qdmr codeplug (`.yaml`);
 - a channel list saved by CHIRP (`.csv`), or a CHIRP image (`.img`) of a radio the editor can read;
 - CSV files, one table each, or a `.zip` of them;
@@ -372,7 +388,7 @@ Read the codeplug and save it before you change it: **Save > Codeplug File (.bin
 A raw backup works too: `tools/cps_client.py read backup.bin` and `tools/cps_client.py write backup.bin` over the
 serial port, or TFTP in USB network mode ([USB network](15-usb-network.md#programming-over-the-network)).
 
-To get the codeplugs out of a web installer backup (the `.zip`) as qdmr YAML, run
+To get the codeplugs out of an earlier web installer's backup (the `.zip`) as qdmr YAML, run
 `tools/backup_codeplug.py BACKUP.zip -o DIR`. It writes RadioFoundry's codeplug and, where the backup holds it, the
 original (stock) one, each as a `.yaml` and a `.dfu`. Open the `.yaml` in the Codeplug Editor or in qdmr. It needs
 Python 3.11 or newer and qdmr's `dmrconf` (0.15 or newer), and it never touches the radio. This is how a stock

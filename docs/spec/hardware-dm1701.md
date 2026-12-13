@@ -1675,7 +1675,9 @@ records are in `open-firmware-cps.md`.
 | 0x120000 - 0xDFFFFF | | about 12.9 MB | unused by the codeplug layout; GPS logs use the ID database areas when enabled |
 | 0xE00000 - 0xEFFFFF | (ours) | 1 MB | reserved for the native codeplug (`codeplug-native.md` 4); the CPS shim refuses writes from here up |
 | 0xF00000 - 0xF3FFFF | (ours) | 256 KB | staging area for a codeplug written over TFTP (`tftp.md` 4): the commit record, then the staged image |
-| 0xF40000 - 0xFFFFFF | | 768 KB | unused |
+| 0xF40000 - 0xF6BFFF | (ours) | 176 KB | the CJK glyph bitmaps when a build sets `CONFIG_CJK_FONT_IN_FLASH` (`board.toml` `[flash.stub] font`, `docs/dev/translating.md`); blank in every dump, and a copy without the blob draws boxes |
+| 0xF6C000 - 0xF73FFF | (ours) | 32 KB | the pinyin tables (`CONFIG_PINYIN_IN_FLASH`, the `pinyin` row), right after the bitmaps |
+| 0xF74000 - 0xFFFFFF | | 752 KB | unused |
 | security register 1-2 | | 512 B | factory calibration (read only) |
 | security register 3 | | 256 B | factory flags: 0x1C (0xF4 = MD-UV390 Plus 10 W), 0x1D (LCD type) |
 
@@ -1723,7 +1725,10 @@ Owners fit a small 3.3 V NMEA module (an ATGM336H or a GP-02, reported by users)
 PA9 and PA10 sit next to each other on the side of the package that holds pins 51-75. A module without an enable pin
 runs from 3.3 V all the time and leaves PA9 unconnected. Nothing goes to the module's RX: the firmware only listens.
 
-RadioFoundry builds GPS by default (`CONFIG_GPS`). At start-up it drives PA9 high and listens on PA10 in 5 s windows,
+RadioFoundry's default build for this board has GPS **off** (`CONFIG_GPS ?= n` in `boards/dm1701/config.mk`): the
+driver, the NMEA parsing, the sky view and the satellite tracker are 55 KB, and the application region cannot hold them
+beside the rest. APRS stays on and sends the position set by hand (core/position). The driver code below is what a build
+with `CONFIG_GPS ?= y` runs. At start-up it drives PA9 high and listens on PA10 in 5 s windows,
 9600 first. One checksum-valid NMEA sentence marks the module present. Characters without a valid sentence move on to
 the next rate (14400). A window of silence means no module: USART1 goes off, PA9 goes low, and the listening task ends
 and frees its stack. The task runs at low priority in the background, so start-up doesn't wait for it. Once heard,
@@ -2264,6 +2269,19 @@ against the SDR bench, at the lowest power:
 Not checked: a call with a radio of another make, a live trunked system, how the encoded voice sounds, NXDN
 receive at the speaker (the programming cable mutes it: decoded voice is judged by its PCM, and the PCM stream runs
 at the DMR rate while the copy runs) and its sensitivity.
+
+### Fusion on this route (`CONFIG_YSF_AIR`)
+
+Fusion takes the same two halves: transmit through the chip's physical layer, receive through the FM copy into the
+core's soft modem ([ysf-modem.md](ysf-modem.md) 1.7). `CONFIG_YSF` is on by default with `CONFIG_YSF_AIR`, which costs
+about 2.5 KB of flash and 2.5 KB of RAM; the split duplex repeater is what the RAM budget gives up
+(`CONFIG_HOTSPOT_SPLIT=n`). Voice FR stays off (`CONFIG_YSF_VW` in `BOARD_NOT_WRITTEN`): its full-rate voice needs
+the flat FM tap this board has no transmit path for.
+
+**Not checked on this radio.** The route was checked both ways on air on another board of the same family, which
+shares `boards/uv380_family` and this platform's HR_C6000 glue, so the code path is the same one; the deviation,
+levels and sensitivity on this radio's RF have not been measured. A going-back-to-stock or a bench run should come
+before a release claims it.
 
 ## Receive past the rated bands
 

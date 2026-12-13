@@ -149,6 +149,12 @@ endif
 ifeq ($(CONFIG_MBE),y)
 CORE_DIRS += core/mbe
 endif
+ifeq ($(CONFIG_DSTAR),y)
+CORE_DIRS += core/dstar
+endif
+ifeq ($(CONFIG_YSF),y)
+CORE_DIRS += core/ysf
+endif
 ifeq ($(CONFIG_POSITION),y)
 CORE_DIRS += core/position
 endif
@@ -178,6 +184,29 @@ APP_DIRS := $(CORE_DIRS) $(PLATFORM_DIRS) $(BOARD_DIRS)
 # Sorted: the link order steers LTO's code, and $(wildcard)'s order depends on the make (gotchas 13.10)
 APP_SRC := $(foreach d,$(APP_DIRS),$(sort $(wildcard $(d)/*.c)))
 APP_ASM := $(foreach d,$(APP_DIRS),$(sort $(wildcard $(d)/*.S)))
+# The CJK face the image carries (docs/dev/translating.md): a board names it in config.mk when its region has room for
+# more than the 12 px subset the shared table holds. "full" is every GB2312 character at 12 px in this image; "8" is
+# the 8 px face a 128x64 panel draws without moving a line. Unset: the subset (the catalogs' characters and the
+# reviewed names list), which is what a board without a data-flash font row has room for by default.
+ifeq ($(filter-out full 8,$(BOARD_CJK_FACE)),)
+CJK_FACE_SRC := $(if $(filter 8,$(BOARD_CJK_FACE)),core/ui/cjk_font_data_8.c,$(if $(filter full,$(BOARD_CJK_FACE)),core/ui/cjk_font_data_full.c,core/ui/cjk_font_data.c))
+else
+$(error boards/$(BOARD)/config.mk: BOARD_CJK_FACE "$(BOARD_CJK_FACE)" is not full or 8 (docs/build-config.md))
+endif
+# A named face carries the cell its file was drawn at, and the text layer reads every glyph at CONFIG_CJK_CELL: a
+# mismatch draws garbage, as a wrong table does in the simulator (tests/host/Makefile)
+ifeq ($(CONFIG_CJK_GLYPHS),y)
+ifeq ($(and $(BOARD_CJK_FACE),$(if $(filter $(CONFIG_CJK_CELL),$(if $(filter 8,$(BOARD_CJK_FACE)),8,12)),,x)),x)
+$(error boards/$(BOARD)/config.mk: BOARD_CJK_FACE $(BOARD_CJK_FACE) needs CONFIG_CJK_CELL=$(if $(filter 8,$(BOARD_CJK_FACE)),8,12), not $(CONFIG_CJK_CELL) (docs/build-config.md))
+endif
+endif
+APP_SRC := $(filter-out core/ui/cjk_font_data.c core/ui/cjk_font_data_full.c core/ui/cjk_font_data_8.c,$(APP_SRC))
+APP_SRC += $(CJK_FACE_SRC)
+# D-STAR's voice codec codes its frame with the DMR full-rate frame's Golay and whitening (core/dmr/ambe/ambeFec.c),
+# which the core/dmr/ambe glob brings in only with DMR
+ifeq ($(CONFIG_DSTAR)$(CONFIG_DMR),yn)
+APP_SRC += core/dmr/ambe/ambeFec.c
+endif
 # The stub entry without the debug link: its listener uses the debug link's framing (dl_frame.c, no RTOS or board)
 ifeq ($(CONFIG_STUB_ENTRY)$(CONFIG_DEBUGLINK),yn)
 APP_SRC += core/debuglink/dl_frame.c
@@ -193,6 +222,13 @@ ifneq ($(CONFIG_MBE2400),y)
 APP_SRC := $(filter-out core/mbe/mbe2400%.c,$(APP_SRC))
 else ifneq ($(CONFIG_AIR),y)
 APP_SRC += core/fec/golay.c
+endif
+# Fusion's chip route (CONFIG_YSF_AIR) runs C4FM through the framer and the soft modem that core/air carries, without
+# the session layer (air_session.c belongs to a P25 or NXDN engine) or core/fec (their codes). On a board with neither
+# flat FM path P25 and NXDN are off, so CONFIG_AIR is off and the glob above left the whole directory out, while
+# radio_ysf.c's CONFIG_YSF_AIR blocks call air_framer_rx and air_framer_locked: the two files it needs come in here
+ifeq ($(CONFIG_AIR)$(CONFIG_YSF_AIR),ny)
+APP_SRC += core/air/air_framer.c core/air/air_softmodem.c
 endif
 # The fast codeplug protocol (core/cps is globbed with CPS_OPENFW): only with its own switch
 ifneq ($(CONFIG_CPS_FAST),y)
@@ -409,7 +445,6 @@ TR_USED := $(if $(strip $(foreach f,$(filter LANG_%,$(FEATURES)),$(call feature_
 .SUFFIXES:
 .PHONY: all codec clean size stack-check test print-config print-cc print-unsupported print-not-written print-required print-maximal-skip print-maximal-vars print-maximal-m17-vars
 all: $(REGISTRY_JSON) $(TARGET).bin $(if $(BOOT_STAGE),$(TARGET)_install.bin) codec
-
 # The codec: merged into $(TARGET)_codec.bin when the radio's stock firmware is in codecs/ (codecs/README.md)
 # A board with a first stage (BOOT_STAGE) merges the codec into the install image, so the merged file starts with the stage
 codec: $(TARGET).bin $(if $(BOOT_STAGE),$(TARGET)_install.bin)
@@ -454,6 +489,9 @@ ABOUT_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(shell grep -l rfoundry_about.h $(APP_
 ABOUT_MORE :=
 ifeq ($(CONFIG_MBE),y)
 ABOUT_MORE += core/mbe/THIRD_PARTY
+endif
+ifeq ($(CONFIG_DSTAR),y)
+ABOUT_MORE += core/dstar/THIRD_PARTY
 endif
 $(shell python3 tools/gen_about.py AUTHORS platform/$(PLATFORM)/THIRD_PARTY $(BUILD)/gen/rfoundry_about.h $(ABOUT_MORE) | grep -q changed \
 	&& rm -f $(ABOUT_OBJ))

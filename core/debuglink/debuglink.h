@@ -69,7 +69,10 @@ void debuglink_start(void);
 	X(M17, 42, "m17")		/* M17 on the channel: the call, CAN, BERT counters (debuglink_view_m17.c) */ \
 	X(M17_CAL, 43, "m17_cal")	/* M17 codec bench calibration and the mic level (debuglink_m17_bench.c) */ \
 	X(TASKS_CPU, 44, "tasks_cpu")	/* task run-time counters and window shares, CONFIG_TASK_CPU (debuglink_view_tasks.c) */ \
-	X(M17_RX, 45, "m17_rx")		/* M17 voice receive FEC: Viterbi corrections, LICH failures, LSFs (debuglink_view_m17_rx.c) */
+	X(M17_RX, 45, "m17_rx")		/* M17 voice receive FEC: Viterbi corrections, LICH failures, LSFs (debuglink_view_m17_rx.c) */ \
+	X(DSTAR, 46, "dstar")	/* D-STAR: heard, PTT's header, voice path counters, calibration (debuglink_dstar.c) */ \
+	X(YSF, 47, "ysf")		/* Fusion: the channel, the transmission heard, the receiver's counters (debuglink_view_ysf.c) */ \
+	X(CJK, 48, "cjk")		/* the CJK table this build carries: glyph count, where the bitmaps are, the index's hash */
 
 typedef enum {
 #define DL_VIEW_ID(id, n, name)	DL_VIEW_##id = (n),
@@ -185,6 +188,11 @@ size_t debuglink_cmd_satellite(const uint8_t *req, uint16_t len, uint8_t *out, s
 void debuglink_view_dmr_ext(dl_text_t *t);
 // The roam section (debuglink_view_roam.c); built without CONFIG_DMR_ROAMING it says "roam.built=0"
 void debuglink_view_roam(const radio_view_t *v, dl_text_t *t);
+// D-STAR (debuglink_dstar.c): the dstar section and the D-STAR command; without CONFIG_DSTAR "dstar.built=0" / unavailable
+void debuglink_view_dstar(const radio_view_t *v, dl_text_t *t);
+size_t debuglink_cmd_dstar(const uint8_t *req, uint16_t len, uint8_t *out, size_t cap);
+// Fusion's section, "ysf" (debuglink_view_ysf.c); built without CONFIG_YSF it says "ysf.built=0"
+void debuglink_view_ysf(const radio_view_t *v, dl_text_t *t);
 // APRS (debuglink_aprs.c): the aprs section and the APRS command; without CONFIG_APRS "aprs.built=0" / unavailable
 void debuglink_view_aprs(uint8_t part, dl_text_t *t);	// part 0: state and counters, 1: settings
 size_t debuglink_cmd_aprs(const uint8_t *req, uint16_t len, uint8_t *out, size_t cap);

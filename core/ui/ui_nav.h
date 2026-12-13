@@ -39,6 +39,7 @@ typedef enum {
 	SCR_CP_FOREIGN,			// another firmware's codeplug: what the first edit does with it (ui_svc_codeplug_answer)
 	SCR_APRS_TO,			// destination callsign editor for APRS transmission
 	SCR_APRS_STATION,		// a heard station's actions
+	SCR_APRS_STATION_POS,		// a heard station's position, whole panel (CONFIG_APRS_RX; its rows are SCR_APRS_STATION)
 	SCR_MESSAGE_TEXT,		// message body editor
 	SCR_MESSAGE_READ,		// a message's whole text, scrolled (the message screen's Full message row)
 	SCR_DATA_SERVICES,		// Settings > Connections > Data services: ARS server, IP gateway (CONFIG_DMR_ARS / _IP_GATEWAY)
@@ -46,6 +47,14 @@ typedef enum {
 	SCR_SATELLITE,			// selected satellite: live pass details and tracking controls
 	SCR_SATELLITE_TEXT,		// one 69-character TLE line
 	SCR_SIG_CHAIN,			// Settings > Signaling tones: one event's five steps (arg = sig_event_t)
+	SCR_DSTAR,			// D-STAR: UR and its shortcuts, the station (ui_dstar.c)
+	SCR_DSTAR_TEXT,			// its text editor (a reflector, MY, the suffix, the message)
+#if CONFIG_YSF
+	SCR_YSF_DEST,			// Fusion's Room tile: the destination callsign the radio calls (ui_app.c's quick tile)
+#endif
+#if CONFIG_YSF_WX
+	SCR_YSF_ROOMS,			// Fusion rooms (docs/spec/ysf-modem.md 6): the node heard and its commands (ui_rooms.c)
+#endif
 #if CONFIG_BACKLIGHT_TEST
 	SCR_BL_TEST,			// Settings > Advanced > Backlight tests
 #endif
@@ -164,6 +173,17 @@ void ui_focus_changed(void);
 // Open the actions for a target (SCR_ACTIONS)
 void ui_open_actions(const ui_target_t *t);
 void ui_aprs_compose(const char *call);
+#if CONFIG_YSF_WX
+// The rooms page's list of rooms (ui_rooms.c): the caller has the node's page in the view's wx
+void ui_rooms_list(void);
+// The rooms page's search text, on the shared editor (ui_menus.c)
+void ui_text_search(char *target, uint8_t max, void (*done)(void));
+#endif
+#if CONFIG_APRS_RX
+// The newest heard station that carried a position, on its own page (long green on the APRS frequency); false when
+// none has
+bool ui_aprs_last_station_pos(void);
+#endif
 #if CONFIG_CONTACT_EDIT
 // The contact editor on a new contact for t: its ID, type and name (a talkgroup or ID as its name when it has none)
 void ui_new_contact(const ui_target_t *t);
@@ -201,6 +221,14 @@ void ui_scan_skip(void);	// a side key set to Scan skip: skip the channel that s
 void ui_open_caller_actions(void);
 // A list row's number key ('1'..'9', '0')
 void item_num_set(ui_item_t *it, uint16_t n);
+// The text editor (the keypad's letters) on target, at most max characters, done called once the text is kept
+// (ui_menus.c; D-STAR's fields). A radio built without any text entry says so instead
+void ui_text_field(char *target, uint8_t max, void (*done)(void));
+#if CONFIG_YSF
+// The same for a callsign field (Fusion's Room tile): the text is upper-cased, a callsign's characters only
+void ui_text_callsign(char *target, uint8_t max, void (*done)(void));
+#endif
+
 
 #if CONFIG_DUAL_WATCH
 // Dual watch (ui_dual.c, docs/ux/dual-watch.md)

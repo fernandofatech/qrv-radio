@@ -155,13 +155,14 @@ typedef enum {
 	RREQ_VFO_STEP,		// arg: direction
 	RREQ_VFO_SET,		// arg: Hz
 	RREQ_PTT,		// arg: 1 down, 2 down with a host audio session's audio (radio_req_ptt_host), 0 up
-	RREQ_MONITOR,		// arg: 1 down, 0 up
+	RREQ_MONITOR,		// arg: 1 down, 0 up, 2 up after the key's hold function ran
 	RREQ_POWER,		// arg: direction
 	RREQ_SQUELCH,		// arg: direction
 	RREQ_CLEAR_TEMP,
 	RREQ_BANDWIDTH,		// arg: radio_bw_t
 	RREQ_TONE,		// arg: radio_tone_arg()
 	RREQ_REPLY_CANCEL,	// DMR: end the reply window
+	RREQ_DMR_RX_STOP,	// DMR: stop the call being played (BACK on Home)
 	RREQ_DMR_TARGET,	// DMR: arg = ID (bits 23:0) | private (bit 24)
 	RREQ_DMR_CONTACT,	// DMR: arg = contact index
 	RREQ_DMR_CALL_BACK,	// DMR: talk to the last call heard
@@ -225,8 +226,14 @@ typedef enum {
 	RREQ_M17_MSG_SEND,	// radio_task.c: arg and arg2 carry the serial, never radio_sm_request
 #endif
 	RREQ_THERMAL_TEST,	// arg: a test temperature in 0.1 C for the over-temperature monitor, INT16_MIN = the sensor
+#if CONFIG_YSF_WX
+	RREQ_YSF_WX,		// Fusion rooms (docs/spec/ysf-modem.md 6): arg = command, arg2 = its argument; a short data
+				// transmission the core keys by itself (radio_ysf_wx_send)
+#endif
 	// New request types go above
 
+	RREQ_DSTAR_UR,		// D-STAR UR (CONFIG_DSTAR): arg = mode | ref[0..2] << 8, arg2 = ref[3..6] (radio_req_dstar_ur)
+	RREQ_DSTAR_RELOAD,	// D-STAR: the station and the bench calibration from the settings again
 	RREQ_COUNT		// KEEP LAST: sizes req_flags[] (radio_sm.c)
 } radio_req_type_t;
 
@@ -284,7 +291,7 @@ typedef struct {
 	bool valid;
 	bool temp_power, temp_squelch;
 	uint8_t power, squelch, temp_ts;
-	uint8_t bw, mode, color_code, timeslot;
+	uint8_t bw, mode, kind, color_code, timeslot;
 	subtone_t rx_tone, tx_tone;
 	uint8_t split;			// talkaround or reverse
 	bool manual, manual_private, hear_all_latch;	// DMR: a talk target for now, hear all latched
@@ -347,6 +354,7 @@ typedef struct {
 	uint8_t base_cc;		// the channel's own color code, timeslot and mode (temporary changes)
 	uint8_t base_ts;
 	uint8_t base_mode;
+	uint8_t base_kind;		// ...and its kind, which a mode chosen for now sets or drops (mode_request)
 	uint8_t temp_ts;		// a timeslot chosen for now (RREQ_DMR_TS), 0 = none
 	uint32_t base_rx_hz;		// the channel's own frequencies: talkaround and reverse (view.split) start from them
 	uint32_t base_tx_hz;
@@ -685,6 +693,9 @@ typedef struct {
 	uint32_t aprs_listen_ms;	// start of the wait for a clear channel
 	uint32_t aprs_rand;		// p-persistence
 	aprs_rf_job_t aprs_job;
+	// PTT pressed on an APRS channel with a position overdue (docs/spec/aprs.md 6.1): the beacon goes first and the
+	// voice starts when it has left. hal_millis() of that press, 0 = nothing pending
+	uint32_t aprs_pre_ptt_ms;
 #endif
 	bool tx_no_ptt;		// on the air without PTT (a DMR data burst list): not the user's transmission, no "after PTT"
 #if CONFIG_SATELLITE_TLE

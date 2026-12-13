@@ -55,7 +55,8 @@
 // A board whose deepest radio task chain needs more (tools/stack_check.py) passes its own RADIO_TASK_STACK
 #ifndef RADIO_TASK_STACK
 #if CONFIG_DMR
-#define RADIO_TASK_STACK	776	// words: the DMR call stack and the AMBE FEC run here (the deepest maximal build: 2744 B + margin)
+#define RADIO_TASK_STACK	780	// words: the DMR call stack and the AMBE FEC run here (the deepest maximal build: 2784 B + margin;
+					// 4 more words since settings_t grew by D-STAR's 40 bytes)
 #else
 #define RADIO_TASK_STACK	592	// words: a scan or dual watch step that reads a channel from the codeplug (the deepest
 				// board without DMR: 1960 B + margin)
@@ -111,6 +112,10 @@ static uint8_t shared_dual_sel, shared_dual_at;
 static bool shared_dual_on;
 #endif
 static volatile uint32_t shared_serial;
+// radio_ready(): the core finished its first poll, which loads the channel, sets the board's mode and starts the DMR
+// modem. The boot screen waits for this before the UI draws (core/ui/ui.c): a first screen drawn earlier can show the
+// wrong channel, and a PTT then is refused as "DMR modem not running" while the board is still entering the mode
+static volatile bool core_ready;
 static volatile bool power_off_busy;	// radio_req_power_off until the radio core is done
 static volatile bool power_off_wanted;	// published view.power_off
 static volatile bool thermal_off_wanted;	// published view.thermal_off
@@ -418,6 +423,7 @@ static void radio_task(void *arg)
 #if CONFIG_M17_VOICE && CONFIG_DEBUGLINK
 			radio_m17_bench_service();
 #endif
+			core_ready = true;	// the first poll has run: the channel, the mode and the modem are set
 #if CONFIG_HOTSPOT
 			radio_hs_watch(&sm, hal_millis());
 #endif
@@ -715,6 +721,11 @@ uint32_t radio_view_serial(void)
 	return shared_serial;
 }
 
+bool radio_ready(void)
+{
+	return core_ready;
+}
+
 static void post(uint8_t type, int32_t arg, TickType_t wait)
 {
 	if (requests == NULL) {
@@ -783,6 +794,7 @@ void radio_req_bandwidth(radio_bw_t bw) { post(RREQ_BANDWIDTH, bw, 0); }
 void radio_req_tone(uint8_t which, subtone_t tone) { post(RREQ_TONE, radio_tone_arg(which, tone), 0); }
 #if CONFIG_DMR
 void radio_req_reply_cancel(void) { post(RREQ_REPLY_CANCEL, 0, 0); }
+void radio_req_dmr_rx_stop(void) { post(RREQ_DMR_RX_STOP, 0, 0); }
 void radio_req_dmr_target(uint32_t id, bool private_call)
 {
 	post(RREQ_DMR_TARGET, (int32_t)((id & 0xFFFFFFu) | (private_call ? 1u << 24 : 0u)), 0);
@@ -997,6 +1009,34 @@ static bool bench_tx(bool on, uint16_t max_ms)
 }
 
 static const debuglink_air_core_t bench_core = { bench_enter, bench_leave, bench_tx };
+#endif
+
+#if CONFIG_DSTAR
+// The reflector's seven characters ride in the request itself: three beside the mode, four in the second word
+void radio_req_dstar_ur(uint8_t mode, const char *ref)
+{
+	uint8_t r[7] = { 0 };
+	for (unsigned i = 0; ref != NULL && i < sizeof r && ref[i] != '\0'; i++) {
+		r[i] = (uint8_t)ref[i];
+	}
+	uint32_t a = mode | (uint32_t)r[0] << 8 | (uint32_t)r[1] << 16 | (uint32_t)r[2] << 24;
+	uint32_t b = r[3] | (uint32_t)r[4] << 8 | (uint32_t)r[5] << 16 | (uint32_t)r[6] << 24;
+	post_pair(RREQ_DSTAR_UR, (int32_t)a, b, pdMS_TO_TICKS(20));
+}
+void radio_req_dstar_reload(void) { post(RREQ_DSTAR_RELOAD, 0, pdMS_TO_TICKS(20)); }
+#endif
+#if CONFIG_YSF_WX
+void radio_req_ysf_wx(uint8_t cmd, uint32_t arg, const char *text)
+{
+	// The command and its argument in one int, a search's text (four characters: YSF_WX_TEXT_LEN is longer than the
+	// request holds) in the other
+	uint32_t t = 0;
+
+	for (unsigned i = 0; i < 4u && text != NULL && text[i] != '\0'; i++) {
+		t |= (uint32_t)(uint8_t)text[i] << (8u * i);
+	}
+	post_pair(RREQ_YSF_WX, (int32_t)(cmd | (arg << 8)), t, pdMS_TO_TICKS(20));
+}
 #endif
 
 void radio_req_scan(uint8_t cmd) { post(RREQ_SCAN, cmd, 0); }

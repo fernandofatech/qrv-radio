@@ -922,30 +922,30 @@
     "APRS_RX"
    ]
   },
-    "satellite": {
-     "group": "tools",
-     "needs": [
-        "SATELLITE_TLE"
-     ]
-    },
-    "satellite_passes": {
-     "group": "tools",
-     "needs": [
-        "SATELLITE_TLE"
-     ]
-    },
-    "satellite_passes_predicting": {
-     "group": "tools",
-     "needs": [
-        "SATELLITE_TLE"
-     ]
-    },
-    "satellite_tle_text": {
-     "group": "tools",
-     "needs": [
-        "SATELLITE_TLE"
-     ]
-    },
+  "satellite": {
+   "group": "tools",
+   "needs": [
+    "SATELLITE_TLE"
+   ]
+  },
+  "satellite_passes": {
+   "group": "tools",
+   "needs": [
+    "SATELLITE_TLE"
+   ]
+  },
+  "satellite_passes_predicting": {
+   "group": "tools",
+   "needs": [
+    "SATELLITE_TLE"
+   ]
+  },
+  "satellite_tle_text": {
+   "group": "tools",
+   "needs": [
+    "SATELLITE_TLE"
+   ]
+  },
   "gps_sky": {
    "group": "tools",
    "needs": [
@@ -1133,6 +1133,138 @@
    "group": "settings",
    "needs": [
     "UI_SETTINGS"
+   ]
+  },
+  "home_ysf": {
+   "group": "home",
+   "needs": [
+    "YSF"
+   ]
+  },
+  "home_ysf_rx": {
+   "group": "home",
+   "needs": [
+    "YSF"
+   ]
+  },
+  "home_ysf_rx_vw": {
+   "group": "home",
+   "needs": [
+    "YSF"
+   ]
+  },
+  "home_ysf_rx_vw_late": {
+   "group": "home",
+   "needs": [
+    "YSF_VW"
+   ]
+  },
+  "home_ysf_tx": {
+   "group": "home",
+   "needs": [
+    "YSF"
+   ]
+  },
+  "home_ysf_nocall": {
+   "group": "home",
+   "needs": [
+    "YSF"
+   ]
+  },
+  "ysf_rooms": {
+   "group": "tools",
+   "needs": [
+    "YSF"
+   ]
+  },
+  "ysf_rooms_list": {
+   "group": "tools",
+   "needs": [
+    "YSF"
+   ]
+  },
+  "home_dstar": {
+   "group": "home",
+   "needs": [
+    "DSTAR"
+   ]
+  },
+  "home_dstar_repeater": {
+   "group": "home",
+   "needs": [
+    "DSTAR"
+   ]
+  },
+  "home_dstar_lastheard": {
+   "group": "home",
+   "needs": [
+    "DSTAR"
+   ]
+  },
+  "home_dstar_echo": {
+   "group": "home",
+   "needs": [
+    "DSTAR"
+   ]
+  },
+  "home_dstar_link": {
+   "group": "home",
+   "needs": [
+    "DSTAR"
+   ]
+  },
+  "home_dstar_noram": {
+   "group": "home",
+   "needs": [
+    "DSTAR"
+   ]
+  },
+  "tx_dstar": {
+   "group": "calls",
+   "needs": [
+    "DSTAR"
+   ]
+  },
+  "tx_dstar_nocall": {
+   "group": "calls",
+   "needs": [
+    "DSTAR"
+   ]
+  },
+  "rx_dstar": {
+   "group": "calls",
+   "needs": [
+    "DSTAR"
+   ]
+  },
+  "dstar": {
+   "group": "calls",
+   "needs": [
+    "DSTAR"
+   ]
+  },
+  "dstar_link_entry": {
+   "group": "calls",
+   "needs": [
+    "DSTAR"
+   ]
+  },
+  "aprs_position_popup": {
+   "group": "tools",
+   "needs": [
+    "APRS_RX"
+   ]
+  },
+  "aprs_position_nofix": {
+   "group": "tools",
+   "needs": [
+    "APRS_RX"
+   ]
+  },
+  "dmr_position_popup": {
+   "group": "tools",
+   "needs": [
+    "APRS_RX"
    ]
   }
  }

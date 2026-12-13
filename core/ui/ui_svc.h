@@ -59,6 +59,7 @@ extern radio_view_t ui_svc_view;
 #define UI_FEAT_NXDN		(1u << 23)	// NXDN on this board (CONFIG_NXDN, radio_nxdn_fits): the same
 #define UI_FEAT_M17		(1u << 24)	// M17 on this board (CONFIG_M17, radio_m17_fits): the same
 #define UI_FEAT_M17_PACKET	(1u << 25)	// M17 packet receive enabled and supported by the board
+#define UI_FEAT_YSF		(1u << 26)	// Fusion on this board (CONFIG_YSF, radio_ysf_fits): the same, shown as C4FM
 uint32_t ui_svc_features(void);
 // The parts of it each package reports (ui_svc_features ORs them): dmr-voice / radio core, dmr-data, storage-cps,
 // radio-features
@@ -86,12 +87,39 @@ bool ui_svc_dmr_timeslot(uint8_t ts);
 bool ui_svc_dmr_color_code(uint8_t cc);
 // The VFO's SFR role (CONFIG_SFR, sfr.md 4): a as a channel's SFR byte A; false: not in this build
 bool ui_svc_vfo_sfr(uint8_t a);
+#if CONFIG_YSF
+// Fusion's DG-ID sent (0-99): the radio's own, over the channel record's
+bool ui_svc_ysf_dgid(uint8_t dgid);
+// Fusion's destination (the Room tile): the callsign this radio calls, over the channel record's. Empty clears it
+// back to the record's. A callsign field's characters only (A-Z 0-9 / -), a longer one cut to the field
+bool ui_svc_ysf_dest(const char *dest);
+// Fusion's radio ID (1-99999, five digits on air), over the codeplug station record's. 0 clears it
+bool ui_svc_ysf_radio_id(uint32_t id);
+// The radio's own Fusion callsign: the source every over carries, over the codeplug station record's and the radio
+// name. Empty clears it back to those. A callsign field's characters only (A-Z 0-9 / -), a longer one cut to the field
+void ui_svc_ysf_callsign_get(char out[11]);
+bool ui_svc_ysf_callsign(const char *call);
+#if CONFIG_YSF_WX
+// A room command for the node heard (docs/spec/ysf-modem.md 6): cmd is YSF_WX_* (ysf/ysf_wx.h), text a search's
+// text. The radio core keys a short data transmission by itself; the answer arrives in the view's wx. False off a
+// Fusion channel, or while one command waits for its answer
+bool ui_svc_ysf_wx(uint8_t cmd, uint32_t arg, const char *text);
+// The room node's last reply (docs/spec/ysf-modem.md 6.3): NULL when there is none, else the radio module's copy. Its
+// serial says which reply it is
+const ysf_wx_t *ui_svc_ysf_wx_reply(void);
+// The saved room (the codeplug station record's five digits), the room the page's Saved room row joins again: 0 when
+// there is none. Nothing on air carries it
+uint32_t ui_svc_ysf_room_get(void);
+// Save a room to join again (1-99999; 0 clears it). False when the codeplug couldn't be written
+bool ui_svc_ysf_room_set(uint32_t id);
+#endif
+#endif
 bool ui_svc_mode(uint8_t mode);			// radio_mode_t: the VFO's mode (a channel's goes through Copy to VFO)
 // A channel mode's name as the screens show it (radio_mode_t). A name, never translated
 static inline const char *ui_mode_name(uint8_t mode)
 {
 	return mode == RADIO_MODE_DMR ? "DMR" : mode == RADIO_MODE_P25 ? "P25" : mode == RADIO_MODE_NXDN ? "NXDN" :
-		mode == RADIO_MODE_M17 ? "M17" : "FM";
+		mode == RADIO_MODE_M17 ? "M17" : mode == RADIO_MODE_YSF ? "C4FM" : "FM";
 }
 // Copy to VFO: the channel on view into the VFO, which opens (CONFIG_VFO). Returns a radio_vfo_copy_t: VFO_COPY_OK
 // when the request went to the radio core, else why nothing changed
@@ -503,6 +531,9 @@ typedef enum {
 	// UI_SIG_STEP(event, step, Hz, ms). Write only
 	UI_SET_SIG_STEP,
 	UI_SET_BLUETOOTH,	// use the Bluetooth module or ignore it, powered either way (CONFIG_BT_PTT; bt_off inverted)
+	// Fusion's radio ID (1-99999, five digits on air; 0 = the codeplug station record's). Its own row rather than
+	// with the DG-IDs: those are the channel's quick tile, this is the radio's identity, as the callsign is
+	UI_SET_YSF_RADIO_ID,
 	// Settings > Scan and talk options (last, so the ids before keep their numbers) kept in radio_settings_t that had no menu: the scan's resume (scan_resume_t),
 	// its hold on a signal in s, its wait after a signal in ms, the priority channel; busy channel lockout
 	// (radio_bcl_t), the FM roger beep, VOX sensitivity 1..10
@@ -568,11 +599,11 @@ typedef struct {
 	};
 } ui_event_t;
 // The owner's two boot screen lines from the codeplug (storage-cps); empty strings when there are none
-void ui_svc_boot_text(char line1[17], char line2[17]);
+void ui_svc_boot_text(char line1[CODEPLUG_NAME_LEN + 1], char line2[CODEPLUG_NAME_LEN + 1]);
 // The codeplug's name fields (Settings > My radio): the radio name (8 characters; APRS takes its first word as the
 // callsign) and the two boot screen lines (16 each). Set is a storage job: false while another one is pending
 enum { UI_NAME_RADIO, UI_NAME_BOOT1, UI_NAME_BOOT2, UI_NAME_COUNT };
-void ui_svc_name_get(uint8_t which, char out[17]);
+void ui_svc_name_get(uint8_t which, char out[CODEPLUG_NAME_LEN + 1]);
 bool ui_svc_name_set(uint8_t which, const char *text);
 #if CONFIG_M17
 // The radio-wide M17 callsign (m17-codeplug.md 1). show writes the explicit record, or the radio-name fallback when

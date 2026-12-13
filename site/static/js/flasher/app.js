@@ -12,10 +12,11 @@
 //
 // How a radio is reached (which steps a task takes on it) is its backend's business: backends.js.
 //
-// Everything runs in the page: release images come from this site, custom images from the build API, stock files
-// and backups from the user's disk, which never leave it. Add #sim=<board>-stock to the address for a simulated radio
-// on its stock firmware (no hardware; for trying the flow), #sim=<board> for one that already runs RadioFoundry, #sim for the
-// first radio on stock firmware. The fake is built from the board's data.
+// Everything runs in the page: release images come from this site, stock files and backups from the user's disk, which
+// never leave it. There is no build service behind this page: a set of switches no release carries is built from source
+// or installed from the Windows pack (see the install page), not compiled here. Add #sim=<board>-stock to the address
+// for a simulated radio on its stock firmware (no hardware; for trying the flow), #sim=<board> for one that already
+// runs RadioFoundry, #sim for the first radio on stock firmware. The fake is built from the board's data.
 
 import { hex, sha256, toHex, fromHex, startsWith, sleep } from "./bytes.js";
 import { unzip } from "./zip.js";
@@ -31,10 +32,11 @@ import { verify, segments, forDevBuild } from "./manifest.js";
 import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js";
 import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js";
 import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js";
-import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js";
-import { Selection, secondSelection } from "./select.js";
+import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout,
+	fontRow, pinyinRow, checkRowFile, writeRow, rowsFromBundle } from "./restore.js";
+import { Selection } from "./select.js";
 import { codecPresent, decideCodec, DecisionError } from "./decide.js";
-import { tooBig } from "./buildfit.js";
+import { releaseImage } from "./releaseimage.js";
 import { suggestPack, packCode, startCode, startLanguages, startLanguage, setStartLanguage } from "./langsuggest.js";
 import { readBootKey } from "./bootkey.js";
 import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js";
@@ -70,13 +72,6 @@ import { toSerial, CLICK_WAIT_MS } from "./netmode.js";
 const app = document.getElementById("flasher");
 
 class NetworkModeError extends Error {}
-// A refusal from the backend (its "detail", or a build's error): a feature or option the build doesn't know means
-// the page and the version it builds are out of step
-class ApiError extends Error {}
-// a build the service couldn't fit in the radio (buildfit.js): told as what to change, not as a fault to report
-class FitError extends Error {
-	constructor(fit) { super(`too big: ${fit.region}`); this.fit = fit; }
-}
 
 // Every error shown goes through here: it is logged once (console, bug report) with the step it happened in. The
 // browser's own USB and serial errors say little ("Failed to open serial port."): they get what to do, with the
@@ -94,7 +89,6 @@ function errorText(e) {
 	if (e instanceof DfuError && /^USB transfer/.test(raw)) return withRaw("flash.err.connection_lost");
 	if (e instanceof LinkError && /^no answer/.test(raw)) return withRaw("flash.err.no_answer");
 	if (e instanceof StubError && /not acknowledged/.test(raw)) return withRaw("flash.err.rom_no_ack");
-	if (e instanceof ApiError && /^unknown (feature|option)/i.test(raw)) return withRaw("flash.err.build_mismatch");
 	// fetch's own failure: offline, blocked, or the server unreachable
 	if (e instanceof TypeError && /fetch/i.test(raw)) return withRaw("flash.err.download");
 	return raw;
@@ -143,17 +137,13 @@ const initialState = () => ({
 	langAdded: null,	// the language pack that pick put in the build, taken out again when the pick changes
 	customPicked: false,	// the Custom card picked before any feature changed
 	build: null,		// a custom build in progress: {selection, text, error}
-	useId: null,		// the flash log's id for this use (see useId)
 	openGroups: new Set(),	// feature groups expanded on the build step
 	openTip: null,		// the feature whose ⓘ bubble is open
 });
 const S = initialState();
 
-// Custom builds and the flash log
-const API = "https://api.radiofoundry.org/v1/";
-// minimal non-invasive reporting for helping the RadioFoundry project track programming failures; opt out with
-// ?reporting=0
-const FLASH_LOG = new URLSearchParams(location.search).get("reporting") !== "0";
+// This page installs released builds: images come from this site's own copy of a release (releaseimage.js), and there is
+// no build service or flash log behind it. A version link (?version=) says so and offers the release instead.
 
 // A version link (/flash/?version=<tag, full commit hash or branch name>) builds that version instead of the latest release. The tab keeps
 // it for the session, so a reload or a visit to another page doesn't lose it; ?version= (empty) or the banner drops it.
@@ -198,53 +188,19 @@ function confirmVersion() {
 	});
 }
 
-// on every step while a version link is in use: what gets built, and the way back to the release
+// A version link asks for a build the page does not carry: this page installs released builds, so the link says so
+// and the way back is the release. Nothing is compiled here.
 function versionBanner() {
 	if (!VERSION_REF) return null;
-	const ok = validRef(VERSION_REF);
-	return h("div", { class: `notice ${ok ? "warn" : "bad"} version-banner` },
-		h("p", {}, ok ? [h("b", {}, t("flash.version.title", { ref: versionShort() })), " ", t("flash.version.text")] : t("flash.version.bad", { ref: VERSION_REF })),
+	return h("div", { class: "notice warn version-banner" },
+		h("p", {}, h("b", {}, t("flash.version.title", { ref: versionShort() })), " ", t("flash.version.release_only")),
 		h("p", {}, h("a", { href: "#", onclick: (e) => { e.preventDefault(); dropVersion(); } }, t("flash.version.use_release"))));
 }
 
-async function api(method, path, body) {
-	const r = await fetch(new URL(path, API), body ? { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { method });
-	const j = await r.json().catch(() => ({}));
-	if (!r.ok) throw new ApiError(typeof j.detail === "string" ? j.detail : `HTTP ${r.status}`);
-	return j;
-}
-
-// "Send this file for further analysis": a vendor firmware file the page couldn't take the codec from, or failed on after
-// identifying it, goes to the backend (POST /v1/samples: vendor containers only, size and rate limited, never served
-// back), so its build can be mapped or the fault reproduced. Only on the user's click, with what was found; nothing
-// from the radio. problem (explain.js): what went wrong; for a fault in the page its message goes with the user's note.
-// Not offered in a simulation
-function analysisOffer(cand, boardId, problem = null) {
-	if (!cand || S.sim) return null;
-	const internal = problem?.problem === "internal";
-	const dump = problem?.problem === "dump";
-	const status = h("p", { class: "small" });
-	const note = h("textarea", { class: "analysis-note", rows: 2, maxlength: 400, placeholder: t("flash.analysis.note") });
-	const send = button(t("flash.analysis.send"), async () => {
-		send.disabled = true;
-		status.textContent = t("flash.analysis.sending");
-		const page = internal && problem.raw ? ` [page: ${problem.raw}]` : "";
-		const q = new URLSearchParams({ board: boardId, name: cand.file.path?.split("/").pop() || cand.file.name || "", reason: cand.reason,
-			version: S.data.site.version || "", note: (note.value.trim() + page).slice(0, 500) });
-		try {
-			const r = await fetch(new URL(`samples?${q}`, API), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: cand.file.data });
-			const j = await r.json().catch(() => ({}));
-			// FastAPI's own validation errors carry a list, the backend's refusals a string
-			if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : `HTTP ${r.status}`);
-			status.textContent = t(j.status === "already-have" ? "flash.analysis.have" : "flash.analysis.sent");
-		} catch (e) {
-			status.textContent = t("flash.analysis.failed", { error: e.message });
-			send.disabled = false;
-		}
-	});
-	const name = cand.file.path?.split("/").pop() || cand.file.name || "";
-	return h("div", { class: "notice" }, h("strong", {}, t(dump ? "flash.analysis.title_dump" : "flash.analysis.title")),
-		h("p", {}, t(internal ? "flash.analysis.text_internal" : dump ? "flash.analysis.text_dump" : "flash.analysis.text", { name })), note, send, status);
+// "Send this file for further analysis" used to post it to the project's backend. This page has no backend, so the file
+// stays on the user's computer and the offer is not made.
+function analysisOffer() {
+	return null;
 }
 
 const radioName = (id) => fb().boards[id]?.name || S.data?.radios?.find((r) => r.id === id || r.flash?.board === id)?.name || id || "";
@@ -300,13 +256,8 @@ async function noAnswer(link, { written = null } = {}) {
 	return e;
 }
 
-// One id per use: the custom build requests and the write that follows share it; each write ends the use
-const useId = () => (FLASH_LOG && !S.sim ? (S.useId ||= crypto.randomUUID()) : undefined);
-// The browser's language preferences, for the flash log only (the backend keeps at most 10 tags of 35 characters)
-const browserLanguages = () => (navigator.languages?.length ? [...navigator.languages].slice(0, 5) : (navigator.language ? [navigator.language] : []));
-
-// The vendor firmware involved in this use, as the flash log takes it: lengths, SHA-256 and a short id, never bytes.
-// stock: the file used (the inner one for a zip); readout: the internal flash read from the radio
+// The vendor firmware involved in this use, as the report's metadata names it: lengths, SHA-256 and a short id, never
+// bytes. stock: the file used (the inner one for a zip); readout: the internal flash read from the radio
 function stockLog() {
 	const o = {};
 	if (S.stock?.data && S.stock.info?.sha) Object.assign(o, { stock_len: S.stock.data.length, stock_sha256: S.stock.info.sha, stock_id: logId(S.stock) });
@@ -323,46 +274,24 @@ async function noteReadout(data) {
 	} catch (e) { diag.error("flash/readout hash", e); }
 }
 
-// Fire and forget: a flash never waits for these or fails because of them. The vendor firmware known by now goes along
+// A flash's milestones (start, first_byte, last_byte, verify) are noted in the page's own trail, which Report a Problem
+// shows and copies: this page has no backend, so nothing is sent. The hooks stay so every call site keeps saying what
+// happened, in one place.
 function flashStarted(what) {
 	diag.note("flash started", what);
-	const id = useId();
-	if (!id) return null;
-	S.useId = null;
-	const sent = fetch(new URL("flashes", API), { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ id, tool: "web", tool_version: S.data.site.version || "", languages: browserLanguages(), ...stockLog(), ...(S.adapter ? { adapter: S.adapter } : {}), ...what }) }).catch(() => {});
-	S.lastFlashId = id;
-	return (S.lastStarted = { id, sent, marked: new Set() });
+	return null;
 }
 
-// A milestone of the use: first_byte, last_byte (data on the radio) or verify (the check after, with its outcome). Each is
-// sent once; fire and forget like the rest
 async function flashMark(started, event, outcome = null) {
 	if (!started || started.marked.has(event)) return;
 	started.marked.add(event);
 	diag.note("flash " + event, outcome);
-	await started.sent;
-	fetch(new URL(`flashes/${started.id}/events`, API), { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ event, ...(outcome ? { result: outcome.ok ? "success" : "fail", reason: (outcome.reason || "").slice(0, 300) } : {}) }) }).catch(() => {});
 }
 
 async function flashFinished(started, error = null) {
 	stopBars();	// a bar left short of 100% by a failure or a cancel stops saying it waits
 	if (error) errorText(error);
 	else diag.note("flash finished");
-	if (!started) return;
-	await started.sent;
-	// the readout may have come after the start (the backup task), so the end carries it too
-	const body = { ...stockLog(), ...(error ? { result: "fail", reason: errorText(error).slice(0, 300) } : { result: "success" }),
-		...(S.adapter ? { adapter: S.adapter } : {}), trail: diag.trail(200).map((l) => diag.scrub(l).slice(0, 300)) };
-	// a keepalive request carries 64 KB at most: the oldest steps go first
-	let json = JSON.stringify(body);
-	while (new TextEncoder().encode(json).length > 60000 && body.trail.length) {
-		body.trail.splice(0, 20);
-		json = JSON.stringify(body);
-	}
-	fetch(new URL(`flashes/${started.id}`, API), { method: "PATCH", keepalive: true, headers: { "Content-Type": "application/json" },
-		body: json }).catch(() => {});
 }
 
 const STEPS = {
@@ -370,6 +299,7 @@ const STEPS = {
 	backup: ["radio", "backup"],
 	restart: ["radio", "restart"],
 	restore: ["bundle", "restore"],
+	font: ["radio", "font"],
 	help: ["radio", "symptom", "recover"],
 };
 // An update before the radio is known; its backend then says how it is reached (backends.js)
@@ -400,7 +330,7 @@ async function loadData() {
 }
 
 const fb = () => (S.sim ? S.sim.fb : S.data.fb);
-// Every image comes from the build service, so a radio needs only a backend the page has for it (backends.js)
+// Every image is a release's own, so a radio needs only a backend the page has for it (backends.js)
 // In the practice mode only the simulated radio: S.sim (its key, stock file, fake radio) is that radio's, and another
 // one picked on the radio step met a missing stock file at the codec step (OPENDIGITALRADIO-22)
 const available = (r, task) => (!S.sim?.radio || r.id === S.sim.radio) && backendOf(r).available(r, fb(), task);
@@ -838,9 +768,8 @@ function render() {
 	// a step this browser can't run (no WebUSB or Web Serial): the manual install kit in its place
 	const missing = S.radio && !S.sim && missingApi(S.radio, S.task, step, { usb: usbSupported(), serial: serialSupported(), stub: stubRoute() });
 	const view = (missing && (() => kitView(missing))) || (step === "restore" && bundleBackend(S.bundle)?.views.restore) || (S.radio && backend().views[step])
-		|| { update: updateView, radio: radioView, build: buildView, bundle: bundleView, symptom: symptomView, recover: recoverView, restart: restartView }[step];
-	// no page-wide "stay on this page": each progress bar shows it while its transfer runs (dom.js progressBar), so it
-	// appears once, and only when a transfer is under way
+		|| { update: updateView, radio: radioView, build: buildView, bundle: bundleView, symptom: symptomView, recover: recoverView, restart: restartView, font: fontView }[step];
+	if (!missing && transferStep()) app.append(h("p", { class: "notice bad" }, h("strong", {}, t("flash.stay_on_page"))));
 	app.append(view());
 	app.append(h("div", { class: "nav-bar" },
 		h("div", { class: "nav-back" },
@@ -859,8 +788,8 @@ function betaNotice() {
 	const beta = S.data?.site?.beta, href = betaLink(beta, location.href, VERSION_REF);
 	if (!href) return null;
 	return h("div", { class: "notice info beta-notice", role: "note" },
-		h("p", {}, h("strong", {}, t("flash.testbuild.title", { ref: beta })), " ", t("flash.testbuild.text")),
-		h("p", {}, h("a", { href }, t("flash.testbuild.link", { ref: beta }))));
+		h("p", {}, h("strong", {}, t("flash.beta_notice.title", { ref: beta })), " ", t("flash.beta_notice.text")),
+		h("p", {}, h("a", { href }, t("flash.beta_notice.link", { ref: beta }))));
 }
 
 // A radio still in development (board.toml [status] below supported): on every step after it is picked
@@ -903,7 +832,7 @@ function startView() {
 		...support,
 		panel(t("flash.start.title"),
 			h("div", { class: "choice-grid" }, choice("update", "⟳"), choice("install", "⤓"), choice("backup", "⎘"), choice("restore", "↺"), choice("restart", "⏻"),
-				choice("help", "?"))),
+				choice("font", "字"), choice("help", "?"))),
 		h("details", { class: "small" }, h("summary", {}, t("flash.start.privacy_title")), h("p", {}, t("flash.start.privacy"))),
 		h("p", { class: "small muted" }, S.sim ? h("a", { href: "#", onclick: (e) => { e.preventDefault(); location.hash = ""; location.reload(); } }, t("flash.sim.leave"))
 			: simLinks()));
@@ -982,22 +911,11 @@ async function connectForUpdate(status) {
 		preset: S.current.preset || S.current.guess || null });
 }
 
-// The build service's record of the build on the radio (GET builds/match: its exact switches, and whether an Update
-// asked for it), for a build the service made (preset=custom: every one before it said its variant). null without one,
-// or when the service doesn't answer in time: the update then goes by off= alone
+// A radio whose build says preset=custom came from a service this page no longer asks (a release pack's firmware
+// reports its own variant instead), so there is no record to look up: the update goes by the switch list the radio
+// reports, as it does for any build without one.
 async function buildRecord(p, r) {
-	const v = p.version || {};
-	if (S.sim || v.preset !== "custom" || v.off === undefined || !p.git) return null;
-	const q = new URLSearchParams({ board: r.id, git: p.git, off: v.off,
-		options: Object.entries(S.buildOptions || {}).map(([k, x]) => `${k}=${x}`).sort().join(",") });
-	try {
-		const res = await fetch(new URL(`builds/match?${q}`, API), { signal: AbortSignal.timeout(5000) });
-		if (!res.ok) return null;
-		const j = await res.json();
-		return Array.isArray(j.features) ? j : null;
-	} catch {
-		return null;
-	}
+	return null;
 }
 
 function updateView() {
@@ -1386,14 +1304,17 @@ function buildView() {
 		const busy = building && !S.build.error;
 		const missing = buildOptions().find((o) => !S.buildOptions?.[o.name]) || (gate?.need() ? { title: gate.need() } : null);
 		forward(button(busy ? [spinner(), t("flash.nav.building")] : t(missing ? "flash.nav.choose" : S.firmware || S.sim ? `flash.nav.to_${stepsFor()[S.step + 1]}`
-			: VERSION_REF ? "flash.nav.build_version" : "flash.nav.build", { what: missing?.title.toLowerCase(), ref: VERSION_REF && versionShort() }), go, { primary: true, disabled: busy || !!missing || !!gate?.refused() }), summary);
-		// every image, prebuilt choice or not, comes from the build service (or is the user's own)
+			: VERSION_REF ? "flash.nav.build_version" : "flash.nav.build", { what: missing?.title.toLowerCase(), ref: VERSION_REF && versionShort() }), go, { primary: true, disabled: busy || !!missing }), summary);
+		// an image is the site's own when the selection is exactly a release's build (releaseImage): a set of switches
+		// no release carries is built from source or installed from the Windows pack, not compiled here
 		// the image's state, then building it yourself: one line and a fold under the features, not a card of its own
+		const owned = releaseImage(sel, { releases: S.data.releases, board: S.radio.id, options: S.buildOptions, pinned: !!VERSION_REF });
 		const image = h("div", { class: "build-image" },
 			S.firmware ? imageReady()
 				: building && S.build.error ? buildErrorNotice(S.build.error)
 				: building ? h("p", { class: "muted", role: "status" }, spinner(), S.build.text)
-				: h("p", { class: "small muted" }, t(S.sim ? "flash.sim.image" : VERSION_REF ? "flash.build.version_on_request" : "flash.build.on_request", { ref: versionShort() })),
+				: h("p", { class: "small muted" }, t(S.sim ? "flash.sim.image" : owned ? "flash.build.from_release"
+					: "flash.build.no_release_image", { ref: versionShort(), version: owned?.version, radio: S.radio.name })),
 			h("details", { class: "small" }, h("summary", {}, t("flash.build.self_title")),
 				h("p", {}, t("flash.build.self_text")), h("pre", {}, h("code", {}, sel.makeCommand(S.buildOptions))),
 				filePicker(t("flash.build.own_image"), ".bin", (f) => loadOwnImage(f, draw)),
@@ -1496,91 +1417,33 @@ function nest(items) {
 
 const selectionKey = (sel) => `${VERSION_REF || ""}:${sel.radio.id}:${JSON.stringify(S.buildOptions || {})}:${[...sel.on].sort().join(",")}`;
 
-// One image from the build API: asked for, waited for (said(status) while it is queued or built; false ends the wait)
-// and checked against its manifest. {manifest, image, build}, or null when the wait ended
-async function buildImage({ board, flashBoard, ref, features, options, id }, said) {
-	let b = await api("POST", "builds", { board, ref, features, options, tool: "web", tool_version: S.data.site.version || "", task: "install", id,
-		...(id ? { languages: browserLanguages() } : {}) });
-	while (b.status === "queued" || b.status === "running") {
-		if (!said(b)) return null;
-		await new Promise((ok) => setTimeout(ok, 3000));
-		b = await api("GET", `builds/${b.id}`);
-	}
-	if (b.status !== "done") {
-		const why = b.error || b.status;
-		const fit = tooBig(why);
-		if (fit) throw new FitError(fit);
-		// a feature or option the built version doesn't have: explained by errorText, not as a failed compile
-		throw /^unknown (feature|option)/i.test(why) ? new ApiError(why) : new Error(t("flash.build.failed", { error: why }));
-	}
-	const [m, img] = await Promise.all([fetch(new URL(b.manifest, API)).then((r) => r.json()),
-		fetch(new URL(b.image, API)).then((r) => r.arrayBuffer()).then((x) => new Uint8Array(x))]);
-	await verify(m, img, fb(), flashBoard);
-	for (const [name, value] of Object.entries(options))
-		if (m.build_options?.[name] !== value) throw new Error(t("flash.build.wrong_options", { name, value }));
-	return { manifest: m, image: img, build: b.id };
-}
-
-// Ask the build API for the current selection, wait for it, and take the image like a release's. A radio with a second
-// chip (flash.second) gets both images from the one request: the second chip's is its own board's build of the same
-// version (select.js secondSelection), kept with the radio's as S.firmware.second
+// The image for the current selection: a release image from this site, and nothing else. This page installs released
+// builds; a set of switches no release carries is a build work, not a download (the Windows pack and the repository
+// carry the way to do it), so the page says which release to pick instead of asking a service to compile one.
 async function requestBuild(redraw) {
 	const sel = S.selection, key = selectionKey(sel);
 	const current = () => S.build?.selection === key && selectionKey(S.selection) === key;
-	S.build = { selection: key, text: t("flash.build.sending") };
+	const owned = releaseImage(sel, { releases: S.data.releases, board: S.radio.id, options: S.buildOptions, pinned: !!VERSION_REF });
+	S.build = { selection: key, text: t("flash.build.fetching") };
 	redraw();
 	try {
-		const rels = S.data.releases.filter((x) => x.board === S.radio.id);
-		if (VERSION_REF && !validRef(VERSION_REF)) throw new Error(t("flash.version.bad", { ref: VERSION_REF }));
-		const ref = VERSION_REF || (rels.length ? rels[rels.length - 1].version : defaultRef(S.data.site.branch));
-		const second = S.radio.flash.second;
-		// the build furthest from done speaks for both
-		const states = {};
-		const said = (who) => (b) => {
-			if (!current()) return false;
-			states[who] = b;
-			const all = Object.values(states), waiting = all.filter((x) => x.status === "queued" && x.position);
-			S.build.text = waiting.length === all.length ? t("flash.build.queued", { n: Math.max(...waiting.map((x) => x.position)) })
-				: t(second ? "flash.build.building_both" : "flash.build.building");
-			redraw();
-			return true;
-		};
-		// the flash log's row for this use is the radio's own build: the second chip's request names no use
-		const [first, other] = await Promise.all([
-			buildImage({ board: S.radio.id, flashBoard: S.board.id, ref, features: [...sel.on].sort(), options: S.buildOptions || {}, id: useId() }, said("first")),
-			second ? buildImage({ board: second.board, flashBoard: second.board, ref, features: [...secondSelection(sel, second).on].sort(), options: {} }, said("second")) : null]);
-		if (!first || (second && !other) || !current()) return;
-		// two images of one radio run together: both from the same commit (a branch that moved between the two requests)
-		if (other && other.manifest.git !== first.manifest.git) throw new Error(t("flash.build.second_differs"));
-		// variant: the prebuilt choice this is, for the flash log (the service names every image it builds "custom")
-		const variant = sel.matches(startCode) || "custom";
-		S.firmware = { ...first, source: t("flash.build.built", { version: first.manifest.version }), origin: "custom", variant, selection: key, pinned: !!VERSION_REF,
-			second: other ? { ...other, source: t("flash.build.built", { version: other.manifest.version }), origin: "custom", variant } : null };
+		if (!owned) throw new Error(t("flash.build.no_release_image", { ref: versionShort() || "", radio: S.radio.name || S.radio.id }));
+		const [m, img] = await Promise.all([fetch(ROOT + owned.manifest).then((r) => r.json()),
+			fetch(ROOT + owned.image).then((r) => r.arrayBuffer()).then((x) => new Uint8Array(x))]);
+		await verify(m, img, fb(), S.board.id);
+		if (!current()) return;
+		S.firmware = { manifest: m, image: img, source: t("flash.build.release_image", { version: m.version }), origin: "release",
+			variant: sel.matches(startCode) || "custom", selection: key };
 		S.build = null;
 	} catch (e) {
-		if (S.build?.selection === key) S.build.error = e instanceof FitError ? { text: fitText(e.fit), fit: e.fit }
-			: { text: t("flash.build.unavailable", { error: errorText(e) }), rec: diag.currentError() };
+		if (S.build?.selection === key) S.build.error = { text: errorText(e), rec: diag.currentError() };
+		diag.error("flash/build", e);
 	}
 	redraw();
 }
 
-// The image is here: a radio with a second chip says whether that chip's image came with it (an own image without
-// one installs the radio's chip only)
-function imageReady() {
-	const fw = S.firmware;
-	if (!S.radio.flash.second) return notice(t("flash.build.image_ready", { what: fw.source }), "ok");
-	return fw.second ? notice(t("flash.build.image_ready_both", { what: fw.source, second: fw.second.source }), "ok")
-		: notice(t("flash.build.image_ready_first_only", { what: fw.source }), "info");
-}
-
-// What to do about a build too big for the radio: turn things off, and a Radio language picked into the build is one
-function fitText(fit) {
-	const text = t(fit.memory === "flash" ? "flash.build.too_big" : "flash.build.too_big_ram", { kb: fit.kb });
-	return S.langAdded ? `${text} ${t("flash.build.too_big_lang", { language: languageName(packCode(S.langAdded)) })}` : text;
-}
-
-// The build step's notice for a failed build: one too big is a plain notice, any other an error with its report
-const buildErrorNotice = (err) => (err.el ||= err.fit ? notice(err.text, "bad") : errorNotice(err.text, { rec: err.rec }));
+// The build step's notice for a failed build: an error, with the report beside it
+const buildErrorNotice = (err) => (err.el ||= errorNotice(err.text, { rec: err.rec }));
 
 async function loadOwnImage(f, redraw) {
 	// The radio's original firmware file, picked where the RadioFoundry image goes (OPENDIGITALRADIO-15: a backup's
@@ -2978,6 +2841,82 @@ function backupView() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// font task: the Chinese glyph bitmaps and the pinyin tables, into the two data flash rows the board names
+// (board.toml [flash.stub] font and pinyin, in the registry). A radio whose build keeps its glyphs inside the
+// firmware image has no rows, and the step says so instead of offering a file picker
+
+const fontRowOf = (what) => (what === "pinyin" ? pinyinRow : fontRow)(fb().boards[S.radio?.flash?.board]);
+
+function fontView() {
+	const rows = [["font", t("flash.font.glyphs")], ["pinyin", t("flash.font.pinyin")]]
+		.map(([what, label]) => ({ what, label, row: fontRowOf(what) }))
+		.filter((x) => x.row || x.what === "font");
+	const missing = rows.filter((x) => !x.row);
+	if (rows.every((x) => !x.row)) {
+		S.forward(button(t("flash.nav.back"), () => back(), { primary: true }));
+		return panel(t("flash.font.title"), notice(t("flash.font.no_row", { what: t("flash.font.glyphs").toLowerCase() }), "info"));
+	}
+	const files = {};
+	const pickers = rows.filter((x) => x.row).map((x) => {
+		const status = h("span", { class: "small muted" }, "");
+		const input = h("input", { type: "file", accept: ".bin", onchange: async () => {
+			const f = input.files?.[0];
+			if (!f) { files[x.what] = null; status.textContent = ""; return; }
+			const data = new Uint8Array(await f.arrayBuffer());
+			const bad = checkRowFile(x.row, data.length, x.label);
+			if (bad) { files[x.what] = null; status.textContent = bad; status.className = "small bad"; return; }
+			files[x.what] = data;
+			status.textContent = `${data.length} B`;
+			status.className = "small muted";
+		} });
+		return h("div", { class: "field" }, h("label", {}, h("strong", {}, x.label)), input, status);
+	});
+	const progress = progressBar();
+	const say = (n) => progress.el.replaceWith(n);
+
+	const go = button(t("flash.nav.continue"), async () => {
+		const todo = rows.filter((x) => x.row && files[x.what]);
+		if (!todo.length) return;
+		const box = h("div", {}, progress.el);
+		S.forward(null);
+		say(box);
+		try {
+			const link = await connectSerial();
+			if (!S.now) {
+				const p = await probe(link);
+				if (!p) throw await noAnswer(link);
+				S.now = await rfoundryNow(link, p);
+			}
+			if (!f4Board()) throw new Error(t("flash.err.no_serial"));
+			// The stub writes any 4 KB sector of the data flash; the CPS only reaches the codeplug's areas
+			const stub = new F4Stub(link.s, { log: () => {}, reopen: reopenRFoundryPort, board: f4Board() });
+			S.link = null;			// the port belongs to the loader from here
+			const json = await f4StubJson();
+			await stub.enterFromRFoundry(f4Image(json), (d, n) => progress.set(d, n, t("flash.font.entering")), { entry: json.run });
+			const done = [];
+			for (const x of todo) {
+				progress.set(0, 1, t("flash.font.writing", { what: x.label }));
+				// The stub compares each sector's CRC and writes only what differs, then verifies what it wrote, so
+				// `same` here means the row already held this exact file: said, so a radio that was right all along
+				// does not read as a write that hung
+				const r = await writeRow(stub, x.row, files[x.what], (d, n) => progress.set(d, n, t("flash.font.writing", { what: x.label })));
+				diag.note("font written", { what: x.what, ...r });
+				done.push(r?.same ? t("flash.font.already", { what: x.label }) : t("flash.font.wrote", { what: x.label }));
+			}
+			progress.el.remove();
+			say(notice(`${done.join(" ")} ${t("flash.font.done")}`, "ok"));
+		} catch (e) {
+			diag.error("flash/font", e);
+			progress.el.remove();
+			say(notice(t("flash.font.err", { why: errorText(e) }), "bad"));
+		}
+	}, { primary: true });
+	S.forward(go);
+	return panel(t("flash.font.title"), h("p", {}, t("flash.font.lead")), ...pickers,
+		missing.length ? notice(t("flash.font.no_row", { what: missing.map((x) => x.label.toLowerCase()).join(", ") }), "info") : null);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // restart task: a radio left in an update mode. A radio whose backend has a loader to leave draws its own step
 // (c7000ui.js restartView); for the others the page has no loader to talk to, so it says how to power-cycle
 
@@ -3126,6 +3065,28 @@ function afterRestore() {
 			const refused = await writeCodeplug(link, sectors, (d, n) => prog.set(d, n, t("flash.restore.writing_codeplug")));
 			status.append(notice(refused.length ? t("flash.restore.codeplug_refused", { n: refused.length, total: sectors.length })
 				: t("flash.restore.codeplug_done", { n: sectors.length }), refused.length ? "" : "ok"));
+			// The font and pinyin rows a backup with the whole chip holds go back too: the codeplug areas stop at
+			// 0x120000 and the rows sit far above them
+			const rows = rowsFromBundle(S.bundle, S.board);
+			if (rows.length) {
+				try {
+					await dropSerial();
+					const again = await connectSerial();
+					const stub = new F4Stub(again.s, { log: () => {}, reopen: reopenRFoundryPort, board: f4Board() });
+					S.link = null;
+					const json = await f4StubJson();
+					await stub.enterFromRFoundry(f4Image(json), (d, n) => prog.set(d, n, t("flash.font.entering")), { entry: json.run });
+					for (const x of rows) {
+						const r = await writeRow(stub, x.row, x.data, (d, n) =>
+							prog.set(d, n, t("flash.font.writing", { what: t(x.what === "pinyin" ? "flash.font.pinyin" : "flash.font.glyphs") })));
+						diag.note("restore: font row", { what: x.what, ...r });
+					}
+				} catch (e) {
+					// the codeplug is back already: say what did not go, do not fail the whole restore for it
+					diag.error("restore/font", e);
+					status.append(notice(t("flash.font.err", { why: errorText(e) }), "bad"));
+				}
+			}
 			S.forward(button(t("flash.nav.finish"), () => reset(), { primary: true }));
 		} catch (e) {
 			status.append(connectError(e), serialHelp());
@@ -3198,24 +3159,6 @@ function notePlan(p, prof = null) {
 	diag.note(line);
 }
 
-// For a problem report (report.js, problemreport.js): what the page decided and the files involved, by hash only
-function reportMeta() {
-	const file = (role, name, data, sha, id) => (data ? { role, name: String(name || "").slice(0, 200), len: data.length, sha256: sha || undefined, id: id || undefined } : null);
-	const files = [
-		file("stock", S.stock?.name, S.stock?.data, S.stock?.info?.sha, S.stock ? logId(S.stock) : null),
-		file("readout", "internal-flash.bin", S.readoutBytes, S.readout?.sha256, S.readout?.id),
-		file("backup", S.lastBackup?.name, S.lastBackup?.data, null, null),
-	].filter(Boolean);
-	const last = diag.lastError();
-	return {
-		tool: "web", tool_version: S.data?.site?.version || S.data?.site?.git || "", board: S.board?.id || S.radio?.id || "", task: S.task || "",
-		step: String(stepsFor()?.[S.step] ?? S.step ?? ""), flash_id: S.lastFlashId || undefined, adapter: S.adapter || undefined,
-		// no step's verdict and no error: the user reports on their own, e.g. a page that stopped answering
-		result: S.reportResult || (last ? "failed" : "problem"), error: last ? `${last.stage}: ${last.message}` : undefined,
-		decisions: { codec_mode: S.decision?.mode || "", codec_source: S.decision ? S.decision.source || "stock" : "", key_source: S.keySource || "",
-			plan: (S.planText || "").slice(0, 300), files },
-	};
-}
 
 // The files the user can attach to a problem report, all checked: the vendor file picked, the internal flash read, the
 // backup the page made
@@ -3449,8 +3392,8 @@ function kitView(api) {
 
 async function main() {
 	showBetaNotice();	// before the data loads: the first thing a visitor reads, once per session
-	initReporting({ tool: "flasher", context: reportContext, attachments: reportAttachments, backend: { api: API, meta: reportMeta, practice: () => !!S.sim || SIM_HASH.test(location.hash) } });
-	if (!FLASH_LOG) document.getElementById("flash-log-off")?.replaceWith(t("flash.log.is_off"));
+	// Report a Problem keeps its report in the page (nothing is uploaded: there is no backend behind this page)
+	initReporting({ tool: "flasher", context: reportContext, attachments: reportAttachments });
 	// the privacy contact is put together here, so address scrapers don't find it in the page or the repository
 	const mail = ["tseuqer-ycavirp-rdo", "moc.relwofrecneps"].map((x) => [...x].reverse().join("")).join("@");
 	const a = document.getElementById("privacy-mail");

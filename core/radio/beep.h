@@ -15,8 +15,20 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include "config.h"
 #include "hal_audio.h"
 #include "hal_traits.h"
+
+#if !CONFIG_BEEP
+// A build without beeps (CONFIG_BEEP off) still links the modes that mix them in: their audio callbacks call
+// beep_mix on every block, and beep.c is not compiled. Empty answers here rather than a guard at each caller, which
+// is what a mode that only knows about beeps through this header should see. The rest of the API stays declared only
+// for a build that has it: nothing else calls in without the switch.
+static inline bool beep_mix(int16_t *spk) { (void)spk; return false; }
+static inline void beep_warm(uint32_t now_ms) { (void)now_ms; }
+static inline bool beep_warm_on(void) { return false; }
+static inline bool beep_busy(void) { return false; }
+#endif
 
 typedef enum {
 	BEEP_NONE,
@@ -125,6 +137,7 @@ void beep_service(bool shared, uint32_t now_ms);
 #define BEEP_SERVICE_NOW	1	// beep_service takes now_ms (the beep reel builds older beep.h files too)
 // The user or the radio did something a sound may follow (a key, PTT, a reception, a beep): on a board with
 // speaker_hang_s, power the amplifier now and hold it for that long
+#if CONFIG_BEEP
 void beep_warm(uint32_t now_ms);
 // The amplifier is held powered (beep_warm)
 bool beep_warm_on(void);
@@ -159,6 +172,8 @@ bool beep_mic_echo(void);
 #define BEEP_ECHO_BLOCKS	3	// 60 ms: the speaker's block is heard in the mic's two blocks later (I2S, on the radio)
 // Whether a pattern is still playing (as last seen by the audio side)
 bool beep_busy(void);
+#endif
+
 // The pattern's segments (for tests and docs); count returned
 uint8_t beep_pattern(beep_t b, const beep_seg_t **segs);
 void beep_get_stats(beep_stats_t *out);

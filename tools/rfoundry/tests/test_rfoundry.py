@@ -17,6 +17,7 @@ import shutil
 import struct
 import sys
 import tempfile
+import types
 import unittest
 import zlib
 from unittest import mock
@@ -690,7 +691,110 @@ class SingleImage(unittest.TestCase):
         self.assertNotEqual(rc, 0)
 
 
+class PortState(unittest.TestCase):
+    """Why there is no debug link port: a radio on the cable without a serial driver looks exactly like an unplugged
+    radio to find_ports(), and the two need different things from the user."""
+
+    def setUp(self):
+        self._drv = mock.patch.object(debuglink, "windows_driver", return_value=None)
+        self._drv.start()
+        self.addCleanup(self._stop_drv)
+
+    def _stop_drv(self):
+        try:
+            self._drv.stop()
+        except RuntimeError:
+            pass
+
+    def _fake_usb(self, devices, raises=None):
+        """A stand-in for pyusb in sys.modules. port_state() imports usb.core to ask whether the radio is on the cable, and
+        a CI machine without pyusb fails at that import before the question is asked: the module is injected rather than
+        patched, so the test says the same thing whether pyusb is installed or not."""
+        core = mock.MagicMock()
+        if raises is not None:
+            core.find.side_effect = raises
+        else:
+            core.find.return_value = devices
+        usb = types.ModuleType("usb")
+        usb.core = core
+        usb.backend = mock.MagicMock()
+        return mock.patch.dict(sys.modules, {"usb": usb, "usb.core": core, "usb.backend": usb.backend})
+
+    def test_a_port_ends_the_question(self):
+        with mock.patch.object(debuglink, "find_ports", return_value=["COM7"]):
+            self.assertEqual(debuglink.port_state(), (["COM7"], True, None))
+
+    def test_on_the_cable_without_a_port(self):
+        """A device with the debug link's ids that no serial driver bound: the case a Windows user hits on a fresh
+        machine, and the one that looks like a healthy device in Device Manager."""
+        with mock.patch.object(debuglink, "find_ports", return_value=[]), self._fake_usb([object()]),                 mock.patch.object(debuglink, "windows_driver", return_value="winusb"):
+            self.assertEqual(debuglink.port_state(), ([], True, "winusb"))
+
+    def test_no_radio_on_the_cable(self):
+        with mock.patch.object(debuglink, "find_ports", return_value=[]), self._fake_usb([]):
+            self.assertEqual(debuglink.port_state(), ([], False, None))
+
+    def _windows_driver(self, stdout):
+        """windows_driver() itself, with setUp's patch of it lifted: these two test the reading, not the callers."""
+        r = mock.Mock(stdout=stdout, returncode=0)
+        self._drv.stop()
+        try:
+            with mock.patch.object(debuglink.sys, "platform", "win32"),                  mock.patch.object(debuglink.subprocess, "run", return_value=r):
+                return debuglink.windows_driver()
+        finally:
+            self._drv.start()
+
+    def test_the_driver_comes_from_the_service_not_the_name(self):
+        """A radio that Zadig bound WinUSB to is still called "MD-UV380" in Device Manager: reading the friendly name said
+        "unknown" on the machine that reported it, and the hint was wrong for it."""
+        self.assertEqual(self._windows_driver(r"USB\VID_1FC9&PID_0094&MI_00\7&1|WINUSB|MD-UV380" + "\n"), "winusb")
+
+    def test_a_device_with_no_service(self):
+        self.assertEqual(self._windows_driver(r"USB\VID_1FC9&PID_0094\7&1|||" + "\n"), "none")
+
+    def test_pyusb_missing_says_nothing_rather_than_guessing(self):
+        with mock.patch.object(debuglink, "find_ports", return_value=[]), \
+                self._fake_usb([], raises=ImportError("no pyusb")):
+            self.assertEqual(debuglink.port_state(), ([], None, None))
+
+
 class OtherRadioStock(unittest.TestCase):
+    def test_a_file_that_helps_neither_codec_nor_key_is_refused_by_name(self):
+        """An MD-9600 file given to an MD-UV380: that radio takes neither its codec nor its key, so the run stops on
+        the file, not on "the bootloader needs its 1024-byte key" (the MD-9600's codec serves the DM-1701, not this
+        one)."""
+        historic = next(h for h, p in stockfw.PROFILES.items() if p["board"] == "md9600" and not p.get("file_radio"))
+        stock, profiles, _, _ = stockfw.build_synthetic_stock(KEY, random.Random(9600), historic)
+        b = boards.get("mduv380")
+        digest = stockfw.sha256(stock)
+        img = app_image(0x080C0000 - 0x0800C000 - 0x4000)
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(stockfw.PROFILES, {digest: profiles[digest]}), \
+             mock.patch.object(cli, "get_probe", return_value=None), \
+             mock.patch.object(state, "key_path", return_value=os.path.join(d, "no.key")):
+            bp = os.path.join(d, "rfoundry_mduv380_v0.0.1.bin")
+            open(bp, "wb").write(img)
+            open(bp[:-4] + ".json", "w").write(mf.dumps(mf.generate(b, img, "v0.0.1", "e" * 40)))
+            sp = os.path.join(d, "MD9600-CSV.bin")
+            open(sp, "wb").write(stock)
+            for codec in ("merge", "keep"):
+                rc, out, err = run_cli(["flash", bp, "--board", "mduv380", "--stock", sp, "--codec", codec,
+                                        "--yes"])
+                self.assertEqual(rc, 2, out + err)
+                self.assertIn("can take neither its codec", err, codec)
+                self.assertIn(boards.get("md9600").name, err, codec)
+                self.assertIn(b.name, err, codec)
+                self.assertNotIn("1024-byte key", err, codec)
+
+    def test_a_file_for_the_codec_alone_still_passes(self):
+        """A codec source for another radio (file_radio: its codec is this radio's) is not refused: only a file whose
+        codec is another radio's too is."""
+        source = next(h for h, p in stockfw.PROFILES.items() if p.get("file_radio") and p["board"] == "dm1701")
+        stock, profiles, _, _ = stockfw.build_synthetic_stock(KEY, random.Random(7946), source)
+        with mock.patch.dict(stockfw.PROFILES, profiles):
+            self.assertIsNone(cli.check_stock_for_board(stock, DM1701))
+            with self.assertRaises(cli.UsageError):
+                cli.check_stock_for_board(stock, boards.get("mduv380"))
+
     def test_flash_refuses_another_radios_file_by_name_before_the_key(self):
         """rfoundry flash --stock with another radio's file and no --key: named as such, not "could not derive the
         bootloader key" (the key is derived before the codec is extracted)."""
@@ -2576,6 +2680,263 @@ class AfterFlash(unittest.TestCase):
             cli.cmd_probe(mock.Mock(port=None))
         self.assertIn("moves it", out.getvalue())
         self.assertNotIn("no codec to keep", out.getvalue())
+
+
+class CrashLog(unittest.TestCase):
+    """rfoundry log reads the crash record over the debug link: the only evidence a radio leaves of a crash that put
+    nothing on the screen."""
+
+    CRASH = {"crash.kind": "Fault", "crash.pc": "0x08012345", "crash.lr": "0x0800FEDC", "crash.age_s": "12"}
+
+    class FakeRadio(debuglink.Link):
+        """A Link that answers the view command without a serial port, so the section encoding the command sends is
+        exercised: the bug this guards was cli passing a list to a method that took a section number, which a mocked
+        view() hid."""
+
+        def __init__(self, sections):
+            self.sections = sections
+            self.asked = []
+            self.seq = 0x40
+            self.s = None
+
+        def request(self, cmd, payload=b""):
+            assert cmd == debuglink.CMD_GET_VIEW
+            name = debuglink.VIEW_SECTIONS[payload[0]]
+            self.asked.append(name)
+            body = "section=%s\n" % name
+            for k, v in (self.sections.get(name) or {}).items():
+                body += "%s=%s\n" % (k, v)
+            return b"\0\0\0\0\xFF" + body.encode("ascii")
+
+    def run_log(self, view, *extra):
+        out, err = io.StringIO(), io.StringIO()
+        radio = self.FakeRadio({"crash": view} if view else {})
+        with mock.patch.object(debuglink, "probe",
+                               return_value={"port": "COM7", "board": "MD-UV380", "git": "abc"}), \
+                mock.patch.object(debuglink, "Link", return_value=radio), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = cli.main(["log"] + list(extra))
+        return rc, out.getvalue() + err.getvalue(), radio
+
+    def test_reads_the_reported_crash(self):
+        rc, out, radio = self.run_log(self.CRASH)
+        self.assertEqual(rc, 0)
+        self.assertIn("crash.kind=Fault", out)
+        self.assertIn("crash.pc=0x08012345", out)
+        self.assertIn("MD-UV380", out)
+        self.assertEqual(radio.asked, ["crash"])	# the section's name, encoded as its number
+
+    def test_nothing_to_report_is_not_a_failure(self):
+        rc, out, _ = self.run_log({})
+        self.assertEqual(rc, 0)
+        self.assertIn("no crash record", out)
+
+    def test_save_writes_a_file_a_report_can_carry(self):
+        d = tempfile.mkdtemp()
+        with mock.patch.object(state, "config_dir", return_value=d):
+            rc, out, _ = self.run_log(self.CRASH, "--save")
+        files = []
+        for root, _, names in os.walk(d):
+            files += [os.path.join(root, n) for n in names]
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(len(files), 1, files)
+        text = open(files[0], encoding="utf-8").read()
+        self.assertIn("crash.kind=Fault", text)
+        self.assertIn("# radio: MD-UV380", text)
+
+    def test_no_radio_is_said_as_such(self):
+        out = io.StringIO()
+        with mock.patch.object(debuglink, "probe", return_value=None), contextlib.redirect_stderr(out):
+            rc = cli.main(["log"])
+        self.assertEqual(rc, 2)
+        self.assertIn("no radio running RadioFoundry", out.getvalue())
+
+    def test_a_section_by_name_and_number(self):
+        """Link.view takes a section's name as well as its number, and a list merges them: the tool's own commands
+        name the sections they read."""
+        radio = self.FakeRadio({"crash": self.CRASH})
+        self.assertEqual(radio.view("crash")["crash.kind"], "Fault")
+        self.assertEqual(radio.view(21)["crash.kind"], "Fault")
+        self.assertEqual(radio.view(["crash", "crash"])["crash.kind"], "Fault")
+        self.assertNotIn("section", radio.view("crash"))
+        with self.assertRaises(debuglink.LinkError):
+            radio.view("no such section")
+
+
+class FontPort(unittest.TestCase):
+    """rfoundry font writes through stubtool, whose port is its one positional argument. Without it stubtool stops with
+    "give PORT", which is what the window's 烧字库 button hit: it never passed --port."""
+
+    def font_argv(self, probe_result, extra=(), size=0x1000):
+        """The argv stubtool would get for a font run, with the probe and stubtool stubbed out. size: the blob's
+        length (--check compares the whole row, so it wants the row's own size)"""
+        seen = {}
+
+        class FakeStub:
+            @staticmethod
+            def main(argv):
+                seen["argv"] = list(argv)
+                return 0
+
+        blob = os.path.join(tempfile.mkdtemp(), "cjk.bin")
+        with open(blob, "wb") as f:
+            f.write(b"\xFF" * size)
+        args = ["font", blob, "--board", "dm1701"] + list(extra)
+        with mock.patch.object(cli.serialflash, "tool", return_value=FakeStub), \
+             mock.patch.object(cli.debuglink, "probe", return_value=probe_result), \
+             contextlib.redirect_stdout(io.StringIO()):
+            rc = cli.main(args)
+        return rc, seen.get("argv")
+
+    def test_the_port_is_found_when_none_is_given(self):
+        """The window never passed --port; the radio was there and answering."""
+        rc, argv = self.font_argv({"port": "COM7"})
+        self.assertEqual(rc, 0)
+        self.assertEqual(argv[0], "COM7", argv)
+        self.assertIn("--font-row", argv)
+
+    def test_a_probe_answer_needs_no_port_argument(self):
+        rc, argv = self.font_argv({"port": "COM7"}, extra=["--port", "COM9"])
+        self.assertEqual(argv[0], "COM9", "--port given wins over the probe")
+
+    def test_it_enters_the_stub_over_the_debug_link(self):
+        """The radio is RUNNING RadioFoundry, so the stub has to be loaded over the debug link: without --rfoundry-enter
+        stubtool waits for a boot-ROM stub that is never coming, the radio stays in its firmware and the port never
+        goes away or comes back. Every font write ended in "the stub's USB port did not come back within 20 s" on a
+        radio that was running and answering (owner, 2026-12-02)."""
+        rc, argv = self.font_argv({"port": "COM7"})
+        self.assertEqual(rc, 0)
+        self.assertIn("--rfoundry-enter", argv, argv)
+
+    def test_it_resets_out_of_the_stub_when_done(self):
+        """The stub is a bare polled loop with no power switch: a radio left in it answers no knob and only a battery
+        pull starts it. The owner's first successful write ended exactly that way (2026-12-02). Both ways out -- a
+        write and a read-back -- have to send the reset."""
+        for extra in ((), ("--check",)):
+            rc, argv = self.font_argv({"port": "COM7"}, extra=list(extra), size=0x2C000)	# the DM-1701's row
+            self.assertEqual(rc, 0, extra)
+            self.assertEqual(argv[-2:], ["--boot", "reset"], (extra, argv))
+
+    def test_no_radio_is_named_as_such(self):
+        """Not stubtool's bare "give PORT": the radio has to be running, and that is what the message says."""
+        blob = os.path.join(tempfile.mkdtemp(), "cjk.bin")
+        with open(blob, "wb") as f:
+            f.write(b"\xFF" * 0x1000)
+        err = io.StringIO()
+        with mock.patch.object(cli.serialflash, "tool", return_value=mock.Mock(main=lambda argv: 0)), \
+             mock.patch.object(cli.debuglink, "probe", return_value=None), \
+             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            rc = cli.main(["font", blob, "--board", "dm1701"])
+        self.assertEqual(rc, 2)
+        self.assertIn("switch the radio on", err.getvalue())
+
+
+class PrepareChecks(unittest.TestCase):
+    """prepare compares the face it is about to write with the table the running firmware reports, before anything is
+    written. That branch runs on every 烧字库 press, and v26.12.17 crashed in it: the "firmware draws ..." line had
+    four format slots and three arguments (a cell key the view never published), so every press died with
+    "TypeError: not enough arguments for format string" after the rows were already checked."""
+
+    TABLE = {"glyphs": 7447, "in_flash": True, "addr": 0x0F40000, "index_hash": 0x96CF3918}
+
+    def prepare(self, table, meta=None, dry_run=True, pinyin=False):
+        """Run prepare against a radio whose font_table() answers `table`, with a one-sector face. Returns
+        (rc, stdout, stderr, stubtool's argv list, whether the link was open when stubtool ran)."""
+        seen = []
+        state = {"closed": False}
+
+        class FakeStub:
+            @staticmethod
+            def main(argv):
+                seen.append(list(argv))
+                state["open_at_write"] = not state["closed"]
+                return 0
+
+        class FakeLink:
+            def __init__(self, port):
+                state["closed"] = False
+
+            def font_table(self):
+                return table
+
+            def close(self):
+                state["closed"] = True
+
+        folder = tempfile.mkdtemp()
+        blob = os.path.join(folder, "cjk.bin")
+        with open(blob, "wb") as f:
+            f.write(b"\xFF" * 0x1000)
+        if meta is not None:
+            with open(blob + ".json", "w", encoding="utf-8") as f:
+                json.dump(meta, f)
+        out, err = io.StringIO(), io.StringIO()
+        argv = ["prepare", "--board", "dm1701", "--font", blob, "--port", "COM7"]
+        if pinyin:
+            # The DM-1701's pinyin row is 0x8000 bytes (board.toml [flash.stub] pinyin)
+            py = os.path.join(folder, "pinyin.bin")
+            with open(py, "wb") as f:
+                f.write(b"\xFF" * 0x8000)
+            argv += ["--pinyin", py]
+        if dry_run:
+            argv.append("--dry-run")
+        with mock.patch.object(cli.serialflash, "tool", return_value=FakeStub), \
+             mock.patch.object(cli.debuglink, "Link", FakeLink), \
+             mock.patch.object(cli.debuglink, "probe", return_value={"port": "COM7"}), \
+             contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = cli.main(argv)
+        return rc, out.getvalue(), err.getvalue(), seen, state.get("open_at_write")
+
+    def test_a_table_from_the_radio_is_printed_not_crashed_on(self):
+        rc, out, err, _, _ = self.prepare(self.TABLE)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("draws 7447 characters", out)
+        self.assertIn("glyphs at 0xF40000", out)
+
+    def test_the_face_record_matching_the_radio_writes_the_row(self):
+        meta = {"bytes": 0x1000, "cell": 12, "glyphs": 7447, "index_hash": "0x96CF3918"}
+        rc, out, err, _, _ = self.prepare(self.TABLE, meta)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("matches the firmware's index", out)
+        self.assertNotIn("has no .json", err)
+
+    def test_a_face_from_another_run_is_refused(self):
+        meta = {"bytes": 0x1000, "cell": 12, "glyphs": 7447, "index_hash": "0xDEADBEEF"}
+        rc, out, err, _, _ = self.prepare(self.TABLE, meta)
+        self.assertEqual(rc, 2)
+        self.assertIn("index hash", err)
+
+    def test_a_face_without_its_record_still_writes(self):
+        """The v26.12.17 payload had no .json: the write goes ahead, but the log says the check was skipped."""
+        rc, out, err, _, _ = self.prepare(self.TABLE)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("has no .json", err)
+
+    def test_the_link_is_closed_before_the_row_write(self):
+        """Windows gives a COM port to one handle at a time. prepare opened the debug link to read the table and left
+        it open, so stubtool's open of the same port failed with PermissionError(13) "access denied" right after the
+        checks passed (a Windows DM-UV380, 2026-12-06)."""
+        rc, out, err, seen, open_at_write = self.prepare(self.TABLE, dry_run=False)
+        self.assertEqual(rc, 0, err)
+        self.assertTrue(seen, "stubtool did not run")
+        self.assertFalse(open_at_write, "the debug link was still open when stubtool opened the port")
+
+    def test_the_second_row_attaches_to_the_stub_the_first_one_left(self):
+        """The first row enters the stub; the radio is in it afterwards. The second row used to ask that stub to answer
+        the debug link's VERSION (--rfoundry-enter) and time out, so a DM-1701 or MD-UV380 got its glyphs and never
+        its pinyin tables. Rows after the first attach to the running stub, and only the last sends --boot reset."""
+        rc, out, err, seen, _ = self.prepare(self.TABLE, dry_run=False, pinyin=True)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(len(seen), 2, seen)
+        self.assertEqual(seen[0][0], "COM7", "--rfoundry-enter goes to the debug link's port")
+        self.assertIn("--rfoundry-enter", seen[0], seen[0])
+        self.assertNotIn("--attach", seen[0], seen[0])
+        self.assertEqual(seen[1][0], "--board", "the stub finds its own port: it may return on another COM name")
+        self.assertIn("--attach", seen[1], seen[1])
+        self.assertNotIn("--rfoundry-enter", seen[1], seen[1])
+        self.assertIn("font", seen[0])
+        self.assertIn("pinyin", seen[1])
+        self.assertNotIn("--boot", seen[0], "a reset between the rows would leave the second with no stub")
+        self.assertEqual(seen[1][-2:], ["--boot", "reset"], seen[1])
 
 
 if __name__ == "__main__":

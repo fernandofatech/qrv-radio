@@ -121,6 +121,7 @@ All multi-byte numbers are little endian. Text is ASCII, lines end with `\n`.
 | `0x27` | DETOUR | operation u8 + arguments (7.4); `CONFIG_DEBUGLINK_DMRIP` builds, else unknown command | the deadline, the detour's state, or none (7.4) |
 | `0x28` | DMRIP | operation u8 + arguments (7.5); `CONFIG_DEBUGLINK_DMRIP` builds, else unknown command | the transport's state, or none (7.5) |
 | `0x29` | LINK_HOLD | on u8, optional watch seconds u16 (3.31) | none |
+| `0x27` | DSTAR | operation u8 + arguments (3.31); `CONFIG_DSTAR` builds, else status 4 | none (3.31) |
 
 ### 3.1 VERSION
 
@@ -1194,6 +1195,20 @@ that long, and the crash record says why ([crash-log.md](crash-log.md) 1.1.2). T
 the last request's command, so a slow one (a flash write) never trips the watch. Requests over the air (7) don't
 count: the hold and the watch follow the cable only. On = 0, or a hold without a watch, stops it. A build
 without `CONFIG_WATCHDOG` and `CONFIG_CRASH_LOG` answers unavailable to a watch.
+### 3.31 DSTAR
+
+The bench's control of D-STAR ([dstar-modem.md](dstar-modem.md) 5, [testing/dstar-bench.md](../testing/dstar-bench.md)). Built without CONFIG_DSTAR every operation answers `DL_ST_UNAVAILABLE`. The state is in the `dstar` view section.
+
+| Op | Name | Arguments | Effect |
+|---|---|---|---|
+| 0 | CAL | field u8, value i32 | the flat paths' calibration, stored in the settings and in force at once: 0 tx_1khz (the sample value for 1 kHz deviation, 0 = the board's; -32000..32000), 1 tx_invert, 2 rx_invert (0, 1, or -1 = the board's), 3 tx_hpf, 4 rx_hpf (Hz of a first-order high-pass to restore, 0 = flat, -1 = the board's; up to 2000) |
+| 1 | TEST | kind u8, hz u16, level u8 | the signal the next transmissions send in place of D-STAR: 0 off, 1 a tone at hz, 2 a sweep 100 Hz to 3.6 kHz and back over 4 s, 3 a square wave at hz, 4 the GMSK preamble (1010...) alone, 5 a whole over with the standard's silence frame for voice; level in percent of the 1 kHz deviation (tone, sweep, square). Busy (3) while transmitting |
+| 2 | UR | mode u8, up to 7 characters | UR as the D-STAR page sets it: 0 the channel's, 1 CQ for now, 2 the last caller for now, 3 link (the characters: the reflector and module, `REF030C`), 4 unlink, 5 echo, 6 gateway information (3-6 one over) |
+| 3 | STATION | field u8, text | the station set on the radio: 0 MY, 1 suffix, 2 message; empty text: the codeplug's again |
+| 4 | KNOB | index u8, value i32 | one of the board's flat path knobs (`hal_audio_tap_t.flat_knob`), by its place in the view's `dstar.knob.*` keys; refused (7) when the board doesn't take the value |
+| 5 | RESET | none | the D-STAR counters zeroed: they count from the reset (the radio's own totals are never written, so nothing counted during the reset is lost or torn). `dstar.tx_peak` reads 0 until the next over; `dstar.polarity` and `dstar.hdr_corrected` are readings and stay |
+
+`rfoundry_debug.py dstar view|cal|test|ur|station|knob|reset`; `tools/dstar_bench.py` scripts the bench session with them.
 
 ## 4. Safety
 
@@ -1218,6 +1233,7 @@ without `CONFIG_WATCHDOG` and `CONFIG_CRASH_LOG` answers unavailable to a watch.
 - SUPPORT only reads, and HASH reads at most 32 KB of program flash per request (3.29).
 - AIR (bench builds only) keys the transmitter only through the radio core, which applies its transmit checks and the
   lowest power level; without the core's hook TX_KEY is unavailable (3.28).
+- DSTAR TEST is refused while transmitting; a test signal only replaces what a transmission sends, PTT and the time-out stay the radio's (3.31).
 - REBOOT needs the chip UID's low word as a token, is refused while transmitting, and the ROM DFU mode is refused
   unless RDP is level 0. The host tool checks RDP too.
 - Memory dumps are never written inside a git tree (the vendor bootloader is proprietary).

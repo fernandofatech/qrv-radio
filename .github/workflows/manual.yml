@@ -52,6 +52,13 @@ jobs:
           tar -xJf typst.tar.xz
           echo "PANDOC=$RUNNER_TEMP/tools/pandoc-${PANDOC_VERSION}/bin/pandoc" >> "$GITHUB_ENV"
           echo "TYPST=$RUNNER_TEMP/tools/typst-x86_64-unknown-linux-musl/typst" >> "$GITHUB_ENV"
+          # A translated manual needs a face for its script: typst carries Latin ones only, and the runner's system
+          # fonts are not in typst's own search path. fonts-noto-cjk is what Ubuntu ships for Chinese, Japanese and
+          # Korean, and one face covers every translation the site has; build_manual.sh hands the directory to typst
+          # with --font-path
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          echo "RFOUNDRY_MANUAL_FONTS=/usr/share/fonts/opentype/noto" >> "$GITHUB_ENV"
 
       - name: Build the PDF
         run: |
@@ -65,10 +72,28 @@ jobs:
             VERSION="$(git rev-parse --short=8 HEAD)"
             REF="${GITHUB_SHA}"
           fi
+          # Every language the site translates the manual into gets its own PDF, so a reader who uses the radio in that
+          # language has a book in it: the English one, then each docs/i18n/<code>/user/ tree
           OUT="build/manual/RadioFoundry-manual-${VERSION}.pdf"
           RFOUNDRY_REPO_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${REF}" \
             tools/build_manual.sh --version "$VERSION" --out "$OUT"
-          echo "MANUAL_PDF=$OUT" >> "$GITHUB_ENV"
+          MANUALS="$OUT"
+          for L in $(ls docs/i18n 2>/dev/null); do
+            [ -d "docs/i18n/$L/user" ] || continue
+            OUT="build/manual/RadioFoundry-manual-${VERSION}-${L}.pdf"
+            RFOUNDRY_REPO_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${REF}" \
+              tools/build_manual.sh --version "$VERSION" --lang "$L" --out "$OUT"
+            MANUALS=$(printf '%s\n%s' "$MANUALS" "$OUT")
+          done
+          # A multi-line value: upload-artifact reads one path a line, so a space-separated list reaches it as a single
+          # name and it finds nothing
+          {
+            echo "MANUAL_PDF<<EOF"
+            printf '%s\n' "$MANUALS"
+            echo "EOF"
+          } >> "$GITHUB_ENV"
+          printf 'built:\n%s\n' "$MANUALS"
+          printf '%s\n' "$MANUALS" | xargs ls -l
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
@@ -83,11 +108,29 @@ jobs:
         run: |
           set -eu
           TAG="${GITHUB_REF_NAME}"
-          # a beta tag (bN) is a pre-release: the site's default install (the latest release) skips it
+          # This workflow and the firmware one both run on a tag and either may reach the release first. Everything a
+          # release needs to say about itself is decided here and in release.yml by the same rule, so a release the
+          # manual created reads the same as one the firmware did: a pre-release for bN and for a fork's name, and a
+          # title and notes that say an unofficial build is one.
           PRE=""
           if python3 tools/release_version.py prerelease "$TAG"; then PRE=--prerelease; fi
-          if ! gh release view "$TAG" > /dev/null 2>&1; then
-            gh release create "$TAG" --verify-tag $PRE --generate-notes --title "RadioFoundry $TAG" \
-              --notes "Firmware images (without the AMBE codec), rfoundry and the user manual. Flash with: rfoundry flash --release ${TAG} (docs/user/02-installing.md)."
+          TITLE="RadioFoundry $TAG"
+          NOTES="Firmware images (without the AMBE codec), rfoundry and the user manual. Flash with: rfoundry flash --release ${TAG} (docs/user/02-installing.md)."
+          if ! python3 tools/release_version.py own "$TAG"; then
+            TITLE="$TAG (unofficial build)"
+            NOTES=$(printf '%s\n\n%s' "**This is not an official RadioFoundry release.** It was built from a modified tree, and the RadioFoundry project does not support it: ask whoever published it." "$NOTES")
           fi
-          gh release upload "$TAG" "$MANUAL_PDF" --clobber
+          if EXIST=$(gh release view "$TAG" --json isDraft 2>&1); then
+            if printf '%s' "$EXIST" | grep -q '"isDraft":true'; then
+              gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" $PRE --draft=false
+            fi
+          else
+            gh release create "$TAG" --verify-tag $PRE --generate-notes --title "$TITLE" --notes "$NOTES"
+          fi
+          # MANUAL_PDF holds one path a line, so each PDF goes on its own: a quoted multi-line value would be one
+          # file name to gh
+          echo "$MANUAL_PDF" | while read -r pdf; do
+            [ -n "$pdf" ] || continue
+            gh release upload "$TAG" "$pdf" --clobber
+            echo "attached $pdf"
+          done

@@ -37,6 +37,10 @@
 #define VOLUME_MS		3000	// the volume screen closes this long after the last key, the knob's bar after its last turn
 #define ENTRY_TIMEOUT_MS	10000
 #define BANNER_MS		8000
+// A position popup: long enough to read the call, the distance and the way, short enough not to sit over the next
+// contact. The station list keeps it (docs/spec/aprs.md 10.1). Five seconds: three read as a glance's worth on a
+// moving radio, and the numbers and the rose take longer than the call alone
+#define POSITION_POPUP_MS	5000u
 #define REFRESH_MS		1000
 #define REFRESH_FAST_MS		250
 #define UI_EVENTS		4
@@ -580,6 +584,12 @@ static bool caller_target(ui_target_t *t)
 
 static void open_caller_actions(void)
 {
+#if CONFIG_DSTAR
+	if (view->dstar.on) {
+		ui_push(SCR_DSTAR, 0);	// a D-STAR caller has a callsign, no ID: their actions are UR's (ui_dstar.c)
+		return;
+	}
+#endif
 	ui_target_t t;
 	if (caller_target(&t))
 		ui_open_actions(&t);
@@ -1003,8 +1013,6 @@ static void entry_commit(void)
 // --- input helpers ---
 
 #if CONFIG_DMR
-static bool dmon_at_press;	// the hear all latch when the monitor key went down (ui_app_key)
-
 // Digital monitor (the DMR hear all latch: every talkgroup on the slot and color code)
 static inline const char *dmon_text(bool on)
 {
@@ -1292,6 +1300,16 @@ bool ui_home_key(const input_event_t *ev)
 	}
 	if (ev->gesture == GESTURE_LONG) {
 		if (ev->action == ACT_SELECT) {
+#if CONFIG_APRS_RX
+			// Long green on the APRS frequency: the newest station that carried a position, on its own page (the
+			// popup's layout). Everywhere else the long press keeps its own meaning (QUICK on a few-key board, the
+			// channel save); with nothing heard the list holds what there is to say, so the key is its own
+			if (ui_svc_aprs_heard_hz() != 0 && view->ch.rx_hz == ui_svc_aprs_heard_hz() &&
+			    ui_svc_aprs_station_count() != 0) {
+				ui_aprs_last_station_pos();
+				return true;
+			}
+#endif
 			if (!has_quick_key)
 				ui_push(SCR_QUICK, 0);	// few-key boards: long SELECT is QUICK
 			else
@@ -1324,6 +1342,12 @@ bool ui_home_key(const input_event_t *ev)
 			ui_st.scanning = false;
 			ui_toast(TR(SCAN_TOAST_STOPPED, "Scan stopped"));
 #if CONFIG_DMR
+		// A call being played: BACK stops it (silent, and not taken again). Before the reply window, which only
+		// exists once a call has ended: the two never compete
+		} else if (view->ch.mode == RADIO_MODE_DMR && view->state == RS_RX && view->dmr.active &&
+			   view->dmr.state == RDMR_RX && view->dmr.call.src != 0) {
+			radio_req_dmr_rx_stop();
+			ui_toast(TR(HOME_TOAST_CALL_STOPPED, "Call stopped"));
 		} else if (view->ch.mode == RADIO_MODE_DMR && view->dmr.reply_active) {
 			radio_req_reply_cancel();
 			ui_toast(TR(HOME_TOAST_REPLY_ENDED, "Reply ended"));
@@ -1331,6 +1355,11 @@ bool ui_home_key(const input_event_t *ev)
 			ui_svc_hear_all(false);
 			ui_st.hear_all = false;
 			ui_toast(dmon_text(false));
+#endif
+#if CONFIG_DSTAR
+		} else if (view->dstar.on && view->dstar.ur_mode != RDSTAR_UR_CHANNEL) {
+			radio_req_dstar_ur(RDSTAR_UR_CHANNEL, NULL);	// UR chosen for now, or the next over's command
+			ui_toast(TR(DSTAR_TOAST_CHANNEL_UR, "Back to the channel's UR"));
 #endif
 		} else if (view->temporary || ui_st.privacy || (CONFIG_DMR && target_manual())) {
 			radio_req_clear_temporary();
@@ -1353,6 +1382,14 @@ bool ui_home_key(const input_event_t *ev)
 			entry_commit();		// # tunes the typed frequency, like OK
 		else if (ui_st.scanning)
 			ui_push(SCR_SCAN, 0);	// skip / stay / always skip (task-flows.md 11)
+#if CONFIG_APRS_RX
+		// # on the APRS frequency: what has been heard there (the station list, aprs.md 10). Every other channel keeps
+		// the caller actions. With nothing heard yet the list still opens: an empty list says so, and an APRS channel
+		// with no traffic is the usual state of one — falling through to the caller actions told the user the key was
+		// about a call, and sent them looking for a fault in a decoder that was listening all along
+		else if (ui_svc_aprs_heard_hz() != 0 && view->ch.rx_hz == ui_svc_aprs_heard_hz())
+			ui_push(SCR_APRS_HEARD, 0);
+#endif
 		else
 			open_caller_actions();
 		return true;
@@ -1471,6 +1508,11 @@ static void quick_change(uint8_t kind, int8_t dir)
 		ui_st.cc_edit = (uint8_t)(c < 0 ? 15 : c > 15 ? 0 : c);
 		break;
 	}
+	case QT_DGID: {
+		int g = ui_st.dgid_edit + dir;
+		ui_st.dgid_edit = (uint8_t)(g < 0 ? 99 : g > 99 ? 0 : g);	// 0-99: what the FICH carries
+		break;
+	}
 	case QT_BRIGHTNESS: {
 		int b = ui_st.brightness + dir * 10;
 		ui_st.brightness = (uint8_t)(b < 10 ? 10 : b > 100 ? 100 : b);
@@ -1489,6 +1531,12 @@ static void quick_close_editor(void)
 		return;		// the editor stays open on what was typed
 	if (kind == QT_CC && ui_st.quick_edit && !ui_svc_dmr_color_code(ui_st.cc_edit))
 		ui_toast(TR(WHY_COLOR_CODE_NOT_IN_BUILD, "Color code: not in this build"));
+#if CONFIG_YSF
+	// The same condition as ui_svc_ysf_dgid's own: the tile is not drawn without Fusion, but the editor's close runs
+	// for whatever tile was open when the mode changed under it
+	if (kind == QT_DGID && ui_st.quick_edit && !ui_svc_ysf_dgid(ui_st.dgid_edit))
+		ui_toast(TR(WHY_DGID_NOT_IN_BUILD, "DG-ID: not in this build"));
+#endif
 	if (kind == QT_BRIGHTNESS)
 		ui_svc_setting_set(UI_SET_BRIGHTNESS, ui_st.brightness);
 	ui_st.quick_edit = false;
@@ -1561,6 +1609,7 @@ void ui_split_key(void)
 	radio_req_split(next);
 	ui_toast(ui_split_word(next));
 }
+static void quick_activate(int tile);
 
 static void quick_activate(int tile)
 {
@@ -1596,15 +1645,18 @@ static void quick_activate(int tile)
 		ui_st.quick_edit = true;	// the hint row says what Up / Down and the digits do
 		break;
 	case QT_MODE: {
-		// FM, DMR, P25, NXDN, M17 in turn: each where the board runs it (the view may change at once: the
-		// host simulator)
+		// FM, DMR, P25, NXDN, M17, C4FM in turn: each where the board runs it (the view may change at once: the host
+		// simulator). Fusion is a channel mode like P25's and NXDN's, and the screens call it C4FM
 		uint32_t feat = ui_svc_features();
 		bool p25 = (feat & UI_FEAT_P25) != 0, nxdn = (feat & UI_FEAT_NXDN) != 0, m17 = (feat & UI_FEAT_M17) != 0;
+		bool ysf = (feat & UI_FEAT_YSF) != 0;
 		uint8_t to = view->ch.mode == RADIO_MODE_FM ? RADIO_MODE_DMR :
 			view->ch.mode == RADIO_MODE_DMR && p25 ? RADIO_MODE_P25 :
 			(view->ch.mode == RADIO_MODE_DMR || view->ch.mode == RADIO_MODE_P25) && nxdn ? RADIO_MODE_NXDN :
 			(view->ch.mode == RADIO_MODE_DMR || view->ch.mode == RADIO_MODE_P25 ||
 			 view->ch.mode == RADIO_MODE_NXDN) && m17 ? RADIO_MODE_M17 :
+			(view->ch.mode == RADIO_MODE_DMR || view->ch.mode == RADIO_MODE_P25 ||
+			 view->ch.mode == RADIO_MODE_NXDN || view->ch.mode == RADIO_MODE_M17) && ysf ? RADIO_MODE_YSF :
 			RADIO_MODE_FM;
 		static char msg[12];	// the toast keeps the pointer
 		sbuf_t b;
@@ -1683,6 +1735,21 @@ static void quick_activate(int tile)
 		ui_push(kind == QT_M17_CAN ? SCR_M17_CAN : SCR_M17_CAN_SQUELCH, 0);
 		break;
 #endif
+#if CONFIG_YSF
+	case QT_DGID:
+		ui_st.dgid_edit = view->ysf.tx_dgid;
+		ui_st.quick_edit = true;
+		break;
+	case QT_ROOM:
+#if CONFIG_YSF_WX
+		// The YSF Rooms page: the node heard, the room it is in, and its commands (ui_rooms.c). The tile's value is
+		// the destination the radio calls, which the page's first row types
+		ui_push(SCR_YSF_ROOMS, 0);
+#else
+		quick_unavailable(kind);	// a build without the rooms has no page to open
+#endif
+		break;
+#endif
 	case QT_POWER: {
 		// A cycle tile over three steps, low / the board's default / high (or the second level when the
 		// default is lowest or highest and at least three levels exist), each press the next one up, wrapping
@@ -1734,6 +1801,9 @@ bool ui_quick_key(const input_event_t *ev)
 				ui_toast(TR(QUICK_TOAST_ALL_DIGITS_TYPED, "All digits typed: OK sets TX"));
 			else
 				(void)ui_freq_entry_digit(ui_st.entry_digits, &ui_st.entry_len, (char)('0' + d));
+		} else if (ui_st.quick_edit && kind == QT_DGID) {
+			int g = ui_st.dgid_edit * 10 + d;
+			ui_st.dgid_edit = (uint8_t)(ui_st.dgid_edit <= 9 && g <= 99 ? g : d);
 		} else if (ui_st.quick_edit && kind == QT_CC) {
 			int c = ui_st.cc_edit * 10 + d;
 			ui_st.cc_edit = (uint8_t)(ui_st.cc_edit < 2 && c <= 15 && ui_st.cc_edit != 0 ? c : d);
@@ -2334,17 +2404,9 @@ void ui_app_key(const input_event_t *ev)
 			TR(LOCK_TOAST_PTT_OFF_HOLD_BACK, "PTT is off while locked: hold Back to unlock"));
 		return;
 	}
-	// The monitor key on DMR: a short press toggles digital monitor (the radio core does it on the release; the
-	// view follows). Its hold function (value 1 on the long press) runs on DMR only: on FM holding the key is the
-	// squelch break (#19). The radio task outranks this one and gets the edge first, so the view at the release
-	// may already be toggled: the toast inverts the latch as it was at the press, when the core leaves it alone
-#if CONFIG_DMR
-	if (ev->action == ACT_MONITOR && ev->gesture == GESTURE_DOWN)
-		dmon_at_press = view->dmr.hear_all_latch;
-	if (ev->action == ACT_MONITOR && ev->gesture == GESTURE_UP && ev->value == 0 &&
-	    view->ch.mode == RADIO_MODE_DMR && !view->monitor)
-		ui_toast(dmon_text(!dmon_at_press));
-#endif
+	// The monitor key is held to listen, on every mode (the radio core opens the squelch on FM and hears all on DMR
+	// while it is down): no toast, the strip's MON says it. Its hold function (value 1 on the long press) runs on DMR
+	// only: on FM holding the key is the squelch break (#19)
 	if (ev->gesture == GESTURE_LONG && ev->value != 0 && view->ch.mode != RADIO_MODE_DMR)
 		return;
 	if (ev->action == ACT_PTT)
@@ -2414,6 +2476,13 @@ void ui_app_key(const input_event_t *ev)
 		return;
 	}
 	if (ev->action == ACT_CONTEXT && ev->gesture == GESTURE_LONG) {
+#if CONFIG_DSTAR
+		if (view->dstar.on) {
+			if (stack[sp].scr != SCR_DSTAR)
+				ui_push(SCR_DSTAR, 0);	// D-STAR's talk target is UR
+			return;
+		}
+#endif
 		if (!CONFIG_DMR || view->ch.mode != RADIO_MODE_DMR)
 			ui_toast(TR(TALK_WHY_DMR_CHANNELS_ONLY, "Talk target: DMR channels only"));
 		else if (stack[sp].scr != SCR_PICKER)
@@ -2421,6 +2490,12 @@ void ui_app_key(const input_event_t *ev)
 		return;
 	}
 	if (ev->action == ACT_TALK_TARGET && (ev->gesture == GESTURE_PRESS || ev->gesture == GESTURE_LONG)) {
+#if CONFIG_DSTAR
+		if (view->dstar.on) {
+			ui_push(SCR_DSTAR, 0);
+			return;
+		}
+#endif
 		if (CONFIG_DMR && view->ch.mode == RADIO_MODE_DMR)
 			ui_push(SCR_PICKER, 0);
 		else
@@ -2719,11 +2794,42 @@ __attribute__((noinline)) static void knob_tick(const radio_view_t *v)
 }
 #endif
 
-// In a frame of its own: the APRS view is a large struct, and inlined it would sit under every event handler
-__attribute__((noinline)) static uint8_t aprs_unread(void)
+// In a frame of its own: the APRS view is a large struct, and inlined it would sit under every event handler. The
+// unread count, and with it our own packet's toast and a heard position's popup
+__attribute__((noinline)) static uint8_t aprs_poll(void)
 {
 	aprs_view_t av;
-	return ui_svc_aprs_view(&av) ? av.unread : 0;
+	if (!ui_svc_aprs_view(&av))
+		return 0;
+#if CONFIG_APRS
+	// Our own packet going out: a toast says so, over whatever screen is up. The radio leaves the channel for the APRS
+	// frequency to send it, so a user who didn't press anything sees the retune and the red LED with no reason unless
+	// the screen says what it is (docs/spec/aprs.md 10.1). The rising edge only: a beacon holds rf_active for its
+	// length, and one notice per packet is enough. A toast and not a banner: a banner holds the middle of the screen
+	// for as long as it shows, and this has to stay out of the way of a user watching the channel change
+	static bool aprs_rf_seen;
+	if (av.rf_active != aprs_rf_seen) {
+		aprs_rf_seen = av.rf_active;
+		if (aprs_rf_seen) {
+			ui_toast(TR(APRS_TOAST_TX, "APRS TX"));
+		}
+	}
+#endif
+#if CONFIG_APRS_RX
+	// A position just heard: its popup, for a few seconds over whatever is up (docs/spec/aprs.md 10.1). The engine bumps
+	// pos_serial only for a packet that carries one, so a station heard again without a fix doesn't ring
+	static uint32_t pos_serial_seen;
+	if (av.pos_serial != pos_serial_seen) {
+		pos_serial_seen = av.pos_serial;
+		str_copy(ui_st.pos_call, sizeof ui_st.pos_call, av.last_pos_call);
+		ui_st.pos_lat = av.last_pos_lat;
+		ui_st.pos_lon = av.last_pos_lon;
+		ui_st.pos_dmr = av.last_pos_dmr;
+		ui_st.pos_until_ms = now + POSITION_POPUP_MS;
+		dirty = true;
+	}
+#endif
+	return av.unread;
 }
 
 void ui_app_set_view(const radio_view_t *v)
@@ -2890,6 +2996,13 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
 		ui_st.toast = NULL;
 		dirty = true;
 	}
+#if CONFIG_APRS_RX
+	// The position popup goes by itself: the station list keeps the same facts
+	if (ui_st.pos_call[0] != '\0' && (int32_t)(now - ui_st.pos_until_ms) >= 0) {
+		ui_st.pos_call[0] = '\0';
+		dirty = true;
+	}
+#endif
 	knob_moved(v);
 #if CONFIG_VOLUME_BAR
 	if (ui_st.volbar >= 0 && (int32_t)(now - volbar_until) >= 0) {
@@ -2915,7 +3028,7 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
 	if (ui_st.entry && (now - entry_last >= ENTRY_TIMEOUT_MS || !view->vfo))
 		entry_cancel();
 	uint32_t unread = ui_svc_msg_unread();
-	unread += aprs_unread();
+	unread += aprs_poll();
 #if CONFIG_M17_PACKET
 	unread += m17_summary.unread;
 #endif
@@ -3070,6 +3183,9 @@ void ui_app_draw(void)
 	volbar_top = ui_hint_draws == hints;
 	if (ui_st.volbar >= 0 && stack[sp].scr != SCR_VOLUME)
 		ui_draw_volume_bar(&ui_st, volbar_top);
+#endif
+#if CONFIG_APRS_RX
+	ui_draw_position_popup(&ui_st);	// a station just heard: over whatever the screen is
 #endif
 	strip_ok = ui_strip_draws != before;
 #if CONFIG_VOICE_PROMPTS

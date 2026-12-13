@@ -239,6 +239,14 @@ silent on the APRS frequency in FM while the squelch is open, unless Monitor hol
 The green LED and Stations heard are unaffected, and a second receiver's speaker isn't held off by a muted carrier.
 Off by default.
 
+**A shut squelch keeps the decoder's audio on** (a board with `speaker_mute`): with the squelch closed the core asks
+`audio(true)` and `speaker_mute(true)` together, so the FM feed-through an I2S tap reads stays up while the amp is
+silent. It is the preamble of a packet that opens the squelch, and an audio request that waited for that handed the
+decoder silence until the packet was over — the channel decoded nothing at all. The request lasts as long as the path
+runs on that channel; Monitor and a carrier that does open the squelch play as before. A board without `speaker_mute`
+has one switch, so its path still closes with the squelch (a decoder there reads the audio before the speaker path, or
+it does not decode while the squelch is shut).
+
 The receive setting and messaging default to on when the radio can receive (`aprs_can_receive()`: the build has
 `CONFIG_APRS_RX` and one of the two paths exists).
 
@@ -310,6 +318,32 @@ message stays pending and is offered again on the next tick, so a full queue onl
 digipeater and the IS -> RF gate mark a frame seen (section 9.1) before the queue takes it, so a refused frame's
 repeat within the 30 s window is dropped as a duplicate, without another try. The dedup design keeps that: a
 digipeater sends a packet once, and a repeat heard over another path is not a second chance.
+### 6.1 A position before the voice
+
+On a channel tuned to the APRS frequency itself (an FM channel whose receive frequency is `aprs_cfg_freq`: the same test
+the mute and receive paths use), a PTT whose last position left on RF more than three minutes ago sends the beacon
+first, and the voice starts when it has left (`aprs_pre_ptt_start`, `aprs_pre_ptt_service`). Anywhere else the press is
+voice only: the packet goes on the APRS frequency and the voice on the channel's, so a channel elsewhere would retune
+out and back inside one press.
+
+The gate is `aprs_rf_pos_ms()` — when a position last left on RF — not the beacon's own `last_ms`, which an APRS-IS only
+or DMR beacon also moves. Three minutes (`APRS_PRE_PTT_GAP_MS`, as the after-PTT trigger's `ptt_gap_s`) covers a
+conversation's exchange: the first over of a new contact says where the operator is, the rest of the QSO stays
+voice-only.
+
+The beacon's job (`aprs_send_pre_ptt`) carries `no_csma`: it keys after the 50 ms settle with no p-persistence slots and
+no 10 s give-up, because the operator pressed PTT knowing the channel, and the voice behind the packet can't sit out a
+backoff. A press released while the beacon runs ends it and the voice never starts. Past `APRS_PRE_PTT_MAX_MS` (2.5 s,
+a beacon still not on the air included) the beacon is aborted and the voice goes anyway: whatever the packet did — a
+refused key, no AFSK, a timeout — PTT is answered with voice.
+
+**The Send mode's PTT is the exception**: `after_ptt` with no periodic trigger of its own (interval, SmartBeaconing,
+distance and boot all off) beacons after the over instead, in `aprs_beacon_ptt_end`, and its `ptt_gap_s` is 0 so every
+press sends one. There the pre-PTT beacon is not sent (`aprs_send_pre_ptt` returns false): one press, one packet.
+Sending both put two on the air for a single over, and the after-PTT one then found the gap it doesn't have.
+
+For every other shape the after-PTT trigger (§7) stays as it was and both can be on: the pre-PTT beacon moves
+`bc.last_ms`, so the after-PTT rule's three-minute check drops the event and nothing is sent twice.
 
 ## 7. Position and triggers
 
@@ -431,7 +465,12 @@ typed frequency and Custom; OK with nothing typed keeps the custom frequency set
 N America; Back takes back a digit, then leaves the entry with the region unchanged; another key leaves the entry
 and does its own job. From Custom, OK wraps to N America), Power (As channel, then each of the board's levels), Path (the
 digipeater path of RF packets: None, WIDE1-1, WIDE1-1,WIDE2-1, WIDE2-1, WIDE2-2; OK steps to the next and WIDE2-2
-wraps to None), Interval (Off, 1, 2, 5, 10, 30 min), SmartBeaconing, Send via (AFSK, DMR, Both), KISS on USB, Stations
+wraps to None), Interval (1, 2, 5, 10, 15, 30 min; OK steps up and 30 wraps to 1, hold steps back). The rate
+rows are Auto's and only Auto edits them: Off is the Send mode row's, and the interval never steps to 0, because
+0 with after-PTT on and SmartBeaconing off is exactly the PTT shape: stepping there changed the mode, dimmed the
+row and reset the rate to 10 min on the way back to Auto, so 1, 2 and 5 min could not be selected at all. Auto
+sets SmartBeaconing on when it is entered, so its rows always count from a rate. Next row: SmartBeaconing, Send
+via (AFSK, DMR, Both), KISS on USB, Stations
 heard (RX builds: the list, most recent first, dimmed when heard through a digipeater; a station with a position shows
 its distance and compass point from ours, `position_now` as DMR GPS Info uses it, "14.5 km NE" by `sb_range`,
 left out first when the row is too narrow, and nothing without a position on either side; that row's age is the
@@ -439,6 +478,19 @@ position's, `pos_ms`, else the last packet's. An object's or item's position is 
 station's position is dropped at 24 h, `STATION_POS_MS`, so its age never wraps). On a radio without
 `board.afsk`, Power, Path and SSID are dimmed, and so is Frequency unless the build receives APRS. SSID (the last
 row, so the rows above keep their digits): 0-15, OK steps up and wraps 15 to 0, a long OK steps down.
+
+Two ways reach the stations heard without the Tools page: `#` on a channel tuned to the APRS frequency opens the list
+(the caller actions `#` has elsewhere are about a voice call), and a long green key there opens the newest station
+that carried a position on its own page.
+
+A station opened from the list has two pages: its **position** first (the popup's own layout, `ui_draw_station_position`:
+the callsign, how far and which way, the coordinates, and a rose with the way to it) and its **rows** with OK (message,
+distance, heard age, path, position age, speed, course, symbol, text, packets). A station with no position has nothing
+to draw on the first page, so it opens on its rows. The rows are the same list Tools > APRS reaches.
+
+`#` opens the list even with nothing heard: its empty row says so (`APRS_EMPTY_NOTHING_HEARD`). A channel tuned to a
+frequency with little traffic is the usual case, and sending the key to the caller actions instead read as if it were
+about a call. A long green key with nothing carrying a position keeps its other meaning (the channel save).
 
 The page shows the rows the build has:
 
@@ -470,6 +522,38 @@ message tone and vibration alert if those are on. `msg_serial` is an integer tha
 the last-seen serial in a static variable and fires only when it changes, so duplicates and retries produce no
 additional events. The engine sets `msg_serial`, `last_msg_ms` and `last_msg_from` in `message_in` when a non-duplicate
 message addressed to us is accepted (`CONFIG_APRS_RX`, guarded).
+
+**A position just heard: the popup (`CONFIG_APRS_RX`).** Every position heard — an APRS packet on RF, a station's
+position, or a DMR caller's ETSI GPS Info — bumps `aprs_view_t.pos_serial` and records the call and the coordinates
+(`last_pos_call`, `last_pos_lat`, `last_pos_lon`, `last_pos_ms`, and `last_pos_dmr` for one heard over DMR).
+`aprs_ax25.c` writes it in both places, and only for a packet that carries a position: a station heard again without one
+doesn't ring. `ui_app_tick` polls `pos_serial` next to the unread count, and on a change copies the fields into
+`ui_state_t` (`pos_call`, `pos_lat`, `pos_lon`, `pos_dmr`, `pos_until_ms`) for `POSITION_POPUP_MS` (5 s).
+
+`ui_draw_position_popup` takes the whole panel for those seconds, clearing it over the screen beneath, and
+`ui_app_tick` clears the state when its time is up. The layout, top to bottom: a strip with the source and the
+callsign, the callsign large, the source again, the distance (`sb_range_short`, no compass point), the way as a
+translated word and its bearing (`sb_compass_word` + the degrees), then the two coordinates. On a panel whose visible
+width is 150 px and up (the 160 px class, its insets included) a compass rose sits at the right of the middle block
+(rim, half ring, the four cardinal ticks, "N", and a needle toward the bearing), its radius from the height left and
+capped at a third of the panel. A translated compass word longer than the column beside the rose (`Northeast`) drops
+to the small size rather than running under the rim. The coordinates use `sb_coord` (a hemisphere letter after each)
+on two lines when the rows left allow it, else one line at four decimals (`sb_degrees`) in the column clear of the
+rim, dropping to the tiny size when the small one is a few pixels too wide. On a 128 px panel there is no rose and no
+second callsign line (the strip has it), the distance and the way drop a size, and both coordinates share one line at
+four decimals: 64 rows leave no more.
+
+**The source is the mode it came from**: `APRS` for a packet on RF, `DMR` for a caller's GPS Info — a position panel
+that said APRS on a DMR channel named a frequency the radio was not on. Both are the same panel otherwise, and
+`ui_draw_station_position` draws it on demand for a station's own page, which learns the source from the station's
+`text` (`"DMR"`, what `aprs_dmr_heard` writes).
+
+The range needs a fix of our own (`ui_svc_aprs_range_at`). Without one the distance and the way are replaced by
+`No fix: no range` in the warning color, and the rose is a bare circle with no needle: leaving them out read as if the
+station had no range. The popup is news, not a fault: it uses the same frame color for every position.
+
+After it goes the same facts stay in Tools > APRS > Stations heard, whose detail page already carries the range, the
+bearing and the age.
 
 **Home screen last-activity (`CONFIG_APRS_RX`).** `draw_activity` reads `aprs_view_t.last_msg_ms` via
 `ui_svc_aprs_view`. When `last_msg_ms` is non-zero and either `radio_view_t.last_rx_ms` is zero or
@@ -570,7 +654,8 @@ is still to run on the HR_C7000 boards. Per-radio levels and results are in the 
 
 ## 14. Open decisions
 
-- Default triggers: SmartBeaconing on with a 10 min interval fallback, after-PTT and boot off.
+- Default triggers: SmartBeaconing on with a 10 min interval fallback, and boot off. After-PTT is on: a fresh radio
+  says where it is in the first three minutes of talking (settings_defaults, 6.1).
 - The LRRP request ID and token for unsolicited reports to BrandMeister; whether LRRP answers should use the APRS
   position when there is no GPS; whether Settings > Location > Send position should drive APRS.
 - The codeplug APRS record's fixed position encoding.

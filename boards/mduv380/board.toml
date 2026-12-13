@@ -22,7 +22,7 @@ bringup = "docs/testing/mduv380-bringup.md"
 
 # One-line summaries for the site and the generated tables; the facts are in docs.hardware
 [hardware]
-bands = "136-174 / 400-480 MHz"
+bands = "136-260 / 370-520 MHz"
 power = "1 / 2 / 5 W (Plus: 10 W)"
 display = "1.77\" color, 160 × 128"
 gallery = "160x128"
@@ -47,13 +47,27 @@ values = [
 	{ id = "10w", title = "10 W", text = "MD-UV390 Plus 10 W", board_name = "MD-UV380 10W" },
 ]
 
-# The Chinese image beside Spanish: the 160 px class moves its words up to 8x16 while a wide language is in use, and
-# the 720 KB region has room for both (boards/mduv380/config.mk, docs/spec/ui.md 2.5). ci's maximal build skips both
-# switches; this extra builds them
+# The Chinese image: the 12 px cell keeps the 160 px layout as it is in English, and the face and the pinyin tables
+# live in the data flash (boards/mduv380/config.mk, docs/spec/ui.md 2.5). Satellite tracking has to go: its tables are
+# in the app region, and Chinese needs that room for the code point index and the search. C4FM goes along, on by
+# default (ysf-modem.md 1.7), Fusion's Voice FR among it: 702,908 B of the 720 KB region and 129,952 B of RAM
+# (measured 27 Nov 2026). One extra covers Chinese: VW and the hotspot are the same RAM (config.mk), so the build that
+# has Chinese also has C4FM and VW, and a second configuration would be this one again
 [ci]
 extra = [
-	{ name = "chinese", make = ["CONFIG_LANG_ZH=y", "CONFIG_LANG_DEFAULT_ZH=y", "CONFIG_SATELLITE_TLE=n", "CONFIG_NET_WEBCTL=n"] },
+	{ name = "chinese", make = ["CONFIG_LANG_ZH=y", "CONFIG_LANG_DEFAULT_ZH=y", "CONFIG_PINYIN=y",
+	  "CONFIG_CJK_FONT_IN_FLASH=y", "CONFIG_PINYIN_IN_FLASH=y", "CONFIG_SATELLITE_TLE=n", "CONFIG_NET_WEBCTL=n", "LTO=1"] },
 ]
+
+# The image this radio is released as: Chinese ships with it, so the released image carries it and its manifest says
+# CJK_FONT_IN_FLASH, which is what makes the flasher offer the glyph step (config/features.mk BOARD_CJK_FONT_IN_FLASH;
+# owner, 2026-12-02). LTO=1 fits it: the region is 95% full with the face in the data flash. YSF_WX is off by default
+# on this board (it shares the RAM with satellite tracking, which is on there) and this build has the room: satellite
+# tracking is what the release leaves out. Pinyin is in the released image too (owner, 2026-12-03), its tables in the
+# data flash row after the face, and Voice FR gives up the RAM it takes (owner: "YSF_VW 先关了")
+[release]
+make = ["CONFIG_LANG_ZH=y", "CONFIG_LANG_DEFAULT_ZH=y", "CONFIG_SATELLITE_TLE=n", "CONFIG_YSF_WX=y",
+	"CONFIG_PINYIN=y", "CONFIG_PINYIN_IN_FLASH=y", "CONFIG_YSF_VW=n", "LTO=1"]
 
 [flash]
 family = "usb-dfu"
@@ -144,6 +158,17 @@ key_prefix = "00AA8989"
 id = 5
 tested = false
 spi = { bus = 1, mode = 0, hz = 4500000 }
+# The CJK glyph bitmaps (CONFIG_CJK_FONT_IN_FLASH): the space above the satellite area, blank in every dump. 0x2C000
+# is 176 KB, every character GB2312 codes (7444) at a 12 px cell, 178,656 B of glyphs rounded up to whole sectors;
+# tools/cjkfont.py --out-bin writes it and `rfoundry font` burns it here. It ends at 0xF6C000, inside the free
+# 0x100000 that follows the satellite row
+font = 0xF40000
+font_size = 0x2C000
+
+# The pinyin input method's tables (CONFIG_PINYIN_IN_FLASH): 32 KB right after the bitmaps, blank in every dump.
+# tools/pinyin_table.py --out-bin writes it and `rfoundry font` writes it to the row --pinyin names
+pinyin = 0xF6C000
+pinyin_size = 0x8000
 
 # The codec where the merge puts it (docs/spec/codec-placement.md): tables at their stock address, the code after them
 # (or at the start of sector 10 when it doesn't fit there) and the descriptor, all in sectors 10 and 11. stock lists the SHA-256 of each stock file rfoundry merges the codec

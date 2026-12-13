@@ -195,6 +195,69 @@ with `#` are comments. The header records the font file's SHA-256: a different h
 say which one you used in the pull request. `--weight` picks a variable font's axis. A different Pillow can render
 slightly different bytes; commit the table it wrote.
 
+For a board that keeps the face in its image, the full face goes in its own file, named by `BOARD_CJK_FACE`:
+
+```
+python3 tools/cjkfont.py --font fusion-pixel-12px-proportional-zh_hans.ms.bitmap.ttf \
+    --cell 12 --supersample 1 --gb2312 \
+    --font-name "Fusion Pixel Font 12px proportional zh_hans (2026.11.10)" \
+    --copyright "2022 TakWolf (https://takwolf.com)" \
+    --license LICENSES/OFL-1.1.txt --spdx OFL-1.1 \
+    --out-c core/ui/cjk_font_data_full.c
+```
+
+`--cell 8` with the 8 px face writes `core/ui/cjk_font_data_8.c` for a 128x64 panel. Each file holds the 7447 glyphs
+in the image (179 KB at 12 px, 60 KB at 8 px) and the board's `config.mk` names it with `BOARD_CJK_FACE := full` or
+`BOARD_CJK_FACE := 8`; the Makefile builds one of the three. The shared `core/ui/cjk_font_data.c` stays the subset the
+boards that name none link.
+
+For a board that reads the bitmaps from the data flash, `--out-bin` splits them off:
+
+```
+python3 tools/cjkfont.py --font fusion-pixel-12px-proportional-zh_hans.ms.bitmap.ttf \
+    --cell 12 --supersample 1 --gb2312 \
+    --font-name "Fusion Pixel Font 12px proportional zh_hans (2026.11.10)" \
+    --copyright "2022 TakWolf (https://takwolf.com)" \
+    --license LICENSES/OFL-1.1.txt --spdx OFL-1.1 \
+    --out-c core/ui/cjk_font_data.c --out-bin build/cjk.bin
+rfoundry font build/cjk.bin --board <radio>
+```
+
+`--out-c` then holds the code point index (14.9 KB for every GB2312 character) and no bitmaps; `--out-bin` holds the
+7444 glyphs padded to whole 4 KB sectors (176 KB), which `rfoundry font` burns into the row the board names. The
+image and the blob must come from the same run: the address in `cjk_font_addr` and the glyph count are the index's,
+and a blob from another run puts every glyph at the wrong place. Commit neither the blob nor a
+`cjk_font_data.c` built with `--out-bin` for a board that does not set `CONFIG_CJK_FONT_IN_FLASH`.
+
+### Entering Chinese on the radio
+
+With `CONFIG_PINYIN`, the text editor's `#` key cycles ABC -> 123 -> abc -> PIN. In PIN the keypad is a phone's: a
+digit stands for the letters on its face, so a run spells every reading those keys make (`64` is ni and mi and more;
+`7464` is ping and qing). The bar over the hint shows the readings, a reading as long as the run first and each in the
+order of its most used character, and OK opens one. Its characters then take the bar's place, most used first, and OK
+writes the picked one into the name. BACK steps back out of the characters, then drops a digit, then a name character;
+the encoder and Up/Down walk the bar and turn its pages (`docs/spec/ui.md` 2.1).
+
+The tables come from `tools/pinyin_table.py`, which reads the readings from [pypinyin](https://github.com/mozillazg/python-pinyin)
+(MIT). It is a build-time tool: none of its code is in the firmware. It writes 400 readings and 6763 GB2312 characters,
+30 KB in all:
+
+```
+python3 tools/pinyin_table.py --out-c core/ui/pinyin_data.c --out-bin build/pinyin.bin
+rfoundry font build/pinyin.bin --board <radio> --pinyin
+```
+
+The order comes from [`tools/pinyin_common_zh.txt`](../../tools/pinyin_common_zh.txt): every GB2312 character the Jieba
+corpus uses, most used first (the counts come from the wordfreq package, Apache-2.0; only the order is kept). A
+reading's characters come out in it, and so do the readings a T9 run offers: the one whose best character is used most
+comes first. Without the list the entries came out in code point order, which put 你 96th of 64's candidates and 一
+292nd of 94's. Regenerating it means refreshing the counts; the file is committed, so a build needs no network.
+
+The tables do not fit the application region beside a full face, so a board that has Chinese keeps them in the data
+flash (`CONFIG_PINYIN_IN_FLASH`, written to `board.toml` `[flash.stub] pinyin`). Regenerate them after a pypinyin
+upgrade, commit `pinyin_data.c` with the change, and burn the blob again. A character the readings do not cover (a
+symbol) is entered with the plain ABC mode.
+
 ### When the source changes
 
 `python3 tools/i18n.py --sync` adds the new keys to every catalog (untranslated) and drops the ones the source no
