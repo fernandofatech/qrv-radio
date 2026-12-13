@@ -1949,6 +1949,27 @@ static void sb_target(sbuf_t *b, uint32_t id, bool private_call, const char *nam
 		sb_u32(b, id, 1);
 		return;
 	}
+	// A contact already named "TG 91 ..." (many codeplugs do it): the name alone, not "TG 91 TG 91 ..."
+	if ((name[0] == 'T' || name[0] == 't') && (name[1] == 'G' || name[1] == 'g')) {
+		const char *p = name + 2;
+		while (*p == ' ')
+			p++;
+		uint32_t n = 0;
+		const char *d = p;
+		while (*p >= '0' && *p <= '9')
+			n = n * 10u + (uint32_t)(*p++ - '0');
+		if (p != d && n == id && (*p == '\0' || *p == ' ')) {
+			sb_str(b, "TG ");
+			sb_u32(b, id, 1);
+			while (*p == ' ')
+				p++;
+			if (*p) {
+				sb_chr(b, ' ');
+				sb_str(b, p);
+			}
+			return;
+		}
+	}
 	sb_str(b, "TG ");
 	sb_u32(b, id, 1);
 	if (name[0] != '\0') {
