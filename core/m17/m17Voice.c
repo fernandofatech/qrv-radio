@@ -17,6 +17,7 @@
 #include "../dsp/hpf1.h"
 #include "radio/mic_gain.h"
 #endif
+#include "hal_time.h"
 
 #if (M17_VOICE_QUEUE & (M17_VOICE_QUEUE - 1)) != 0
 #error "M17_VOICE_QUEUE must be a power of two"
@@ -183,6 +184,9 @@ static void fec_frame(uint32_t errs, bool lich_bad)
 
 // Load and store only. C-SKY has no libatomic, and the bench and the callback share the audio task,
 // so they never run at once. The radio task only releases.
+// How long the full clock stays after the codec last ran: covers the gaps inside a call and a quick reply
+#define CPU_HOLD_MS	3000u
+
 static bool codec_claim(uint8_t who)
 {
 	if (LOAD(codec_lock) != CODEC_FREE)
@@ -204,9 +208,11 @@ static bool voice_codec(void)
 
 	if (cur == CODEC_BENCH)
 		return false;
-	if (cur == CODEC_VOICE)
+	if (cur == CODEC_VOICE || codec_claim(CODEC_VOICE)) {
+		hal_cpu_hold(CPU_HOLD_MS);	// the codec needs the full clock (cpu_speed.c); a no-op on fixed clocks
 		return true;
-	return codec_claim(CODEC_VOICE);
+	}
+	return false;
 }
 
 static bool plain_voice(const m17_rx_t *rx)
@@ -303,6 +309,7 @@ static void rx_start(const struct m17_rx *rx, void *ctx)
 	own_call = OWN_UNDECIDED;
 	if (LOAD(qmem) == NULL)
 		return;
+	hal_cpu_hold(CPU_HOLD_MS);	// up to full clock before the first frame reaches the decoder
 	STORE(rx_seq, (uint8_t)(LOAD(rx_seq) + 1));
 }
 
@@ -503,6 +510,7 @@ static void release_block(m17_voice_queue_t *q, c2fx_enc_t *enc, uint8_t h, bool
 		STORE(tx_drained, true);	// no block was encoded, or the queue is whole pairs
 		return;
 	}
+	hal_cpu_hold(CPU_HOLD_MS);
 	c2fx_encode(enc, spk, q->tx[h & TX_MASK], scratch);
 	count_add(&q->tx_encoded);
 	queued_one(h);
@@ -578,7 +586,8 @@ static void tx_block(m17_voice_queue_t *q, c2fx_enc_t *enc, const int16_t *mic, 
 				STORE(cb_hold_peak, peak);
 			silence(spk);
 		}
-		// Even a discarded frame advances the encoder's lookahead.
+		// Even a discarded frame advances the encoder's lookahead. A long over keeps the full clock held
+		hal_cpu_hold(CPU_HOLD_MS);
 		c2fx_encode(enc, spk, full ? discarded : q->tx[h & TX_MASK], scratch);
 		count_add(&q->tx_encoded);
 		if (full)
@@ -932,6 +941,7 @@ bool m17VoiceTxStart(void *encoder)
 			return active == encoder;
 		m17VoiceTxStop();	// a key-up before the last one's end: that one is over
 	}
+	hal_cpu_hold(CPU_HOLD_MS);	// the encoder needs the full clock from the first block
 	halt_rx();
 	tx_head = tx_tail = 0;
 	cb_tx_ready = false;
@@ -1147,7 +1157,10 @@ bool m17VoiceBenchEnter(void)
 	if (LOAD(tx_enc) != NULL)
 		return false;
 #endif
-	return codec_claim(CODEC_BENCH);
+	if (!codec_claim(CODEC_BENCH))
+		return false;
+	hal_cpu_hold(CPU_HOLD_MS);
+	return true;
 }
 
 void m17VoiceBenchLeave(void)

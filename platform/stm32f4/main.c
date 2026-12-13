@@ -14,6 +14,9 @@ _Static_assert((configMAX_SYSCALL_INTERRUPT_PRIORITY & 0x1Fu) == 0u,
 
 void stm32_time_init(void);
 void app_start(void);	// core/app: creates the tasks
+#if STM32_SYSCLK_MHZ == 144 && STM32_CPU_DYNAMIC
+void stm32_cpu_speed_start(void);	// cpu_speed.c
+#endif
 
 int main(void)
 {
@@ -32,6 +35,9 @@ int main(void)
 	hal_watchdog_feed();
 #endif
 	app_start();
+#if STM32_SYSCLK_MHZ == 144 && STM32_CPU_DYNAMIC
+	stm32_cpu_speed_start();
+#endif
 #if CONFIG_WATCHDOG
 	hal_watchdog_feed();	// the start-up task's first work runs before the idle task does
 #endif

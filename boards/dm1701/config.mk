@@ -16,6 +16,8 @@ CONFIG_APRS_IGATE ?= n
 # Recursive, so it reads CONFIG_M17_VOICE after config/features.mk sets its default; STM32_SYSCLK_MHZ=72 on the
 # command line still wins
 STM32_SYSCLK_MHZ ?= $(if $(filter y,$(CONFIG_M17_VOICE)),144,72)
+# ...but only while the codec runs: 72 MHz the rest of the time (platform/stm32f4/cpu_speed.c). 0 keeps 144 always
+STM32_CPU_DYNAMIC ?= $(if $(filter 144,$(STM32_SYSCLK_MHZ)),1,0)
 # Stored uncompressed, web control's page and drawing take about 15 KB more flash, and this image has no room
 # for them (4.3 KB over): CONFIG_NET_HTTP_GZIP=n builds the plain status page instead
 CONFIG_NET_WEBCTL ?= $(CONFIG_NET_HTTP_GZIP)
