@@ -440,6 +440,23 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 	if (st == RS_IDLE && s->dual.on && s->dual.rx != UI_DUAL_NONE)
 		st = RS_RX;	// a channel's own receiver (two receivers) hears a call the view's one doesn't show
 #endif
+	bool mode_pill = false;	// idle: the pill is the mode itself, in its color, and the mode word isn't repeated
+#if CONFIG_UI_COLOR
+	if (st == RS_IDLE && !merged && gfx_bpp() > 1 && !v->aprs_tx
+#if CONFIG_DUAL_WATCH
+	    && !s->dual.on
+#endif
+	   ) {
+		mode_pill = true;
+		word = mode_word(v);
+		pfg = ui_col.pill_dark_fg;
+		switch (v->ch.mode) {
+		case RADIO_MODE_DMR: pbg = RGB565(96, 176, 255); break;
+		case RADIO_MODE_FM: pbg = v->am ? RGB565(255, 176, 64) : RGB565(120, 220, 120); break;
+		default: pbg = RGB565(200, 150, 255); break;
+		}
+	}
+#endif
 	switch (st) {
 	case RS_RX: word = "RX"; pbg = ui_col.rx; pfg = ui_col.pill_dark_fg; break;
 	case RS_TX: word = v->aprs_tx ? "TX APRS" : "TX"; pbg = ui_col.tx; break;
@@ -455,7 +472,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 	bool filled = CONFIG_UI_COLOR && ui_strip_fill && gfx_bpp() != 1;
 	color_t sbg = filled ? ui_col.strip_bg : ui_col.bg, sfg = filled ? ui_col.pill_dark_fg : ui_col.fg;
 	color_t swarn = filled ? ui_col.strip_warn : ui_col.warn;
-	if (filled && st == RS_IDLE) {
+	if (filled && st == RS_IDLE && !mode_pill) {
 		pbg = sfg;
 		pfg = sbg;
 	}
@@ -560,7 +577,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 #endif
 	if (v->aprs_tx)
 		mw = "FM";
-	int lx = gfx_text(f, x, ty, mw, sfg);
+	int lx = mode_pill ? x - f->w : gfx_text(f, x, ty, mw, sfg);
 #if CONFIG_DUAL_WATCH
 	if (s->dual.on && !v->aprs_tx && strip_fits(f, lx, rx, TR(TOP_CHIP_DUAL, "DUAL")))
 		lx = gfx_text(f, lx + f->w, ty, TR(TOP_CHIP_DUAL, "DUAL"), swarn);
@@ -1176,7 +1193,7 @@ static void draw_place(const radio_view_t *v, const ui_state_t *s)
 		if (rw)
 			gfx_text(L->small, w - rw, L->zone_y, right, ui_col.dim);
 		gfx_text_fit(L->small, left, w - rw - L->small->w, fit, sizeof fit);
-		gfx_text(L->small, 0, L->zone_y, fit, v->vfo ? ui_col.warn : ui_col.fg);
+		gfx_text(L->small, 0, L->zone_y, fit, v->vfo ? ui_col.warn : CONFIG_UI_COLOR ? ui_col.who_place : ui_col.fg);
 	}
 
 	int y = L->channel_y;
@@ -2021,6 +2038,8 @@ static void draw_chips_dmr(const radio_view_t *v, const ui_state_t *s)
 		if (temp)
 			sb_str(&b, GLYPH_DOT);
 		sb_str(&b, k ? "CC" : "TS");
+		x = gfx_text(f, x, L->chips_y, buf, temp ? ui_col.warn : ui_col.dim);	// the label quiet, the value bright
+		sb_init(&b, buf, sizeof buf);
 		sb_u32(&b, k ? (v->dmr.active ? v->dmr.cc : v->ch.color_code) : (v->dmr.ts ? v->dmr.ts : v->ch.timeslot), 1);
 		x = gfx_text(f, x, L->chips_y, buf, temp ? ui_col.warn : ui_col.fg) + f->w;
 	}
@@ -2051,7 +2070,15 @@ static void draw_chips_dmr(const radio_view_t *v, const ui_state_t *s)
 	if ((v->dmr.hear_all || s->hear_all) && x + gfx_text_width(f, dmon) <= gfx_width())
 		x = gfx_text(f, x, L->chips_y, dmon, ui_col.warn) + f->w;	// digital monitor (FM's is "Mon")
 	if ((s->privacy || v->dmr.privacy) && x + gfx_text_width(f, priv) <= gfx_width())
-		gfx_text(f, x, L->chips_y, priv, ui_col.priv);
+		x = gfx_text(f, x, L->chips_y, priv, ui_col.priv) + f->w;
+	if (!v->vfo) {
+		// The channel's frequency at the right, where it fits: a DMR channel shows no frequency anywhere else
+		sb_init(&b, buf, sizeof buf);
+		sb_freq(&b, v->ch.rx_hz);
+		int fw = gfx_text_width(f, buf);
+		if (x + fw <= gfx_width())
+			gfx_text(f, gfx_width() - fw, L->chips_y, buf, ui_col.dim);
+	}
 }
 
 #if CONFIG_DMR_TRUNK
@@ -2110,20 +2137,59 @@ static void draw_t3_other(const radio_view_t *v, int y)
 
 // Activity on Home, DMR idle: the last call heard. Two lines where they fit (the caller, then where and when), else
 // one line where the caller's name gives way first: "Joe Smith" / "TG 91, 11s ago", or "Joe Smith  TG 91 11s ago"
+typedef struct who {
+	char call[12], name[40], place[64];
+} who_t;
+static bool who_split(const char *t, who_t *o);
+static bool who_ok(const radio_dmr_call_t *c, who_t *o);
+
+// Text in up to two colors on one line: a then b after a space, cut to fit w; returns the width used
+static int two_tone(const font_t *f, int x, int y, int w, const char *a, color_t ca, const char *b, color_t cb)
+{
+	char fit[48];
+	gfx_text_fit(f, a, w, fit, sizeof fit);
+	gfx_text(f, x, y, fit, ca);
+	int used = gfx_text_width(f, fit);
+	if (b != NULL && b[0] != '\0' && used + 3 * f->w < w) {
+		gfx_text_fit(f, b, w - used - f->w, fit, sizeof fit);
+		gfx_text(f, x + used + f->w, y, fit, cb);
+		used += f->w + gfx_text_width(f, fit);
+	}
+	return used;
+}
+
+// A place "City, State, Country" that fits w: drop the country, then the state, before cutting the city
+static void place_fit(const font_t *f, const char *place, int w, char *out, size_t cap)
+{
+	char tmp[64];
+	size_t n = strlen(place);
+	if (n >= sizeof tmp)
+		n = sizeof tmp - 1;
+	memcpy(tmp, place, n);
+	tmp[n] = '\0';
+	for (;;) {
+		if (gfx_text_width(f, tmp) <= w)
+			break;
+		char *comma = strrchr(tmp, ',');
+		if (comma == NULL)
+			break;
+		*comma = '\0';
+	}
+	gfx_text_fit(f, tmp, w, out, cap);
+}
+
 static void draw_last_heard(const radio_view_t *v, const ui_state_t *s, int y)
 {
 	const font_t *sm = ui_layout.small;
 	const radio_dmr_view_t *d = &v->dmr;
 	int w = gfx_width();
-	char who[24], where[48], fit[48];
+	char who[48], where[48], fit[48];
 	sbuf_t b;
 	if (d->last_ms == 0) {
 		gfx_text(sm, 0, y + (ui_layout.activity_h - sm->h) / 2, TR(EMPTY_NO_CALLS_HEARD, "No calls heard yet"),
 			ui_col.dim);	// centered
 		return;
 	}
-	sb_init(&b, who, sizeof who);
-	sb_caller(&b, &d->last);
 	sb_init(&b, where, sizeof where);
 	if (d->last.group) {
 		sb_str(&b, "TG ");
@@ -2133,7 +2199,34 @@ static void draw_last_heard(const radio_view_t *v, const ui_state_t *s, int y)
 	}
 	sb_chr(&b, ' ');
 	sb_age(&b, s->now_ms - d->last_ms);
-	if (ui_layout.activity_h >= 2 * sm->h) {
+	int lines = ui_layout.activity_h / sm->h;
+	who_t wo;
+	bool card = CONFIG_UI_COLOR && gfx_bpp() > 1 && lines >= 2 && who_ok(&d->last, &wo);
+	if (card) {
+		// The last caller as a small card: call and name, then the place, then where and when; a thin accent
+		// bar on the left ties the lines together
+		int x = 4;
+		int rows = lines >= 3 ? 3 : 2;
+		int top = y + (ui_layout.activity_h - rows * sm->h) / 2;
+		gfx_fill(0, top + 1, 2, rows * sm->h - 2, ui_col.who_call);
+		if (rows == 3) {
+			two_tone(sm, x, top, w - x, wo.call, ui_col.who_call, wo.name, ui_col.who_name);
+			place_fit(sm, wo.place, w - x, fit, sizeof fit);
+			gfx_text(sm, x, top + sm->h, fit, ui_col.who_place);
+			gfx_text_fit(sm, where, w - x, fit, sizeof fit);
+			gfx_text(sm, x, top + 2 * sm->h, fit, ui_col.dim);
+		} else {
+			int ww = gfx_text_width(sm, where);
+			two_tone(sm, x, top, w - x, wo.call, ui_col.who_call, wo.name, ui_col.who_name);
+			gfx_text(sm, w - ww, top + sm->h, where, ui_col.dim);
+			place_fit(sm, wo.place, w - x - ww - sm->w, fit, sizeof fit);
+			gfx_text(sm, x, top + sm->h, fit, ui_col.who_place);
+		}
+		return;
+	}
+	sb_init(&b, who, sizeof who);
+	sb_caller(&b, &d->last);
+	if (lines >= 2) {
 		gfx_text_fit(sm, who, w, fit, sizeof fit);
 		gfx_text(sm, 0, y, fit, ui_col.fg);
 		gfx_text_fit(sm, where, w, fit, sizeof fit);
@@ -2162,9 +2255,7 @@ static int call_line(const font_t *f, int y, const char *text, color_t c)
 
 // An ID database text split for the receive screen: "CALL Name.City.State.Country" (this fork's database) or
 // "CALL Name City ..." (older ones). False when the first word doesn't read as a call sign (a contact's name, say)
-typedef struct {
-	char call[12], name[40], place[64];
-} who_t;
+
 
 static bool who_split(const char *t, who_t *o)
 {
@@ -2215,6 +2306,12 @@ static bool who_split(const char *t, who_t *o)
 		k--;
 	o->place[k] = 0;
 	return true;
+}
+
+// The caller's database text as a card, when it reads as "CALL Name..." (emergency calls keep the plain layout)
+static bool who_ok(const radio_dmr_call_t *c, who_t *o)
+{
+	return c->src_info[0] != '\0' && !c->emergency && who_split(c->src_info, o);
 }
 
 // Receiving with an ID database name: the call sign large in its color, the name, then the place on as many small
@@ -3887,7 +3984,8 @@ void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l
 			x = gfx_text(f, 0, ry + pad, " ", fg);
 		if (it.num) {
 			char n[3] = { it.num, ' ', 0 };
-			x = gfx_text(f, x, ry + pad, n, focus ? fg : (gfx_bpp() == 1 ? fg : ui_col.dim));
+			// The shortcut digit in the accent color: the key to press stands out from the words
+			x = gfx_text(f, x, ry + pad, n, focus ? fg : (gfx_bpp() == 1 ? fg : CONFIG_UI_COLOR ? ui_col.who_call : ui_col.dim));
 		}
 		char val[48];
 		if (it.flags & UI_ITEM_EDIT) {
