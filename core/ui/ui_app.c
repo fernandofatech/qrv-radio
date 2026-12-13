@@ -2956,6 +2956,13 @@ static void speak_poll(bool force)
 		bool ch = view->vfo ? view->ch.rx_hz != last_hz : (view->channel_number != last_ch || view->zone_pos != last_pos);
 		bool entered = last_scr != scr;
 		last_scr = scr;
+		if (!force && ui_st.scanning) {	// a scan hops channels: say nothing until it stops on one
+			memcpy(last_zone, view->zone_name, sizeof last_zone);
+			last_ch = view->channel_number;
+			last_pos = view->zone_pos;
+			last_hz = view->ch.rx_hz;
+			return;
+		}
 		if (!(force || zone || ch || entered) || view->state != RS_IDLE)
 			return;
 		memcpy(last_zone, view->zone_name, sizeof last_zone);
