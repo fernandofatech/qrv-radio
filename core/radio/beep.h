@@ -46,6 +46,7 @@ typedef enum {
 	BEEP_SWEEP,		// speaker test (debug link only): a 4 s sweep, BEEP_SWEEP_LO_HZ to BEEP_SWEEP_HI_HZ
 	BEEP_SYSTEM_BACK,	// a trunked system found again, the radio back on it from its fallback channel
 	BEEP_BOOT,		// the power-on fanfare (the intro screen)
+	BEEP_VOICE,		// a voice prompt (voice.h): frames from the data flash, not tones
 	BEEP_COUNT
 } beep_t;
 

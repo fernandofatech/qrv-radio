@@ -8,6 +8,8 @@
 #include "hal_time.h"
 #include "board.h"
 #include "radio/radio.h"
+#include "radio/voice.h"
+#include "gfx.h"
 #include "radio/beep.h"
 #include "radio/vibe.h"
 #include "radio/mic_gain.h"
@@ -432,6 +434,61 @@ bool ui_svc_scan_skip(void)
 	radio_req_scan(RSCAN_NUISANCE);
 	return true;
 }
+
+#if CONFIG_VOICE_PROMPTS
+// The words of a text as tools/voice_pack.py splits them (the two must agree): letters and digits; a run of up to two
+// digits is one word ("12"), longer runs a digit each; a point or comma between digits is the word "ponto"
+static bool is_alnum(uint8_t c)
+{
+	return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c >= 0xC0;
+}
+
+void ui_svc_speak(const char *raw)
+{
+	if (raw == NULL || raw[0] == '\0')
+		return;
+	char text[80];
+	bool more;
+	size_t n = gfx_text_alt(raw, 0, text, sizeof text, &more);	// the first (longest) of each alternative group
+	if (n >= sizeof text)
+		n = sizeof text - 1;
+	text[n] = '\0';
+	radio_req_speak(VOICE_OP_PHRASE, voice_hash(text, n));
+	uint8_t words = 0;
+	for (size_t i = 0; i < n && words < VOICE_WORDS_MAX;) {
+		uint8_t c = (uint8_t)text[i];
+		if ((c == '.' || c == ',') && i > 0 && i + 1 < n && text[i - 1] >= '0' && text[i - 1] <= '9' &&
+		    text[i + 1] >= '0' && text[i + 1] <= '9') {
+			radio_req_speak(VOICE_OP_WORD, voice_hash("ponto", 5));
+			words++;
+			i++;
+			continue;
+		}
+		if (!is_alnum(c)) {
+			i++;
+			continue;
+		}
+		size_t j = i;
+		bool digits = c >= '0' && c <= '9';
+		while (j < n && is_alnum((uint8_t)text[j]) && ((text[j] >= '0' && text[j] <= '9') == digits))
+			j++;
+		if (digits && j - i > 2) {
+			for (size_t k = i; k < j && words < VOICE_WORDS_MAX; k++, words++)
+				radio_req_speak(VOICE_OP_WORD, voice_hash(text + k, 1));
+		} else {
+			radio_req_speak(VOICE_OP_WORD, voice_hash(text + i, j - i));
+			words++;
+		}
+		i = j;
+	}
+	radio_req_speak(VOICE_OP_SAY, 0);
+}
+#else
+void ui_svc_speak(const char *text)
+{
+	(void)text;
+}
+#endif
 
 bool ui_svc_band_scan(uint32_t lo_hz, uint32_t hi_hz, uint32_t step_hz)
 {

@@ -341,6 +341,9 @@
 #ifndef CONFIG_VIBRATE
 #define CONFIG_VIBRATE			1
 #endif
+#ifndef CONFIG_VOICE_PROMPTS
+#define CONFIG_VOICE_PROMPTS		0
+#endif
 #ifndef CONFIG_GPS
 #define CONFIG_GPS			1
 #endif

@@ -3,6 +3,7 @@
 // Beeps and alert tones (beep.h)
 #include <string.h>
 #include "radio/beep.h"
+#include "radio/voice.h"
 #include "config.h"
 
 #if CONFIG_BEEP
@@ -243,6 +244,9 @@ void beep_play_custom(const beep_seg_t *segs, uint8_t n, uint8_t level, bool sha
 void beep_service(bool shared, uint32_t now_ms)
 {
 	last_now = now_ms;
+#if CONFIG_VOICE_PROMPTS
+	voice_service();
+#endif
 	if (warm_on && (int32_t)(now_ms - warm_until) >= 0) {
 		warm_on = false;
 		if (aud != NULL && aud->speaker_warm != NULL) {
@@ -378,6 +382,15 @@ static bool tone_mix(int16_t *spk)
 		beep_gen_start(&cb_gen, segs, count, (int32_t)req_level * AMP_PER_LEVEL);
 		cb_active = true;
 	}
+#if CONFIG_VOICE_PROMPTS
+	if (cb_active && cb_pattern == BEEP_VOICE) {
+		cb_idle = 0;
+		stats.blocks++;
+		if (!voice_mix(spk, (int32_t)req_level * AMP_PER_LEVEL))
+			cb_active = false;
+		return true;
+	}
+#endif
 	if (!cb_active) {
 		if (cb_idle < 255) {
 			cb_idle++;

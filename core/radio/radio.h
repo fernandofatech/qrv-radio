@@ -694,6 +694,7 @@ void radio_req_dmr_privacy(uint8_t type, uint16_t key);
 typedef enum { RSCAN_STOP, RSCAN_ZONE, RSCAN_VFO, RSCAN_DUAL, RSCAN_CANCEL, RSCAN_NUISANCE, RSCAN_TOGGLE } radio_scan_cmd_t;
 void radio_req_scan(uint8_t cmd);		// radio_scan_cmd_t; TOGGLE: stop if scanning, else zone (or VFO in the VFO)
 void radio_req_scan_vfo(uint32_t lo_hz, uint32_t hi_hz);
+void radio_req_speak(uint8_t op, uint32_t hash);	// a voice prompt step (voice.h VOICE_OP_*)
 void radio_req_scan_dual(uint16_t pos);		// the current channel (selected) and zone position pos
 // Dual watch (CONFIG_DUAL_WATCH; docs/spec/radio-features.md 2.1): the receiver alternates between two channels, each
 // a channel of any zone or the VFO (its own settings). ref[sel] is the selected one: PTT retunes to it, transmits,
