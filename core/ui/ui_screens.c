@@ -440,7 +440,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 #endif
 	bool mode_pill = false;	// idle: the pill is the mode itself, in its color, and the mode word isn't repeated
 #if CONFIG_UI_COLOR
-	if (st == RS_IDLE && !merged && gfx_bpp() > 1 && !v->aprs_tx
+	if (st == RS_IDLE && !merged && gfx_bpp() > 1 && !v->aprs_tx && ui_theme != UI_THEME_NIGHT
 #if CONFIG_DUAL_WATCH
 	    && !s->dual.on
 #endif
@@ -2272,8 +2272,6 @@ static void draw_chips_dmr(const radio_view_t *v, const ui_state_t *s)
 		if (temp)
 			sb_str(&b, GLYPH_DOT);
 		sb_str(&b, k ? "CC" : "TS");
-		x = gfx_text(f, x, L->chips_y, buf, temp ? ui_col.warn : ui_col.dim);	// the label quiet, the value bright
-		sb_init(&b, buf, sizeof buf);
 		sb_u32(&b, k ? (v->dmr.active ? v->dmr.cc : v->ch.color_code) : (v->dmr.ts ? v->dmr.ts : v->ch.timeslot), 1);
 		x = gfx_text(f, x, L->chips_y, buf, temp ? ui_col.warn : ui_col.fg) + f->w;
 	}

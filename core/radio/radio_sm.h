@@ -469,8 +469,7 @@ typedef struct {
 	uint8_t name_count;
 	radio_name_t lookups[RADIO_LOOKUPS];	// cache of codeplug_contact_find / dmr_iddb_lookup answers ("" = none)
 	uint8_t lookup_next;
-	uint32_t info_id;		// the last caller whose whole ID database text is in info_text
-	char info_text[RADIO_INFO_LEN + 1];
+	char lookup_info[RADIO_LOOKUPS][RADIO_INFO_LEN + 1];	// lookups[i]'s whole DMR ID database text (the receive screen)
 	// A talk target chosen for now (RREQ_DMR_TARGET / _CONTACT / _CALL_BACK), on channel manual_ch
 	bool manual;
 	uint32_t manual_id;

@@ -245,7 +245,9 @@ static void measure(const char *dir)
 		}
 		uint32_t first, last;
 		if (!sound_in(0, audio_ms, &first, &last)) {
-			fail(true, "BEEP_%s makes no sound", beeps[i].name);
+			// Voice prompts play decoded speech from the data flash, which the reel doesn't load
+			if (strcmp(beeps[i].name, "VOICE") != 0)
+				fail(true, "BEEP_%s makes no sound", beeps[i].name);
 			last = 0;
 		}
 		beep_end_ms[i] = (last + 1 + SAMPLES_PER_MS - 1) / SAMPLES_PER_MS;
@@ -561,7 +563,9 @@ int main(int argc, char **argv)
 	}
 	for (int i = 0; i < BEEPS; i++)
 		// The speaker test's sweep: no radio user hears it. By name: a base commit's beep.h has no BEEP_SWEEP
-		if (!sounded[i] && strcmp(beeps[i].name, "SWEEP") != 0)
+		// The power-on fanfare plays from the intro screen, and voice prompts need a pack: neither has a scene
+		if (!sounded[i] && strcmp(beeps[i].name, "SWEEP") != 0 && strcmp(beeps[i].name, "BOOT") != 0 &&
+		    strcmp(beeps[i].name, "VOICE") != 0)
 			fail(false, "BEEP_%s has no scene (tests/host/beepReel.c)", beeps[i].name);
 
 	snprintf(path, sizeof path, "%s/reel.wav", out_dir);
