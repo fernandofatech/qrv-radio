@@ -94,7 +94,7 @@ def record(job):
     text, spoken, imbegen, voice, rate, tmp = job
     base = os.path.join(tmp, "%08x" % key(text))
     aiff, wav, pcm, imb, out = base + ".aiff", base + ".wav", base + ".pcm", base + ".imbe", base + "-d.wav"
-    subprocess.run(["say", "-v", voice, "-r", str(rate), "-o", aiff, spoken], check=True)
+    subprocess.run(["say", "-v", voice, "-r", str(rate), "-o", aiff, spoken.lstrip("-–— ") or spoken], check=True)	# a leading "-" reads as an option
     subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16@8000", "-c", "1", aiff, wav], check=True)
     w = wave.open(wav); d = w.readframes(w.getnframes()); w.close()
     # trim leading/trailing silence

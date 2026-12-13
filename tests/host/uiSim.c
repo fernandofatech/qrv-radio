@@ -208,6 +208,9 @@ static const struct { const char *name, *script; } gallery[] = {
 	{ "scan_menu", "ok 6 1" },
 	{ "scan_actions", "ok 6 1 1 ctx" },
 	{ "scan_stops", "ok 6 1 5" },
+	{ "analyzer_signal", "ok 6 up ok" },
+	{ "analyzer_tone", "ok 6 up ok 2" },
+	{ "analyzer_spectrum", "ok 6 up ok 3" },
 #if CONFIG_DUAL_WATCH
 	// Dual watch (docs/ux/dual-watch.md): A = channel 3, B = channel 5 of the zone unless the script picks another
 	{ "dual_pick", "quick 7 ctx 3" },
