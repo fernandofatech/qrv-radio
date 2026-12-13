@@ -9108,7 +9108,7 @@ static void az_draw(void)
 			sb_i32(&b, az.lvl[best]);
 		}
 		gfx_text(L->small, 2, bottom - L->small->h, buf, az.peak_hz ? ui_col.focus : ui_col.dim);
-		hint = TR(AZ_HINT_SPECTRUM, "Up Down move  OK tune");
+		hint = TR(AZ_HINT_SPECTRUM, "Up Dn  OK tune");
 	}
 	ui_draw_hint(hint, false);
 }

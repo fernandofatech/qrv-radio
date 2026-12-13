@@ -5054,8 +5054,8 @@ msgstr "Testando tons..."
 
 #: core/ui/ui_menus.c
 msgctxt "AZ_HINT_SPECTRUM"
-msgid "Up Down move  OK tune"
-msgstr ""
+msgid "Up Dn  OK tune"
+msgstr "Setas  OK sintoniza"
 
 #: core/ui/ui_menus.c
 msgctxt "LANG_VALUE_IN_USE"
