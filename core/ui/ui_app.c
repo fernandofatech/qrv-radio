@@ -2495,8 +2495,23 @@ static void battery_tick(const radio_view_t *v)
 // passing through); BACK on Home still turns it off until the next channel
 static void hear_all_tick(const radio_view_t *v)
 {
-	if (!ui_st.hear_all_default || !(ui_svc_features() & UI_FEAT_HEAR_ALL) || v->scan != 0)
+	static bool scan_sent;	// QRV: this scan already got its digital monitor
+	if (!ui_st.hear_all_default || !(ui_svc_features() & UI_FEAT_HEAR_ALL)) {
+		scan_sent = false;
 		return;
+	}
+	// QRV (paridade com o filtro DMR "Nenhum" do OpenGD77): com o monitor por padrao ligado, a varredura de zona ou
+	// de VFO ouve todo grupo, slot e color code em cada parada DMR, qualquer que seja o canal de partida. Uma vez por
+	// varredura: se a pessoa desligar no botao durante o scan, fica desligado ate a proxima
+	if (v->scan != 0) {
+		if (v->scan != 3 && !scan_sent && !v->hotspot) {
+			scan_sent = true;
+			if (!v->dmr.hear_all_latch && ui_svc_hear_all(true))
+				ui_st.hear_all = true;
+		}
+		return;
+	}
+	scan_sent = false;
 	if (v->vfo || v->hotspot || v->ch.mode != RADIO_MODE_DMR) {
 		hear_all_key = 0;	// back on a DMR channel later: on again
 		return;
