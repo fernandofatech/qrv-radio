@@ -2650,11 +2650,13 @@ static void hear_all_tick(const radio_view_t *v)
 		return;
 	}
 	scan_sent = false;
-	if (v->vfo || v->hotspot || v->ch.mode != RADIO_MODE_DMR) {
+	// QRV: no VFO tambem (o filtro None do OpenGD77 vale no VFO): a chave muda com a frequencia
+	if (v->hotspot || v->ch.mode != RADIO_MODE_DMR) {
 		hear_all_key = 0;	// back on a DMR channel later: on again
 		return;
 	}
-	uint32_t key = 0x80000000u | ((uint32_t)v->zone_index << 16) | v->channel_number;
+	uint32_t key = v->vfo ? (0x40000000u ^ (v->ch.rx_hz / 125u)) :
+			       (0x80000000u | ((uint32_t)v->zone_index << 16) | v->channel_number);
 	if (key == hear_all_key)
 		return;
 	hear_all_key = key;
