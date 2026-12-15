@@ -72,10 +72,14 @@ static const band_t bands[] = {
 	{ 136000000, 174000000, true },
 	{ 400000000, 480000000, true },
 #if CONFIG_RX_EXT
-	// Receive only past the rated bands, while the user turns it on: the AT1846S data sheet. Keep these last
-	{ 134000000, 136000000, false },
-	{ 200000000, 260000000, false },
-	{ 480000000, 520000000, false },
+	// Receive only past the rated bands, while the user turns it on. Keep these last. QRV: the ranges OpenGD77 receives
+	// on this radio (trx.c RADIO_HARDWARE_FREQUENCY_BANDS: 127-178, 190-282, 380-564 MHz), DMR included: the service
+	// channels of Sao Paulo (SAMU/CET, highways) sit at 392-397 MHz. Below 300 MHz the VHF front end, above it the UHF
+	{ 127000000, 136000000, false },
+	{ 174000000, 178000000, false },
+	{ 190000000, 282000000, false },
+	{ 380000000, 400000000, false },
+	{ 480000000, 564000000, false },
 #endif
 };
 
@@ -148,7 +152,7 @@ const board_t board = {
 	.bands = bands,
 	.band_count = sizeof(bands) / sizeof(bands[0]),
 #if CONFIG_RX_EXT
-	.rx_ext_count = 3,
+	.rx_ext_count = 5,
 	.rx_ext_on = &rx_ext_on,
 #endif
 	.power_count = sizeof(power_names) / sizeof(power_names[0]),
