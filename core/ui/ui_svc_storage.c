@@ -211,6 +211,9 @@ static __attribute__((noinline)) int32_t setting_get_radio(uint8_t id)
 		return id == UI_SET_SCAN_RESUME ? rs.scan_resume : id == UI_SET_SCAN_HOLD_S ? rs.scan_hold_s :
 			id == UI_SET_SCAN_DELAY_MS ? rs.scan_delay_ms : id == UI_SET_SCAN_PRIORITY ? rs.scan_priority :
 			id == UI_SET_BCL ? rs.bcl : id == UI_SET_ROGER ? rs.roger_beep : rs.vox_level;
+	case UI_SET_SCAN_DWELL_MS ... UI_SET_MON_TS:
+		radio_get_settings(&rs);
+		return id == UI_SET_SCAN_DWELL_MS ? rs.scan_dwell_ms : id == UI_SET_MON_CC ? rs.mon_cc : rs.mon_ts;
 #if CONFIG_SIG_TONES
 	case UI_SET_SIG_DMR ... UI_SET_SIG_DMR_LAST:
 		radio_get_settings(&rs);
@@ -462,6 +465,7 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 	case UI_SET_TALK_PERMIT:
 	case UI_SET_SCAN_TONE:
 	case UI_SET_SCAN_RESUME ... UI_SET_VOX_LEVEL:
+	case UI_SET_SCAN_DWELL_MS ... UI_SET_MON_TS:
 #if !CONFIG_SIG_TONES
 	case UI_SET_SIG_DMR ... UI_SET_SIG_STEP:	// nothing to set in this build (the menu has no row)
 #endif

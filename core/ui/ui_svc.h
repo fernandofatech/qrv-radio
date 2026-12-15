@@ -508,6 +508,8 @@ typedef enum {
 	// (radio_bcl_t), the FM roger beep, VOX sensitivity 1..10
 	UI_SET_SCAN_RESUME, UI_SET_SCAN_HOLD_S, UI_SET_SCAN_DELAY_MS, UI_SET_SCAN_PRIORITY, UI_SET_BCL, UI_SET_ROGER,
 	UI_SET_VOX_LEVEL,
+	// QRV (last, so the ids before keep their numbers): the scan dwell in ms, the monitor's CC and TS filters
+	UI_SET_SCAN_DWELL_MS, UI_SET_MON_CC, UI_SET_MON_TS,
 	UI_SET_COUNT
 } ui_setting_t;
 

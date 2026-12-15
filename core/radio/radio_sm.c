@@ -598,6 +598,15 @@ static void set_temporary(radio_sm_t *sm)
 #endif
 }
 
+// QRV: the channel's own squelch when its codeplug has one (OpenGD77: 1..21 = 0..100 % in 5 % steps), else the
+// radio's. 0 here is open, as the radio's level 0
+static uint8_t channel_squelch(const radio_sm_t *sm)
+{
+	uint8_t q = sm->view.ch.sql;
+	if (q == 0)
+		return sm->base_squelch;
+	return (uint8_t)(((q - 1u) * 5u * RADIO_SQUELCH_MAX + 50u) / 100u);
+}
 // Back to the channel's own settings. Returns whether the receiver needs retuning (bandwidth, RX tone, mode, color
 // code or timeslot changed: tune() also reconfigures the DMR call stack)
 static bool clear_temporary(radio_sm_t *sm)
@@ -615,7 +624,7 @@ static bool clear_temporary(radio_sm_t *sm)
 	sm->temp_ts = 0;
 	sm->ts_pending = 0;
 	sm->view.power = channel_power(&sm->view.ch);
-	sm->view.squelch = sm->base_squelch;
+	sm->view.squelch = channel_squelch(sm);
 	if (!sm->view.vfo) {
 		sm->view.ch.bw = sm->base_bw;
 		sm->view.ch.rx_tone = sm->base_rx_tone;
@@ -2095,7 +2104,9 @@ static void dmr_configure(radio_sm_t *sm)
 		sm->talk_private;
 	cfg.listen.hear_all = sm->view.monitor || hear_all_on(sm);
 	// Digital monitor hears everything on the frequency: any color code, either timeslot (dmr-voice.md 1)
-	cfg.listen.any_cc = cfg.listen.both_ts = cfg.listen.hear_all;
+	// QRV: unless the CC / TS filter is on (OpenGD77's, Settings > Sound > Monitor ...)
+	cfg.listen.any_cc = cfg.listen.hear_all && !sm->set.mon_cc;
+	cfg.listen.both_ts = cfg.listen.hear_all && !sm->set.mon_ts;
 	cfg.listen.groups = sm->listen;
 	cfg.listen.group_count = sm->listen_count;
 	cfg.listen.accept_bad_crc = ch->accept_bad_crc;
@@ -4916,7 +4927,8 @@ static bool scan_usable(uint16_t pos, void *ctx)
 	uint16_t n = sm->zone.channels[pos];
 	if (sm->scan_wide && (bit_get(sm->scan_seen, n) || bit_get(sm->scan_mute, n)))
 		return false;	// stopped on this round already (another zone has it too), or skipped
-	return channel_read(n, &ch) && !ch.scan_skip && scan_listens(&ch, n);
+	// QRV: the all channels scan follows All Skip, the others Zone Skip (OpenGD77)
+	return channel_read(n, &ch) && !(sm->scan_wide == 2 ? ch.all_skip : ch.scan_skip) && scan_listens(&ch, n);
 }
 
 // Dual watch (SCAN_DUAL): the receiver alternates between two channels, dual[0] and dual[1], skip flags ignored. With
@@ -5658,7 +5670,9 @@ static void scan_config(const radio_sm_t *sm, uint8_t kind, scan_cfg_t *cfg)
 	// The board's dwell (radio_sm.h), not the stored setting: a board's measured value reaches a radio whose
 	// settings were saved before it (set.scan_dwell_ms stays for the layout and the debug link view only). Dual
 	// watch keeps its own: its looks during the wait and its time back on the selected channel weren't measured
-	cfg->dwell_ms = kind == SCAN_DUAL ? RADIO_DUAL_DWELL_MS : RADIO_SCAN_DWELL_MS;
+	// QRV: the stored dwell when longer than the board's (Settings > Sound > Scan dwell; OpenGD77's step time)
+	cfg->dwell_ms = kind == SCAN_DUAL ? RADIO_DUAL_DWELL_MS :
+		sm->set.scan_dwell_ms > RADIO_SCAN_DWELL_MS ? sm->set.scan_dwell_ms : RADIO_SCAN_DWELL_MS;
 	cfg->hold_ms = (uint16_t)(sm->set.scan_hold_s * 1000u);
 	cfg->delay_ms = sm->set.scan_delay_ms;
 	cfg->resume = sm->set.scan_resume;
@@ -8698,7 +8712,7 @@ static void apply_prefs(radio_sm_t *sm, const settings_t *st)
 	if (st->squelch <= RADIO_SQUELCH_MAX && sm->base_squelch != st->squelch) {
 		sm->base_squelch = st->squelch;
 		if (!sm->temp_squelch) {
-			sm->view.squelch = st->squelch;
+			sm->view.squelch = channel_squelch(sm);
 		}
 	}
 	if (!sm->temp_power) {
@@ -8988,6 +9002,9 @@ static void clamp_settings(radio_settings_t *s)
 	if (s->beep_level > 100) {
 		s->beep_level = 100;
 	}
+	if (s->scan_dwell_ms > 5000) {
+		s->scan_dwell_ms = 5000;
+	}
 	if (s->vox_level > 10) {
 		s->vox_level = 10;
 	}
@@ -9090,6 +9107,8 @@ static void settings_to_radio(const settings_t *st, radio_settings_t *s)
 	s->scan_beep = (st->rs_flags & SETTINGS_RS_SCAN_BEEP) != 0;
 	s->key_beep = (st->rs_flags & SETTINGS_RS_KEY_BEEP) != 0;
 	s->talk_permit = (st->rs_flags & SETTINGS_RS_NO_TALK_PERMIT) == 0;
+	s->mon_cc = (st->rs_flags & SETTINGS_RS_MON_CC) != 0;
+	s->mon_ts = (st->rs_flags & SETTINGS_RS_MON_TS) != 0;
 	s->scan_resume = st->rs_scan_resume;
 	s->scan_hold_s = st->rs_scan_hold_s;
 	s->scan_delay_ms = st->rs_scan_delay_ms;
@@ -9116,7 +9135,8 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
 	st->rs_flags = (uint8_t)((s->roger_beep ? SETTINGS_RS_ROGER_BEEP : 0) | (s->tx_inhibit ? SETTINGS_RS_TX_INHIBIT : 0) |
 				 (s->scan_priority ? SETTINGS_RS_SCAN_PRIORITY : 0) |
 				 (s->scan_beep ? SETTINGS_RS_SCAN_BEEP : 0) | (s->key_beep ? SETTINGS_RS_KEY_BEEP : 0) |
-				 (s->talk_permit ? 0 : SETTINGS_RS_NO_TALK_PERMIT));
+				 (s->talk_permit ? 0 : SETTINGS_RS_NO_TALK_PERMIT) |
+				 (s->mon_cc ? SETTINGS_RS_MON_CC : 0) | (s->mon_ts ? SETTINGS_RS_MON_TS : 0));
 	st->rs_scan_resume = s->scan_resume;
 	st->rs_scan_hold_s = s->scan_hold_s;
 	st->rs_scan_delay_ms = s->scan_delay_ms;
@@ -9161,6 +9181,7 @@ static void use_settings(radio_sm_t *sm, const radio_settings_t *s, uint32_t now
 	bool inhibit_changed = s->tx_inhibit != sm->set.tx_inhibit;
 	bool reply_changed = s->reply_s != sm->set.reply_s || s->sfr_rx != sm->set.sfr_rx ||
 		s->talk_permit != sm->set.talk_permit	// the permit hold (permit_before_key)
+		|| s->mon_cc != sm->set.mon_cc || s->mon_ts != sm->set.mon_ts	// the monitor's filters
 #if CONFIG_SIG_TONES
 		|| s->sig_dmr[SIG_EV_BEGIN] != sm->set.sig_dmr[SIG_EV_BEGIN]
 #endif

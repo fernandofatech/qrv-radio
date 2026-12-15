@@ -1401,7 +1401,7 @@ static void test_zone_scan(void)
 	hw.sig[0].hz = 0;
 	run(1500);
 	CHECK(sm.view.zone_pos == 4 && sm.view.scan_phase == SCAN_PH_RESUME);
-	run(700);
+	run(RADIO_SCAN_DELAY_MS - 1300);	// QRV: 5 s delay (OpenGD77)
 	CHECK(sm.view.zone_pos != 4);
 
 	// Nuisance delete: back on Other, delete it, it is never visited again
@@ -1450,18 +1450,25 @@ static void test_zone_scan(void)
 	CHECK(sm.view.scan == SCAN_OFF);
 }
 
-// The scan's dwell is the board's (RADIO_SCAN_DWELL_MS), not the stored setting: a board's measured value reaches a
-// radio whose settings were saved before it (radio-features.md 2)
+// QRV: the scan's dwell is the stored setting (Settings > Sound > Scan dwell, OpenGD77's step time) when longer than
+// the board's (RADIO_SCAN_DWELL_MS); a shorter stored one (saved before the board measured its own) gives the board's
 static void test_scan_board_dwell(void)
 {
 	start();
-	sm.set.scan_dwell_ms = 1000;		// a stored value from before the board measured its own
+	sm.set.scan_dwell_ms = 50;		// below the board's: the board's
 	req(RREQ_SCAN, RSCAN_ZONE);
 	CHECK(sm.view.scan == SCAN_ZONE);
 	CHECK(sm.scan.cfg.dwell_ms == RADIO_SCAN_DWELL_MS);
 	uint32_t steps = sm.scan.steps;
-	run(10 * (RADIO_SCAN_DWELL_MS + 25));	// at the board's dwell: ten stops, where the stored one gives one
+	run(10 * (RADIO_SCAN_DWELL_MS + 25));
 	CHECK(sm.scan.steps - steps >= 8);
+	req(RREQ_SCAN, RSCAN_CANCEL);
+	sm.set.scan_dwell_ms = 1000;		// longer: the stored one
+	req(RREQ_SCAN, RSCAN_ZONE);
+	CHECK(sm.scan.cfg.dwell_ms == 1000);
+	steps = sm.scan.steps;
+	run(10 * (RADIO_SCAN_DWELL_MS + 25));
+	CHECK(sm.scan.steps - steps <= 2);
 	CHECK(sm.set.scan_dwell_ms == 1000);	// the setting itself is kept
 	req(RREQ_SCAN, RSCAN_CANCEL);
 	// Dual watch keeps its own dwell: the board's is for scan stops only
@@ -1717,7 +1724,7 @@ static void test_mixed_scan(void)
 	CHECK(sm.view.zone_pos == 5);
 	run(1000);
 	CHECK(sm.view.scan_phase == SCAN_PH_RESUME);
-	run(1500);
+	run(RADIO_SCAN_DELAY_MS - 500);	// QRV: 5 s delay (OpenGD77)
 	CHECK(sm.view.zone_pos != 5);
 	req(RREQ_SCAN, RSCAN_STOP);
 	hw.sig[0].hz = 0;
