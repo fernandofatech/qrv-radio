@@ -1534,7 +1534,9 @@ void radio_ysf_tx_abort(void)
 {
 	tx_released = true;
 	tx_done = true;
-	if (tx_on && tap != NULL) {
+	// The chip's route (CONFIG_YSF_AIR) keys with tx_on set too, and a board without host audio (the DM-1701) has no
+	// fm_tx_inject: calling it there jumped to address 0 at the end of every over
+	if (tx_on && tap != NULL && tap->fm_tx_inject != NULL) {
 		tap->fm_tx_inject(NULL, AUDIO_TAP_FLAT);
 	}
 	// Cleared with the pull stopped, as D-STAR's abort does. Left set, a stop in mid-transmission (radio_ysf_stop
@@ -1555,7 +1557,9 @@ void radio_ysf_tx_abort(void)
 void radio_ysf_rx_again(uint32_t now_ms)
 {
 	(void)now_ms;
-	if (tx_on && tap != NULL) {
+	// The chip's route (CONFIG_YSF_AIR) keys with tx_on set too, and a board without host audio (the DM-1701) has no
+	// fm_tx_inject: calling it there jumped to address 0 at the end of every over
+	if (tx_on && tap != NULL && tap->fm_tx_inject != NULL) {
 		tap->fm_tx_inject(NULL, AUDIO_TAP_FLAT);
 	}
 	tx_on = false;
