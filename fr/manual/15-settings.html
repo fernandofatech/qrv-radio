@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr" data-prefix="../../" data-lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paramètres | QRV Radio</title>
+<meta name="description" content="Le menu Paramètres de QRV Radio, groupe par groupe.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Paramètres | QRV Radio">
+<meta property="og:description" content="Le menu Paramètres de QRV Radio, groupe par groupe.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/manual/15-settings.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/manual/15-settings.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/manual/15-settings.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/manual/15-settings.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/manual/15-settings.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/manual/15-settings.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../fr/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../../fr/index.html">Accueil</a><a href="../../fr/instalar.html">Installateur</a><a href="../../fr/codeplug.html">Codeplug</a><a href="../../fr/manual/index.html" aria-current="page">Manuel</a><a href="../../fr/screens.html">Écrans</a><a href="../../fr/simulator.html">Simulateur</a><a href="../../fr/shortcuts.html">Raccourcis</a>
+      <details class="dd"><summary>Plus</summary><div class="ddm"><a href="../../fr/install.html">Installation manuelle</a><a href="../../fr/architecture.html">Architecture</a><a href="../../fr/compare.html">Comparaison</a><a href="../../fr/limitations.html">Limites</a><a href="../../fr/downloads.html">Téléchargements</a><a href="../../fr/videos.html">Vidéos</a><a href="../../fr/community.html">Communauté</a><a href="../../fr/reference/index.html">Référence complète (amont)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Rechercher" title="Rechercher (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Langue">Français</summary><div class="ddm"><a href="../../en/manual/15-settings.html" hreflang="en" lang="en">English</a><a href="../../pt/manual/15-settings.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/manual/15-settings.html" hreflang="es" lang="es">Español</a><a href="../../fr/manual/15-settings.html" hreflang="fr" lang="fr" aria-current="true">Français</a><a href="../../it/manual/15-settings.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/manual/15-settings.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Thème clair ou sombre" title="Thème clair ou sombre"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Rechercher">
+    <input type="search" placeholder="Chercher dans le manuel, par ex. M17, balayage, point d&#x27;accès" aria-label="Rechercher" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Entrée ouvre, les flèches déplacent, Échap ferme. Appuyez sur / n&#x27;importe où pour chercher.</p>
+  </div>
+</div>
+<div class="layout with-side">
+<aside class="side" aria-label="Chapitres"><h2><a href="index.html">Manuel</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-first-steps.html">Premiers pas</a></li><li><a href="03-keys.html">Touches et navigation</a></li><li><a href="04-home.html">L&#x27;écran d&#x27;accueil</a></li><li><a href="05-zones-channels-vfo.html">Zones, canaux et VFO</a></li><li><a href="06-fm.html">FM</a></li><li><a href="07-dmr.html">DMR</a></li><li><a href="08-m17.html">M17</a></li><li><a href="09-fusion-p25-nxdn.html">Fusion, P25 et NXDN</a></li><li><a href="10-scan.html">Balayage et double écoute</a></li><li><a href="10b-analyzer.html">Analyseur</a></li><li><a href="11-voice-prompts.html">Synthèse vocale</a></li><li><a href="12-messages-emergency.html">Messages et urgence</a></li><li><a href="13-hotspot.html">Mode point d&#x27;accès</a></li><li><a href="14-aprs-gps-satellite.html">APRS, position et satellites</a></li><li><a href="15-settings.html" aria-current="page">Paramètres</a></li><li><a href="16-programming.html">Programmation et données</a></li><li><a href="17-battery-troubleshooting.html">Batterie et dépannage</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><h1>Paramètres</h1>
+<p>Ouvrez Paramètres avec <strong>OK</strong>, <strong>7</strong>, ou <strong>*</strong>, <strong>0</strong>. Une touche numérique ouvre directement un groupe. Un réglage prend effet et est enregistré dès que vous le modifiez. Les lignes grisées ne sont pas disponibles sur cette radio ou cette version ; <strong>OK</strong> dessus indique pourquoi.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/fr/settings.png" width="300" height="240" loading="lazy" alt="settings"><figcaption>settings</figcaption></figure><figure class="shot"><img src="../../assets/screens/fr/settings_display.png" width="300" height="240" loading="lazy" alt="settings display"><figcaption>settings display</figcaption></figure><figure class="shot"><img src="../../assets/screens/fr/settings_editor.png" width="300" height="240" loading="lazy" alt="settings editor"><figcaption>settings editor</figcaption></figure></div>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Touche</th>
+<th>Groupe</th>
+<th>Principaux réglages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Son</td>
+<td>Bips clavier, volume des bips, tonalité d'autorisation, tonalité de fin d'appel, alerte TOT, batterie, tonalité de fin de balayage, tonalité d'urgence, <strong>synthèse vocale</strong>, bip de message</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Affichage</td>
+<td>Luminosité, délai du rétroéclairage, thème (sombre, clair, contraste élevé, rouge nuit), couleur de surbrillance, barre d'état pleine, <strong>langue</strong></td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Parler et écouter</td>
+<td>Gain micro, délai max TX, moniteur numérique par défaut, réduction de bruit, AGC micro, reprise, maintien, délai après signal et priorité du balayage, blocage si occupé, bip de fin, sensibilité VOX</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>Confidentialité</td>
+<td>Type de clé de confidentialité de base (8 ou 16 bits) et clé</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>Position</td>
+<td>Source de position, position fixe, position dans les appels DMR</td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>Connexions</td>
+<td>Hotspot autorisé, serveur ARS, passerelle IP</td>
+</tr>
+<tr>
+<td><strong>7</strong></td>
+<td>Économie d'énergie</td>
+<td>Extinction auto, alerte de batterie faible</td>
+</tr>
+<tr>
+<td><strong>8</strong></td>
+<td>Touches</td>
+<td>Fonctions des touches latérales (appui et appui long), durée d'appui long, Haut/Bas en Accueil</td>
+</tr>
+<tr>
+<td><strong>9</strong></td>
+<td>Verrou clavier</td>
+<td>Verrouillage auto, PTT si verrouillé</td>
+</tr>
+<tr>
+<td><strong>0</strong></td>
+<td>Ma radio</td>
+<td>ID DMR, nom de la radio, <strong>indicatif M17</strong></td>
+</tr>
+<tr>
+<td>dernier</td>
+<td>Avancé</td>
+<td>Tonalités de signalisation, ajustement de fréquence, <strong>réinit. usine</strong>, journal des plantages, à propos</td>
+</tr>
+</tbody>
+</table></div>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/fr/settings_sound.png" width="300" height="240" loading="lazy" alt="settings sound"><figcaption>settings sound</figcaption></figure><figure class="shot"><img src="../../assets/screens/fr/settings_advanced.png" width="300" height="240" loading="lazy" alt="settings advanced"><figcaption>settings advanced</figcaption></figure><figure class="shot"><img src="../../assets/screens/fr/about.png" width="300" height="240" loading="lazy" alt="about"><figcaption>about</figcaption></figure></div>
+<h2 id="réinit-usine">Réinit. usine</h2>
+<p><strong>Paramètres &gt; Avancé &gt; Réinit. usine</strong> remet tous les paramètres aux valeurs d'usine. Les canaux, les zones et les contacts restent.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/fr/factory_reset.png" width="300" height="240" loading="lazy" alt="factory reset"><figcaption>factory reset</figcaption></figure></div>
+<p>La <a href="../reference/17-settings.html">référence complète</a> du projet amont documente chaque ligne, chaque valeur et chaque valeur par défaut.</p>
+<nav class="pn"><a class="prev" href="14-aprs-gps-satellite.html">&larr; APRS, position et satellites</a><a class="next" href="16-programming.html">Programmation et données &rarr;</a></nav></article>
+</main>
+
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio est une édition personnalisée de RadioFoundry, non officielle et faite par la communauté. Elle n'est approuvée ni par Baofeng, ni par RadioFoundry, ni par aucun fabricant. Flasher un firmware peut annuler votre garantie ; vous l'utilisez à vos risques. N'émettez que là où votre licence radioamateur (ou une autre autorisation) le permet.</p>
+    <p>QRV Radio par PU2TQF et les contributeurs. Construit sur <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) par The RadioFoundry Authors. Pas de cookies, pas de pistage, pas de polices externes.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../fr/community.html">Communauté</a> · <a href="../../fr/downloads.html">Téléchargements</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

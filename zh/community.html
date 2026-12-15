@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-prefix="../" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社区 | QRV Radio</title>
+<meta name="description" content="如何向 QRV Radio 报告问题、贡献代码和翻译，以及致谢和许可证。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="社区 | QRV Radio">
+<meta property="og:description" content="如何向 QRV Radio 报告问题、贡献代码和翻译，以及致谢和许可证。">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/community.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/community.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/community.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/community.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/community.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/community.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../zh/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="菜单"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="菜单">
+      <a href="../zh/index.html">首页</a><a href="../zh/instalar.html">安装程序</a><a href="../zh/codeplug.html">码表</a><a href="../zh/manual/index.html">手册</a><a href="../zh/screens.html">画面</a><a href="../zh/simulator.html">模拟器</a><a href="../zh/shortcuts.html">快捷键</a>
+      <details class="dd"><summary>更多</summary><div class="ddm"><a href="../zh/install.html">手动安装</a><a href="../zh/architecture.html">架构</a><a href="../zh/compare.html">对比</a><a href="../zh/limitations.html">局限</a><a href="../zh/downloads.html">下载</a><a href="../zh/videos.html">视频</a><a href="../zh/community.html" aria-current="page">社区</a><a href="../zh/reference/index.html">完整参考（上游）</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="搜索" title="搜索 (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="语言">中文</summary><div class="ddm"><a href="../en/community.html" hreflang="en" lang="en">English</a><a href="../pt/community.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/community.html" hreflang="es" lang="es">Español</a><a href="../fr/community.html" hreflang="fr" lang="fr">Français</a><a href="../it/community.html" hreflang="it" lang="it">Italiano</a><a href="../zh/community.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="浅色或深色主题" title="浅色或深色主题"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="搜索">
+    <input type="search" placeholder="搜索手册，例如 M17、扫描、热点" aria-label="搜索" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">回车打开，方向键移动，Esc 关闭。在任何位置按 / 即可搜索。</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>社区</h1>
+<p>QRV Radio 是由 PU2TQF 主导的小型社区项目。每一份报告、翻译和补丁都有帮助。</p>
+<h2 id="交流">交流</h2>
+<p>加入 WhatsApp 社区 <strong>QRV World · Open Radio Lab</strong>，找到群组 <strong>📻 QRV Radio · DM-1701 Firmware</strong>：提问、上机测试、想法和版本通知。</p>
+<p><a href="https://chat.whatsapp.com/IT51wceyIJd1NWHyiN18g8">https://chat.whatsapp.com/IT51wceyIJd1NWHyiN18g8</a></p>
+<h2 id="报告问题">报告问题</h2>
+<p>在 <a href="https://github.com/fernandofatech/qrv-radio/issues">GitHub</a> 上提交 issue，并附上：</p>
+<ul>
+<li>电台型号和 QRV Radio 版本（设置 &gt; 高级 &gt; 关于）；</li>
+<li>你做了什么，你期望什么，实际发生了什么；</li>
+<li>屏幕照片，如果电台显示了崩溃日志也一并附上（设置 &gt; 高级 &gt; 崩溃日志）。</li>
+</ul>
+<p>如果 RadioFoundry 官方版本也有同样的问题，请同时向上游报告。</p>
+<h2 id="参与贡献">参与贡献</h2>
+<ul>
+<li><strong>代码。</strong> Fork 仓库，在分支上开发，运行主机测试（<code>make -C tests/host</code>），然后提交 pull request。遵守项目规则：可移植的 C 代码放在 <code>core/</code>，电台相关的细节只放在 <code>boards/</code>。</li>
+<li><strong>翻译。</strong> 屏幕文字位于 <code>core/ui/lang/&lt;language&gt;.po</code>。用任意 PO 编辑器修改，并在模拟器中检查效果（<code>UI_LANG=pt ./uiSim ...</code>）。本网站的文字在它自己的仓库中，每种语言一个文件夹。</li>
+<li><strong>语音包。</strong> 语音包是一组由固件 IMBE 通路编码的短语（<code>tools/voice_pack.py</code>）。欢迎制作新语言。</li>
+<li><strong>测试。</strong> 来自 DM-1701 以外电台的报告非常宝贵。</li>
+</ul>
+<h2 id="致谢">致谢</h2>
+<ul>
+<li><strong>RadioFoundry</strong> 和 <strong>The RadioFoundry Authors</strong>，维护者 Spencer Fowler N4NQV 和 Alan Barrow KM4BA，以及众多贡献者：本项目所基于的净室多电台固件（<a href="https://radiofoundry.org">radiofoundry.org</a>）。</li>
+<li><strong>BI4AOQ</strong>（xunyuw/RadioFoundry）：QRV Radio 所分叉的、带 Fusion 的分支。</li>
+<li><strong>pskillen</strong> 和 M17 贡献者：M17 协议栈。M17 本身是 M17 Project 的成果。</li>
+<li>pskillen 的 <strong>c2fx</strong>，M17 语音所用的定点 Codec 2 3200。Codec 2 本身是 David Rowe VK5DGR 及贡献者的成果。其许可证见子模块。</li>
+<li><strong>FreeRTOS</strong>（MIT）、<strong>TinyUSB</strong>（MIT）、<strong>STM32F4 HAL</strong>（BSD-3-Clause）、<strong>CMSIS</strong>（Apache-2.0）、<strong>newlib-nano</strong>（BSD）。</li>
+<li>字体和其他第三方部分列在仓库的 <code>LICENSES/</code> 文件夹中（MIT、BSD-2-Clause、BSD-3-Clause、ISC、Apache-2.0、OFL-1.1）。</li>
+<li>DMR ID 数据库来自 RadioID.net。</li>
+<li>QRV Radio 新增部分由 <strong>PU2TQF</strong>（Fernando）及贡献者完成。</li>
+</ul>
+<p>AMBE+2 编解码器不属于本项目。它归其所有者所有，由安装程序从你为自己电台已有的固件文件中复制。</p>
+<h2 id="许可证">许可证</h2>
+<p>QRV Radio 与 RadioFoundry 一样以 <strong>MIT 许可证</strong>发布。只要保留版权声明和许可证，你就可以使用、复制、修改和分发它，无论是否用于商业用途。第三方组件保留各自的许可证（见 <code>LICENSES/</code>）。</p>
+<p>本网站同样采用 MIT 许可。截图由固件自带的模拟器从源代码生成。</p>
+</article>
+</main>
+<nav class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="l2"><a href="#交流">交流</a></li><li class="l2"><a href="#报告问题">报告问题</a></li><li class="l2"><a href="#参与贡献">参与贡献</a></li><li class="l2"><a href="#致谢">致谢</a></li><li class="l2"><a href="#许可证">许可证</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio 是 RadioFoundry 的非官方社区定制版。它未获得宝锋、RadioFoundry 或任何厂家的认可。刷写固件可能使保修失效，使用风险自负。只在你的业余无线电执照（或其他授权）允许的范围内发射。</p>
+    <p>QRV Radio 由 PU2TQF 及贡献者制作。基于 The RadioFoundry Authors 的 <a href="https://radiofoundry.org">RadioFoundry</a>（MIT）。无 Cookie，无跟踪，无外部字体。</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../zh/community.html">社区</a> · <a href="../zh/downloads.html">下载</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

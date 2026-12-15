@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://qrv-radio.moretes.com/sitemap.xml

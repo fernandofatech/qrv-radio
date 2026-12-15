@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="it" data-prefix="../" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QRV Radio: firmware aperto multimodo per il Baofeng DM-1701</title>
+<meta name="description" content="QRV Radio è un&#x27;edizione comunitaria di RadioFoundry, libera e con licenza MIT, per il Baofeng DM-1701 e altre radio DMR economiche: M17, DMR con AES, Fusion, P25, NXDN, FM, voce guida, scansione intelligente, hotspot e APRS.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="QRV Radio: firmware aperto multimodo per il Baofeng DM-1701">
+<meta property="og:description" content="QRV Radio è un&#x27;edizione comunitaria di RadioFoundry, libera e con licenza MIT, per il Baofeng DM-1701 e altre radio DMR economiche: M17, DMR con AES, Fusion, P25, NXDN, FM, voce guida, scansione intelligente, hotspot e APRS.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/index.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/index.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/index.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/index.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/index.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/index.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../it/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../it/index.html" aria-current="page">Home</a><a href="../it/instalar.html">Installatore</a><a href="../it/codeplug.html">Codeplug</a><a href="../it/manual/index.html">Manuale</a><a href="../it/screens.html">Schermate</a><a href="../it/simulator.html">Simulatore</a><a href="../it/shortcuts.html">Scorciatoie</a>
+      <details class="dd"><summary>Altro</summary><div class="ddm"><a href="../it/install.html">Installazione manuale</a><a href="../it/architecture.html">Architettura</a><a href="../it/compare.html">Confronto</a><a href="../it/limitations.html">Limiti</a><a href="../it/downloads.html">Download</a><a href="../it/videos.html">Video</a><a href="../it/community.html">Comunità</a><a href="../it/reference/index.html">Riferimento completo (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Cerca" title="Cerca (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Lingua">Italiano</summary><div class="ddm"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../pt/index.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/index.html" hreflang="es" lang="es">Español</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../it/index.html" hreflang="it" lang="it" aria-current="true">Italiano</a><a href="../zh/index.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Cerca">
+    <input type="search" placeholder="Cerca nel manuale, es. M17, scansione, hotspot" aria-label="Cerca" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Invio apre, le frecce spostano, Esc chiude. Premi / ovunque per cercare.</p>
+  </div>
+</div>
+<div class="layout wide">
+
+<main id="main" class="content">
+<article class="prose home"><section class="hero">
+<div>
+<p class="kicker">Edizione hacked · firmware della comunità · MIT</p>
+<h1>QRV Radio</h1>
+<p>Firmware aperto multimodo per il <strong>Baofeng DM-1701</strong> (Retevis RT84) e le altre radio supportate da RadioFoundry. Un solo portatile, tutti i modi digitali aperti che l'hardware riesce a fare: <strong>M17, DMR, Fusion, P25, NXDN e FM</strong>, con un'interfaccia che ti parla.</p>
+<div class="cta">
+<a class="btn primary" href="instalar.html">Installa sulla tua radio</a>
+<a class="btn accent" href="simulator.html">Provalo nel browser</a>
+<a class="btn" href="downloads.html">Download</a>
+</div>
+<p class="small">Edizione personalizzata non ufficiale di <a href="https://radiofoundry.org">RadioFoundry</a>. Usala a tuo rischio. Per tutto ciò che trasmetti valgono le regole della tua licenza di radioamatore.</p>
+</div>
+<div class="radio"><img src="../assets/screens/it/boot.png" width="450" height="360" alt="Schermata di avvio di QRV Radio"></div>
+</section>
+<h2 id="impara-con-i-video">Impara con i video</h2>
+<p>Due video verticali narrati in inglese da PU2TQF: il corso completo e il bonus su tutti i modi e le edizioni. <a href="videos.html">Tutti i video</a></p>
+<div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center"><video controls preload="metadata" playsinline poster="../assets/video/curso-completo-en-capa.png" style="width:100%;max-width:340px;border-radius:12px"><source src="../assets/video/qrv-radio-curso-completo-en.mp4" type="video/mp4"></video><video controls preload="metadata" playsinline poster="../assets/video/bonus-modos-en-capa.png" style="width:100%;max-width:340px;border-radius:12px"><source src="../assets/video/qrv-radio-bonus-modos-en.mp4" type="video/mp4"></video></div>
+<h2 id="cosa-aggiunge-qrv-radio">Cosa aggiunge QRV Radio</h2>
+<p>QRV Radio parte da RadioFoundry, un firmware aperto scritto in clean room con un unico nucleo condiviso da molte radio, e aggiunge ciò che chiedeva chi opera con un DM-1701: voce digitale aperta, una radio che parla e una scansione che trova presto l'attività.</p>
+<ul class="features">
+<li><b>Voce e messaggi M17</b>Voce digitale aperta e senza brevetti con Codec2. Chiamate dirette, squelch CAN, destinazioni e reflector come <code>M17-BRA C</code>, messaggi di testo M17.</li>
+<li><b>DMR Tier II, completo</b>Chiamate di gruppo e private, talker alias, SMS, avviso chiamata, controllo radio, emergenza, roaming, monitor digitale, privacy di base e AES-256 sui canali con chiave.</li>
+<li><b>Fusion, P25 e NXDN</b>Modi digitali in più sulla stessa radio. Fusion (C4FM DN) verificato in aria nei due sensi attraverso un hotspot MMDVM.</li>
+<li><b>Voce guida</b>La radio legge ad alta voce menu, zone, canali e frequenze del VFO, da un pacchetto voce salvato nella flash dati da 16 MB. Ottima per operare senza guardare.</li>
+<li><b>Scheda del chiamante</b>Nominativo in grandi lettere gialle, nome, città, stato e paese dal database RadioID nella radio, ID DMR e segnale in dBm.</li>
+<li><b>Scansione di tutto</b>Questa zona, tutte le zone, tutti i canali, oppure una banda con preimpostazioni pronte (2 m, 70 cm, hotspot, satelliti, nautica, radiosonde, PMR446). Le soste recenti della scansione vengono conservate.</li>
+<li><b>Analizzatore</b>Misuratore di segnale in dBm e unità S con beep per la caccia alla volpe, ricerca toni CTCSS/DCS e vista spettro di 500 kHz attorno al VFO.</li>
+<li><b>Modo hotspot</b>La radio diventa un modem MMDVM per Pi-Star o MMDVMHost via USB: il tuo portatile è l'hotspot.</li>
+<li><b>APRS e satelliti</b>Beacon APRS e stazioni ricevute, posizione nelle chiamate DMR, previsione dei passaggi satellitari da TLE installati via USB.</li>
+<li><b>Sei lingue a schermo</b>Inglese, portoghese (Brasile), spagnolo, francese, italiano e cinese, compresi i glifi CJK per i nomi dei canali.</li>
+<li><b>Aggiornamenti sicuri</b>La via stub scrive solo i settori cambiati, li verifica con CRC e riavvia in circa 12-15 secondi, senza combinazioni di tasti.</li>
+<li><b>Servizi di rete USB</b>La radio come adattatore di rete USB con pagina di stato, KISS su TCP e altro, nelle build che li includono.</li>
+<li><b>Stesso nucleo aperto</b>Tutto RadioFoundry: modifica del codeplug sulla radio, condivisione delle zone via radio, doppio ascolto, VFO, temi, log crash e test su host.</li>
+</ul>
+<div class="shots"><figure class="shot"><img src="../assets/screens/it/home_dmr.png" width="300" height="240" loading="lazy" alt="home dmr"><figcaption>home dmr</figcaption></figure><figure class="shot"><img src="../assets/screens/it/rx_group.png" width="300" height="240" loading="lazy" alt="rx group"><figcaption>rx group</figcaption></figure><figure class="shot"><img src="../assets/screens/it/scan_menu.png" width="300" height="240" loading="lazy" alt="scan menu"><figcaption>scan menu</figcaption></figure><figure class="shot"><img src="../assets/screens/it/m17_home.png" width="300" height="240" loading="lazy" alt="m17 home"><figcaption>m17 home</figcaption></figure></div>
+<h2 id="il-confronto">Il confronto</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th></th>
+<th style="text-align:center">Baofeng originale</th>
+<th style="text-align:center">OpenGD77</th>
+<th style="text-align:center">RadioFoundry</th>
+<th style="text-align:center"><strong>QRV Radio</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Voce DMR e SMS</td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+</tr>
+<tr>
+<td>Voce M17 sul DM-1701</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="part">build opzionale</span></td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+</tr>
+<tr>
+<td>P25 e NXDN</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+</tr>
+<tr>
+<td>Voce guida nella tua lingua</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">sì, pacchetti voce</span></td>
+<td style="text-align:center"><span class="no">non ancora</span></td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+</tr>
+<tr>
+<td>Scansione di tutte le zone / tutti i canali / bande preimpostate</td>
+<td style="text-align:center"><span class="part">liste di scansione</span></td>
+<td style="text-align:center"><span class="part">zona, tutti i canali</span></td>
+<td style="text-align:center"><span class="part">zona, banda</span></td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+</tr>
+<tr>
+<td>Modo hotspot</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+<td style="text-align:center"><span class="yes">sì</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Vedi il <a href="compare.html">confronto completo</a> per dettagli e avvertenze.</p>
+<h2 id="prova-prima-di-scrivere">Prova prima di scrivere</h2>
+<p>Il <a href="simulator.html">simulatore</a> esegue nel browser il vero codice dell'interfaccia del firmware, compilato in WebAssembly. Premi i tasti, cambia la lingua, apri i menu, salta a qualsiasi schermata della <a href="screens.html">galleria</a>.</p>
+<h2 id="una-parola-di-cautela">Una parola di cautela</h2>
+<p>QRV Radio è un'<strong>edizione hacked e personalizzata</strong>, fatta da radioamatori per radioamatori. Non è una release ufficiale di RadioFoundry e non è supportata da Baofeng. Funziona bene sulle radio su cui è stata provata, ma la installi a tuo rischio: prima salva codeplug e calibrazione, e conserva il file del firmware originale. Il bootloader non viene mai cancellato, quindi una radio si può sempre recuperare. Trasmetti solo sulle frequenze e nei modi che la tua licenza consente.</p>
+</article>
+</main>
+
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio è un'edizione personalizzata di RadioFoundry, non ufficiale e fatta dalla comunità. Non è approvata da Baofeng, da RadioFoundry né da alcun produttore. Scrivere un firmware può far decadere la garanzia; lo usi a tuo rischio. Trasmetti solo dove la tua licenza di radioamatore (o altra autorizzazione) lo consente.</p>
+    <p>QRV Radio di PU2TQF e collaboratori. Basato su <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) di The RadioFoundry Authors. Niente cookie, niente tracciamento, niente font esterni.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../it/community.html">Comunità</a> · <a href="../it/downloads.html">Download</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

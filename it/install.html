@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="it" data-prefix="../" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installazione e scrittura | QRV Radio</title>
+<meta name="description" content="Come installare QRV Radio su un Baofeng DM-1701: backup, il file del firmware originale, la via stub di rfoundry e il recupero tramite il bootloader DFU.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Installazione e scrittura | QRV Radio">
+<meta property="og:description" content="Come installare QRV Radio su un Baofeng DM-1701: backup, il file del firmware originale, la via stub di rfoundry e il recupero tramite il bootloader DFU.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/install.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/install.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/install.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/install.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/install.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/install.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../it/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../it/index.html">Home</a><a href="../it/instalar.html">Installatore</a><a href="../it/codeplug.html">Codeplug</a><a href="../it/manual/index.html">Manuale</a><a href="../it/screens.html">Schermate</a><a href="../it/simulator.html">Simulatore</a><a href="../it/shortcuts.html">Scorciatoie</a>
+      <details class="dd"><summary>Altro</summary><div class="ddm"><a href="../it/install.html" aria-current="page">Installazione manuale</a><a href="../it/architecture.html">Architettura</a><a href="../it/compare.html">Confronto</a><a href="../it/limitations.html">Limiti</a><a href="../it/downloads.html">Download</a><a href="../it/videos.html">Video</a><a href="../it/community.html">Comunità</a><a href="../it/reference/index.html">Riferimento completo (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Cerca" title="Cerca (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Lingua">Italiano</summary><div class="ddm"><a href="../en/install.html" hreflang="en" lang="en">English</a><a href="../pt/install.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/install.html" hreflang="es" lang="es">Español</a><a href="../fr/install.html" hreflang="fr" lang="fr">Français</a><a href="../it/install.html" hreflang="it" lang="it" aria-current="true">Italiano</a><a href="../zh/install.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Cerca">
+    <input type="search" placeholder="Cerca nel manuale, es. M17, scansione, hotspot" aria-label="Cerca" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Invio apre, le frecce spostano, Esc chiude. Premi / ovunque per cercare.</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>Installazione e scrittura</h1>
+<blockquote>
+<p><strong>Leggi prima questo.</strong> QRV Radio è un firmware non ufficiale. Installarlo è sicuro se segui i passaggi, e il bootloader della radio non viene mai cancellato, quindi puoi sempre tornare indietro. Resta comunque a tuo rischio. Fai prima i backup, e non ripristinare mai la calibrazione di una radio su un'altra.</p>
+</blockquote>
+<h2 id="cosa-serve">Cosa serve</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un Baofeng DM-1701 o Retevis RT84</td>
+<td>Vanno bene anche le altre radio RadioFoundry; questa pagina usa i valori del DM-1701</td>
+</tr>
+<tr>
+<td>Il cavo USB di programmazione della radio</td>
+<td>Quello fornito con la radio</td>
+</tr>
+<tr>
+<td>Un computer con Windows, macOS o Linux</td>
+<td>Python 3.9 o successivo per la via da riga di comando</td>
+</tr>
+<tr>
+<td>Il file del firmware originale</td>
+<td>Baofeng <code>DM-1701(CSV)-V02.06.bin</code> (oppure noCSV V02.06, o Radioddity da V02.01 a V02.03). Fornisce la chiave del bootloader e il codec vocale AMBE+2</td>
+</tr>
+<tr>
+<td>Un'immagine QRV Radio</td>
+<td><code>qrv-dm1701-*.bin</code> dai <a href="downloads.html">Download</a>, oppure una tua build</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Perché il file originale?</strong> Come RadioFoundry, QRV Radio viene distribuito senza il codec proprietario AMBE+2 usato dalla voce DMR. L'installatore copia il codec dal tuo file del firmware originale e lo scrive accanto al firmware. M17 (Codec2), FM e le altre parti aperte non richiedono nulla in più.</p>
+<h2 id="passo-1-salva-tutto">Passo 1: salva tutto</h2>
+<ol>
+<li><strong>Codeplug.</strong> Leggilo e salvalo con il programma che usi ora (Baofeng CPS, qdmr o il CPS di OpenGD77). QRV Radio usa un formato di codeplug diverso.</li>
+<li><strong>Calibrazione e flash dati.</strong> Il DM-1701 conserva la calibrazione di fabbrica nella flash SPI da 16 MB. Salva un'immagine completa prima della prima installazione, per esempio con l'attività <strong>Back Up</strong> dell'<a href="instalar.html">installatore dal browser</a>, oppure con il CPS di OpenGD77 se la radio ha OpenGD77.</li>
+<li>Etichetta ogni backup con il <strong>numero di serie della radio</strong>. Due radio dello stesso modello hanno calibrazioni diverse. <strong>Non ripristinare mai la calibrazione di una radio su un'altra.</strong></li>
+</ol>
+<h2 id="passo-2-procurati-gli-strumenti">Passo 2: procurati gli strumenti</h2>
+<p>Lo strumento da riga di comando <code>rfoundry</code> si trova nel repository del firmware, in <code>tools/rfoundry</code> (il suo README riporta tutte le opzioni). Eseguilo da un checkout:</p>
+<pre><code>git clone https://github.com/fernandofatech/qrv-radio.git
+cd qrv-radio/tools/rfoundry
+python3 -m pip install --user pyusb libusb-package pyserial certifi
+python3 -m rfoundry --help
+</code></pre>
+<p>Su Windows, installa una volta con Zadig il driver WinUSB per il dispositivo bootloader &quot;Digital Radio in USB mode&quot; (0483:DF11). Su Linux, rfoundry stampa la regola udev di cui ha bisogno; aggiungi il tuo utente al gruppo <code>dialout</code> per la porta seriale. Su macOS non serve nulla in più.</p>
+<h2 id="passo-3a-prima-installazione-radio-con-firmware-originale-o-opengd77">Passo 3a: prima installazione (radio con firmware originale o OpenGD77)</h2>
+<p>La prima installazione passa dal bootloader:</p>
+<ol>
+<li>Spegni la radio e collega il cavo.</li>
+<li>Tieni premuti <strong>PTT</strong> e <strong>SK1</strong> (il tasto laterale sopra il PTT) e accendi la radio con la manopola del volume. Lo schermo resta spento: quello è il bootloader.</li>
+<li>Rilascia i tasti ed esegui:</li>
+</ol>
+<pre><code>python -m rfoundry flash qrv-dm1701.bin --board dm1701 --stock &quot;DM-1701(CSV)-V02.06.bin&quot;
+</code></pre>
+<p>rfoundry verifica i file con SHA-256, mostra un piano dei settori che cancellerà e scriverà (aggiungi <code>--dry-run</code> per vedere solo il piano), chiede ancora una conferma e scrive. La radio si riavvia in QRV Radio.</p>
+<h2 id="passo-3b-aggiornamenti-radio-già-con-qrv-radio-o-radiofoundry">Passo 3b: aggiornamenti (radio già con QRV Radio o RadioFoundry)</h2>
+<p>Non serve nessuna combinazione di tasti. Con la radio accesa e collegata:</p>
+<pre><code>python -m rfoundry flash qrv-dm1701.bin --board dm1701 --route stub
+</code></pre>
+<p>La via stub invia un piccolo programma di scrittura nella RAM della radio, scrive solo i settori cambiati, li verifica con CRC e riavvia. Un aggiornamento tipico richiede circa <strong>12-15 secondi</strong>. Il codec già presente nella radio viene mantenuto. Se il trasferimento si interrompe, la radio si avvia da sola in modo scrittura: basta rilanciare lo stesso comando, oppure usare il bootloader come al passo 3a.</p>
+<h2 id="linstallatore-web">L'installatore web</h2>
+<p>L'<a href="instalar.html">installatore dal browser</a> (Chrome, Edge o Opera) è il modo più semplice: fa il <strong>backup</strong>, scrive qualsiasi edizione di <strong>QRV Radio</strong> di questa release, scrive i <strong>messaggi vocali</strong> e permette di <strong>tornare all'originale</strong>. La riga di comando qui sopra resta valida per chi la preferisce o per build propri.</p>
+<h2 id="dopo-linstallazione">Dopo l'installazione</h2>
+<ul>
+<li>Parte l'animazione di avvio, poi la Home. Imposta la lingua in <strong>Impostazioni &gt; Schermo &gt; Lingua/Language</strong>.</li>
+<li>Carica un codeplug: il Codeplug Editor di RadioFoundry, qdmr o gli strumenti YAML del repository.</li>
+<li>Imposta il tuo ID DMR e il tuo <strong>nominativo M17</strong> in <strong>Impostazioni &gt; Mia radio</strong> (tasto 0).</li>
+<li>Facoltativo: scrivi il pacchetto voce e il database degli ID DMR nella flash dati (vedi <a href="manual/11-voice-prompts.html">Voce guida</a> e <a href="manual/16-programming.html">Programmazione</a>).</li>
+</ul>
+<h2 id="recupero">Recupero</h2>
+<p>Il bootloader si trova in settori della flash che nessuna installazione cancella mai. Qualunque cosa succeda, questo funziona sempre:</p>
+<ol>
+<li>Spegni la radio. Tieni premuti <strong>PTT + SK1</strong> e accendila. Schermo spento = bootloader.</li>
+<li>Scrivi un'immagine sicuramente buona: una release QRV Radio precedente, una release RadioFoundry upstream o il firmware originale.</li>
+</ol>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Problema</th>
+<th>Soluzione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Impostazioni tutte sballate (schermo, suono, tasti)</td>
+<td><strong>OK</strong>, <strong>7</strong>, Avanzate, <strong>Ripristino fabbrica</strong>. Si azzerano solo le impostazioni; canali, zone e contatti restano</td>
+</tr>
+<tr>
+<td>Codeplug rovinato</td>
+<td>Riscrivi il backup del codeplug via cavo</td>
+</tr>
+<tr>
+<td>Il DMR mostra le chiamate ma non c'è audio (&quot;Niente codec: voce off&quot;)</td>
+<td>Riscrivi con <code>--stock</code> in modo che il codec venga scritto</td>
+</tr>
+<tr>
+<td>La radio resta spenta dopo la scrittura</td>
+<td>Entra nel bootloader e riscrivi</td>
+</tr>
+<tr>
+<td>Scritture rifiutate dopo aver lasciato OpenGD77 (&quot;prepare sector&quot;)</td>
+<td>La regione delle impostazioni è marcata come estranea: esegui <code>tools/rfoundry_debug.py storage claim --out DIR</code> (DIR fuori da qualsiasi repository git), che ne salva una copia e la libera</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tornare-al-firmware-originale">Tornare al firmware originale</h2>
+<p>Entra nel bootloader e scrivi il file del costruttore (<code>DM-1701(CSV)-V02.06.bin</code>) con lo strumento di aggiornamento Baofeng o con <strong>Restore</strong> dell'installatore web. Poi riscrivi il tuo codeplug originale con il CPS Baofeng: il firmware originale non sa leggere il codeplug di QRV Radio.</p>
+</article>
+</main>
+<nav class="toc" aria-label="In questa pagina"><h2>In questa pagina</h2><ul><li class="l2"><a href="#cosa-serve">Cosa serve</a></li><li class="l2"><a href="#passo-1-salva-tutto">Passo 1: salva tutto</a></li><li class="l2"><a href="#passo-2-procurati-gli-strumenti">Passo 2: procurati gli strumenti</a></li><li class="l2"><a href="#passo-3a-prima-installazione-radio-con-firmware-originale-o-opengd77">Passo 3a: prima installazione (radio con firmware originale o OpenGD77)</a></li><li class="l2"><a href="#passo-3b-aggiornamenti-radio-già-con-qrv-radio-o-radiofoundry">Passo 3b: aggiornamenti (radio già con QRV Radio o RadioFoundry)</a></li><li class="l2"><a href="#linstallatore-web">L&#x27;installatore web</a></li><li class="l2"><a href="#dopo-linstallazione">Dopo l&#x27;installazione</a></li><li class="l2"><a href="#recupero">Recupero</a></li><li class="l2"><a href="#tornare-al-firmware-originale">Tornare al firmware originale</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio è un'edizione personalizzata di RadioFoundry, non ufficiale e fatta dalla comunità. Non è approvata da Baofeng, da RadioFoundry né da alcun produttore. Scrivere un firmware può far decadere la garanzia; lo usi a tuo rischio. Trasmetti solo dove la tua licenza di radioamatore (o altra autorizzazione) lo consente.</p>
+    <p>QRV Radio di PU2TQF e collaboratori. Basato su <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) di The RadioFoundry Authors. Niente cookie, niente tracciamento, niente font esterni.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../it/community.html">Comunità</a> · <a href="../it/downloads.html">Download</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

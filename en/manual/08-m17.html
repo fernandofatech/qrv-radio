@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-prefix="../../" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M17 | QRV Radio</title>
+<meta name="description" content="M17 on the DM-1701 with QRV Radio: callsign, VFO, CAN, CAN squelch, destinations, reflectors, messages and hotspots.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="M17 | QRV Radio">
+<meta property="og:description" content="M17 on the DM-1701 with QRV Radio: callsign, VFO, CAN, CAN squelch, destinations, reflectors, messages and hotspots.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/manual/08-m17.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/manual/08-m17.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/manual/08-m17.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/manual/08-m17.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/manual/08-m17.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/manual/08-m17.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../en/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../../en/index.html">Home</a><a href="../../en/instalar.html">Installer</a><a href="../../en/codeplug.html">Codeplug</a><a href="../../en/manual/index.html" aria-current="page">Manual</a><a href="../../en/screens.html">Screens</a><a href="../../en/simulator.html">Simulator</a><a href="../../en/shortcuts.html">Shortcuts</a>
+      <details class="dd"><summary>More</summary><div class="ddm"><a href="../../en/install.html">Manual install</a><a href="../../en/architecture.html">Architecture</a><a href="../../en/compare.html">Comparison</a><a href="../../en/limitations.html">Limitations</a><a href="../../en/downloads.html">Downloads</a><a href="../../en/videos.html">Videos</a><a href="../../en/community.html">Community</a><a href="../../en/reference/index.html">Full reference (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Search" title="Search (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Language">English</summary><div class="ddm"><a href="../../en/manual/08-m17.html" hreflang="en" lang="en" aria-current="true">English</a><a href="../../pt/manual/08-m17.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/manual/08-m17.html" hreflang="es" lang="es">Español</a><a href="../../fr/manual/08-m17.html" hreflang="fr" lang="fr">Français</a><a href="../../it/manual/08-m17.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/manual/08-m17.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Light or dark theme" title="Light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Search">
+    <input type="search" placeholder="Search the manual, e.g. M17, scan, hotspot" aria-label="Search" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter opens, arrows move, Esc closes. Press / anywhere to search.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Chapters"><h2><a href="index.html">Manual</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-first-steps.html">First steps</a></li><li><a href="03-keys.html">Keys and navigation</a></li><li><a href="04-home.html">The Home screen</a></li><li><a href="05-zones-channels-vfo.html">Zones, channels and the VFO</a></li><li><a href="06-fm.html">FM</a></li><li><a href="07-dmr.html">DMR</a></li><li><a href="08-m17.html" aria-current="page">M17</a></li><li><a href="09-fusion-p25-nxdn.html">Fusion, P25 and NXDN</a></li><li><a href="10-scan.html">Scan and dual watch</a></li><li><a href="10b-analyzer.html">Analyzer</a></li><li><a href="11-voice-prompts.html">Voice prompts</a></li><li><a href="12-messages-emergency.html">Messages and emergency</a></li><li><a href="13-hotspot.html">Hotspot mode</a></li><li><a href="14-aprs-gps-satellite.html">APRS, position and satellites</a></li><li><a href="15-settings.html">Settings</a></li><li><a href="16-programming.html">Programming and data</a></li><li><a href="17-battery-troubleshooting.html">Battery and troubleshooting</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><h1>M17</h1>
+<p>M17 is an open, patent-free digital voice mode built on the Codec 2 codec. With QRV Radio the DM-1701 talks M17 directly with other M17 radios and through M17 hotspots and reflectors.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/en/m17_home.png" width="300" height="240" loading="lazy" alt="m17 home"><figcaption>m17 home</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/m17_rx.png" width="300" height="240" loading="lazy" alt="m17 rx"><figcaption>m17 rx</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/m17_vfo_quick.png" width="300" height="240" loading="lazy" alt="m17 vfo quick"><figcaption>m17 vfo quick</figcaption></figure></div>
+<h2 id="set-your-callsign">Set your callsign</h2>
+<p>M17 uses your callsign, not a number. <strong>OK</strong>, <strong>7</strong>, <strong>0</strong> (My radio), <strong>M17 callsign</strong>. Up to 9 characters. Left empty, the radio uses the first word of the radio name (for example PU2TQF). Without either, <strong>PTT</strong> is refused with &quot;M17: set your callsign&quot;.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/en/m17_callsign.png" width="300" height="240" loading="lazy" alt="m17 callsign"><figcaption>m17 callsign</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/m17_tx_denied.png" width="300" height="240" loading="lazy" alt="m17 tx denied"><figcaption>m17 tx denied</figcaption></figure></div>
+<h2 id="enter-m17-in-the-vfo">Enter M17 in the VFO</h2>
+<ol>
+<li><strong>OK</strong>, <strong>4</strong> (Zones), select <strong>VFO</strong>, <strong>OK</strong>.</li>
+<li>Type the frequency.</li>
+<li><strong>*</strong>, then <strong>4</strong> (Mode) until <strong>M17</strong>. The badge at the top turns violet and reads M17.</li>
+</ol>
+<p>In the same quick settings: <strong>2</strong> CAN, <strong>3</strong> CAN squelch, <strong>8</strong> Talk to.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/en/m17_vfo_can.png" width="300" height="240" loading="lazy" alt="m17 vfo can"><figcaption>m17 vfo can</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/m17_vfo_can_squelch.png" width="300" height="240" loading="lazy" alt="m17 vfo can squelch"><figcaption>m17 vfo can squelch</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/m17_talk_to.png" width="300" height="240" loading="lazy" alt="m17 talk to"><figcaption>m17 talk to</figcaption></figure></div>
+<h2 id="can">CAN</h2>
+<p>The CAN (Channel Access Number, 0 to 15) is M17's &quot;color code&quot;. Both sides must use the same CAN. With <strong>CAN squelch</strong> on, the radio opens only for its own CAN. Default 0.</p>
+<h2 id="talk-to-destinations-and-reflectors">Talk to: destinations and reflectors</h2>
+<p>Empty means everyone (broadcast). For a reflector, use its name and module, for example <code>M17-BRA C</code>. Stored M17 contacts are listed in Contacts.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/en/m17_contacts.png" width="300" height="240" loading="lazy" alt="m17 contacts"><figcaption>m17 contacts</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/m17_channel_destination.png" width="300" height="240" loading="lazy" alt="m17 channel destination"><figcaption>m17 channel destination</figcaption></figure></div>
+<h2 id="receiving">Receiving</h2>
+<p>The receive screen shows the caller's callsign, the destination, the CAN, and extra data such as &quot;via&quot; a gateway. Calls on another CAN or encrypted calls are flagged.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/en/m17_rx_via.png" width="300" height="240" loading="lazy" alt="m17 rx via"><figcaption>m17 rx via</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/m17_rx_other_can.png" width="300" height="240" loading="lazy" alt="m17 rx other can"><figcaption>m17 rx other can</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/m17_rx_encrypted.png" width="300" height="240" loading="lazy" alt="m17 rx encrypted"><figcaption>m17 rx encrypted</figcaption></figure></div>
+<h2 id="messages">Messages</h2>
+<p>M17 text messages are received in Messages and can be answered from the radio.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/en/m17_message_view.png" width="300" height="240" loading="lazy" alt="m17 message view"><figcaption>m17 message view</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/m17_message_reply.png" width="300" height="240" loading="lazy" alt="m17 message reply"><figcaption>m17 message reply</figcaption></figure></div>
+<h2 id="hotspots">Hotspots</h2>
+<p>Set the hotspot (for example a Pi-Star or WPSD box with M17 enabled) to M17 mode, point the radio at its frequency, CAN 0, and talk.</p>
+<h2 id="battery">Battery</h2>
+<p>To encode and decode voice in real time, the M17 build raises the processor to 144 MHz only while M17 voice runs; the rest of the time it stays at 72 MHz, like the build without M17 (variable clock, since v26.12.14).</p>
+<nav class="pn"><a class="prev" href="07-dmr.html">&larr; DMR</a><a class="next" href="09-fusion-p25-nxdn.html">Fusion, P25 and NXDN &rarr;</a></nav></article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#set-your-callsign">Set your callsign</a></li><li class="l2"><a href="#enter-m17-in-the-vfo">Enter M17 in the VFO</a></li><li class="l2"><a href="#can">CAN</a></li><li class="l2"><a href="#talk-to-destinations-and-reflectors">Talk to: destinations and reflectors</a></li><li class="l2"><a href="#receiving">Receiving</a></li><li class="l2"><a href="#messages">Messages</a></li><li class="l2"><a href="#hotspots">Hotspots</a></li><li class="l2"><a href="#battery">Battery</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio is an unofficial, community-made custom edition of RadioFoundry. It is not endorsed by Baofeng, RadioFoundry or any manufacturer. Flashing firmware can void your warranty; you use it at your own risk. Transmit only where your amateur radio license (or other authorization) allows it.</p>
+    <p>QRV Radio by PU2TQF and contributors. Built on <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) by The RadioFoundry Authors. No cookies, no tracking, no external fonts.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../en/community.html">Community</a> · <a href="../../en/downloads.html">Downloads</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

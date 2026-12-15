@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es" data-prefix="../" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atajos y consejos | QRV Radio</title>
+<meta name="description" content="Teclas de QRV Radio, pulsaciones largas y el árbol completo de menús en la Baofeng DM-1701.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Atajos y consejos | QRV Radio">
+<meta property="og:description" content="Teclas de QRV Radio, pulsaciones largas y el árbol completo de menús en la Baofeng DM-1701.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/shortcuts.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/shortcuts.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/shortcuts.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/shortcuts.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/shortcuts.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/shortcuts.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../es/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menú"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menú">
+      <a href="../es/index.html">Inicio</a><a href="../es/instalar.html">Instalador</a><a href="../es/codeplug.html">Codeplug</a><a href="../es/manual/index.html">Manual</a><a href="../es/screens.html">Pantallas</a><a href="../es/simulator.html">Simulador</a><a href="../es/shortcuts.html" aria-current="page">Atajos</a>
+      <details class="dd"><summary>Más</summary><div class="ddm"><a href="../es/install.html">Instalación manual</a><a href="../es/architecture.html">Arquitectura</a><a href="../es/compare.html">Comparación</a><a href="../es/limitations.html">Limitaciones</a><a href="../es/downloads.html">Descargas</a><a href="../es/videos.html">Videos</a><a href="../es/community.html">Comunidad</a><a href="../es/reference/index.html">Referencia completa (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Buscar" title="Buscar (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Idioma">Español</summary><div class="ddm"><a href="../en/shortcuts.html" hreflang="en" lang="en">English</a><a href="../pt/shortcuts.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/shortcuts.html" hreflang="es" lang="es" aria-current="true">Español</a><a href="../fr/shortcuts.html" hreflang="fr" lang="fr">Français</a><a href="../it/shortcuts.html" hreflang="it" lang="it">Italiano</a><a href="../zh/shortcuts.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema claro u oscuro" title="Tema claro u oscuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar">
+    <input type="search" placeholder="Busca en el manual, p. ej. M17, escaneo, hotspot" aria-label="Buscar" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter abre, las flechas mueven, Esc cierra. Pulsa / en cualquier parte para buscar.</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>Atajos y consejos</h1>
+<h2 id="las-teclas-de-la-dm-1701">Las teclas de la DM-1701</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Tecla</th>
+<th>Pulsar</th>
+<th>Mantener</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OK</strong> (verde, Menú)</td>
+<td>Inicio: abre el menú. Listas: abre o elige</td>
+<td>Guardar o dejar fijo (por ejemplo &quot;Guardado en canal&quot;)</td>
+</tr>
+<tr>
+<td><strong>Atrás</strong> (roja)</td>
+<td>Retrocede un nivel. Inicio: deshace un cambio temporal</td>
+<td>Vuelve a Inicio desde cualquier parte</td>
+</tr>
+<tr>
+<td><strong>Arriba / Abajo</strong></td>
+<td>Canal siguiente o anterior (VFO: un paso de frecuencia). En listas: mueve</td>
+<td>Repite</td>
+</tr>
+<tr>
+<td><strong>*</strong></td>
+<td>Ajustes rápidos de lo que estás haciendo</td>
+<td>Bloquea o desbloquea las teclas</td>
+</tr>
+<tr>
+<td><strong>#</strong></td>
+<td>Acciones del elemento seleccionado. Inicio: acciones sobre el último en llamar. Durante un escaneo: acciones del escaneo</td>
+<td>Selector de destino (DMR)</td>
+</tr>
+<tr>
+<td><strong>0 a 9</strong></td>
+<td>Inicio: Buscar (número de canal, frecuencia, nombre, ID). Listas: elige fila o filtra por letras</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>P1 / P2</strong></td>
+<td>Zona anterior / zona siguiente</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>SK1</strong> (encima del PTT)</td>
+<td>Monitor: en FM abre el squelch mientras la mantienes; en DMR activa o desactiva el monitor digital (todos los grupos)</td>
+<td>Con PTT al encender: bootloader</td>
+</tr>
+<tr>
+<td><strong>SK2</strong> (debajo del PTT)</td>
+<td>Cambia entre A y B en doble escucha</td>
+<td>Activa o desactiva la doble escucha</td>
+</tr>
+<tr>
+<td><strong>SK3</strong> (la más baja)</td>
+<td>Siguiente nivel de potencia (100 mW, 500 mW, 1 W, 2,5 W, 5 W)</td>
+<td>1,5 s: emergencia</td>
+</tr>
+<tr>
+<td><strong>PTT</strong></td>
+<td>Hablar. Durante un escaneo: se detiene y hablas donde paró el escaneo</td>
+<td></td>
+</tr>
+<tr>
+<td>Perilla de canales</td>
+<td>Canal siguiente o anterior; en listas, la fila siguiente</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="diez-atajos-que-vale-la-pena-aprender">Diez atajos que vale la pena aprender</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Quiero</th>
+<th>Pulso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Abrir Herramientas</td>
+<td><strong>OK</strong>, <strong>6</strong></td>
+</tr>
+<tr>
+<td>Escanear esta zona</td>
+<td><strong>OK</strong>, <strong>6</strong>, <strong>1</strong>, <strong>1</strong> (menú Escanear, Esta zona). Para con <strong>Atrás</strong></td>
+</tr>
+<tr>
+<td>Escanear todas las zonas o todos los canales</td>
+<td><strong>OK</strong>, <strong>6</strong>, <strong>1</strong>, luego <strong>2</strong> (Todas las zonas) o <strong>3</strong> (Todos los canales)</td>
+</tr>
+<tr>
+<td>Escanear una banda predefinida</td>
+<td><strong>OK</strong>, <strong>6</strong>, <strong>1</strong>, <strong>4</strong> (Una banda, VFO), o Herramientas &gt; Bandas</td>
+</tr>
+<tr>
+<td>Ver dónde paró el escaneo hace poco</td>
+<td><strong>OK</strong>, <strong>6</strong>, <strong>1</strong>, <strong>5</strong> (Paradas recientes)</td>
+</tr>
+<tr>
+<td>Quedarme en el canal que encontró el escaneo</td>
+<td><strong>#</strong>, <strong>2</strong> (Quedarse aquí), o simplemente <strong>PTT</strong></td>
+</tr>
+<tr>
+<td>Saltar un canal molesto durante el escaneo</td>
+<td><strong>#</strong>, <strong>1</strong></td>
+</tr>
+<tr>
+<td>Escuchar todos los grupos en un canal DMR</td>
+<td>Mantén <strong>SK1</strong>, o <strong>*</strong>, <strong>5</strong> para dejarlo activo</td>
+</tr>
+<tr>
+<td>Responder al último en llamar</td>
+<td><strong>PTT</strong> mientras se ve la tarjeta del llamante, o <strong>#</strong> en Inicio</td>
+</tr>
+<tr>
+<td>Activar o desactivar los avisos de voz</td>
+<td><strong>OK</strong>, <strong>7</strong>, <strong>1</strong> (Sonido), Avisos de voz</td>
+</tr>
+<tr>
+<td>Encontrar el tono CTCSS o DCS de un repetidor</td>
+<td><strong>OK</strong>, <strong>6</strong>, <strong>Arriba</strong> (Analizador), <strong>2</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="consejos">Consejos</h2>
+<ul>
+<li>Un punto antes de un valor en Inicio indica que se cambió por ahora y no está guardado en el canal. Mantén <strong>OK</strong> para conservarlo.</li>
+<li>El número amarillo junto a cada fila del menú es la tecla que la abre directamente.</li>
+<li>Teclear dígitos en Inicio busca un canal, una frecuencia (&quot;438250&quot; sintoniza el VFO en 438.250), un contacto o un ajuste por nombre.</li>
+<li>Mantén <strong>Atrás</strong> para volver a Inicio desde cualquier profundidad.</li>
+<li>En las listas largas, las teclas numéricas filtran por letras como el teclado de un teléfono (2 = ABC, 3 = DEF...).</li>
+</ul>
+<h2 id="mapa-de-menús">Mapa de menús</h2>
+<pre><code>Inicio
+|-- *  Ajustes rápidos
+|      Canal DMR: 1 Potencia  2 Timeslot  3 Código de color  4 Copiar a VFO  5 Monitor digital
+|                 6 Privacidad  7 Doble escucha  8 Hablar a  9 Brillo
+|      FM: squelch y tonos; VFO M17: 2 CAN  3 Squelch CAN  4 Modo  8 Hablar a
+|-- #  Acciones sobre el último en llamar (responder, llamada privada, alerta, prueba de radio, guardar contacto)
+|-- mantener #  Selector de destino
+|-- 0-9  Buscar
+'-- OK  Menú
+    |-- 1 Contactos       grupos y contactos privados, búsqueda por nombre o número
+    |-- 2 Mensajes        mensajes de texto DMR y M17
+    |-- 3 Recientes       últimas llamadas escuchadas, responder desde aquí
+    |-- 4 Zonas           elegir una zona, o el VFO; editar, compartir, agregar, borrar zonas
+    |-- 5 Canales         canales de la zona; editar un canal (modo, frecuencias, potencia, tonos, contacto)
+    |-- 6 Herramientas
+    |   |-- 1 Escanear    1 Esta zona  2 Todas las zonas  3 Todos los canales  4 Una banda (VFO)  5 Paradas recientes
+    |   |-- 2 Posición    GPS o posición fija, localizador de cuadrícula
+    |   |-- 3 Hotspot     modo módem MMDVM por USB
+    |   |-- 4 Red USB     adaptador serie o de red
+    |   |-- 5 Repetidor de 1 frec
+    |   |-- 6 Roaming
+    |   |-- 7 Diagnóstico
+    |   |-- Satélite, APRS, Zonas/Can recibidos, Bandas
+    |   '-- Analizador    1 Señal (medidor S, pitido de cacería del zorro)  2 Búsqueda de tono  3 Espectro
+    '-- 7 Ajustes
+        |-- 1 Sonido      tonos de tecla, volumen de tonos, fin de llamada, avisos de voz, tono de mensaje
+        |-- 2 Pantalla    brillo, luz de fondo, tema, color resaltado, idioma
+        |-- 3 Hablar y escuchar  ganancia mic, tiempo límite TX, monitor digital, reducción de ruido,
+        |                        reanudar/mantener/prioridad del escaneo, bloqueo por ocupado, roger beep, sensibilidad VOX
+        |-- 4 Privacidad  tipo de clave y clave de la privacidad básica
+        |-- 5 Ubicación   origen de la posición, posición fija, posición en llamadas DMR
+        |-- 6 Conexiones  hotspot permitido, ARS, pasarela IP
+        |-- 7 Ahorro de energía  apagado automático, nivel de batería baja
+        |-- 8 Teclas      funciones de las teclas laterales, tiempo de pulsación larga, Arr/Ab en Inicio
+        |-- 9 Bloq. teclas  bloqueo automático, PTT si bloqueado
+        |-- 0 Mi radio    ID DMR, nombre de radio, indicativo M17
+        '-- Avanzado      restaurar ajustes, log de fallos, acerca de
+</code></pre>
+<p>Las filas exactas pueden variar según la compilación y la radio. Las filas que no están disponibles aparecen atenuadas; <strong>OK</strong> sobre ellas explica por qué.</p>
+</article>
+</main>
+<nav class="toc" aria-label="En esta página"><h2>En esta página</h2><ul><li class="l2"><a href="#las-teclas-de-la-dm-1701">Las teclas de la DM-1701</a></li><li class="l2"><a href="#diez-atajos-que-vale-la-pena-aprender">Diez atajos que vale la pena aprender</a></li><li class="l2"><a href="#consejos">Consejos</a></li><li class="l2"><a href="#mapa-de-menús">Mapa de menús</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio es una edición personalizada no oficial de RadioFoundry, hecha por la comunidad. No está respaldada por Baofeng, RadioFoundry ni ningún fabricante. Grabar un firmware puede anular la garantía; lo usas bajo tu propio riesgo. Transmite solo donde tu licencia de radioaficionado (u otra autorización) lo permita.</p>
+    <p>QRV Radio por PU2TQF y colaboradores. Basado en <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) de The RadioFoundry Authors. Sin cookies, sin rastreo, sin fuentes externas.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../es/community.html">Comunidad</a> · <a href="../es/downloads.html">Descargas</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

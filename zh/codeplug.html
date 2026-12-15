@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-prefix="../" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>码表编辑器和工具 | QRV Radio</title>
+<meta name="description" content="在浏览器里用 QRV Radio 编辑 DM-1701 的信道、区域、联系人和 DMR ID 数据库，通过 USB 线写入电台，还能转换其他软件的码表。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="码表编辑器和工具 | QRV Radio">
+<meta property="og:description" content="在浏览器里用 QRV Radio 编辑 DM-1701 的信道、区域、联系人和 DMR ID 数据库，通过 USB 线写入电台，还能转换其他软件的码表。">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/codeplug.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/codeplug.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/codeplug.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/codeplug.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/codeplug.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/codeplug.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../zh/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="菜单"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="菜单">
+      <a href="../zh/index.html">首页</a><a href="../zh/instalar.html">安装程序</a><a href="../zh/codeplug.html" aria-current="page">码表</a><a href="../zh/manual/index.html">手册</a><a href="../zh/screens.html">画面</a><a href="../zh/simulator.html">模拟器</a><a href="../zh/shortcuts.html">快捷键</a>
+      <details class="dd"><summary>更多</summary><div class="ddm"><a href="../zh/install.html">手动安装</a><a href="../zh/architecture.html">架构</a><a href="../zh/compare.html">对比</a><a href="../zh/limitations.html">局限</a><a href="../zh/downloads.html">下载</a><a href="../zh/videos.html">视频</a><a href="../zh/community.html">社区</a><a href="../zh/reference/index.html">完整参考（上游）</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="搜索" title="搜索 (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="语言">中文</summary><div class="ddm"><a href="../en/codeplug.html" hreflang="en" lang="en">English</a><a href="../pt/codeplug.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/codeplug.html" hreflang="es" lang="es">Español</a><a href="../fr/codeplug.html" hreflang="fr" lang="fr">Français</a><a href="../it/codeplug.html" hreflang="it" lang="it">Italiano</a><a href="../zh/codeplug.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="浅色或深色主题" title="浅色或深色主题"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="搜索">
+    <input type="search" placeholder="搜索手册，例如 M17、扫描、热点" aria-label="搜索" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">回车打开，方向键移动，Esc 关闭。在任何位置按 / 即可搜索。</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>码表编辑器和工具</h1>
+<p>直接在浏览器里为装了 QRV 的 DM-1701 编程信道，不用安装宝锋的写频软件。编辑器通过 USB 线读取电台，让你在表格里修改所有内容，写回时只写入改动过的部分。文件都保存在你自己的电脑上。</p>
+<p><a class="btn primary" href="/instalador/zh/codeplug/index.html">打开编辑器</a> <a class="btn accent" href="/instalador/zh/codeplug/index.html#sim-modes">没有电台也能练习</a> <a class="btn" href="/instalador/zh/tools/index.html">工具</a></p>
+<h2 id="准备工作">准备工作</h2>
+<ol>
+<li>电脑上的 <strong>Chrome、Edge 或 Opera</strong>（Windows、Mac、Linux 或 ChromeOS 均可）。</li>
+<li><strong>已安装 QRV Radio 的电台。</strong> 如果还没装，请看<a href="instalar.html">在浏览器中安装</a>。编辑器通过开源固件的编程协议与电台通信；宝锋原厂固件不会响应这个协议。</li>
+<li><strong>USB 写频线</strong>，直接插在电脑上。</li>
+</ol>
+<p>和安装固件不同，这里电台保持<strong>正常开机</strong>，屏幕亮着就行。不需要进入写入模式，在 Windows 上也不需要 Zadig。</p>
+<h2 id="先练习一下">先练习一下</h2>
+<p>点击<a href="/instalador/zh/codeplug/index.html#sim-modes">没有电台也能练习</a>会打开带有模拟 DM-1701 的编辑器：<strong>从电台读取</strong>和<strong>写入电台</strong>都能真正运行，只是对象换成了一台虚拟电台。页面顶部的蓝色横条会提醒你这是模拟。</p>
+<h2 id="编辑器界面">编辑器界面</h2>
+<img src="/assets/screens/codeplug/zh/01-editor.webp" alt="码表编辑器，显示按钮栏、标签页和信道表" loading="lazy">
+<p>顶部按钮栏：</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>按钮</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>新建</strong></td>
+<td>新建一个空白码表。</td>
+</tr>
+<tr>
+<td><strong>打开文件</strong></td>
+<td>打开已保存的码表、安装程序的备份、CSV 表格、qdmr 的 YAML 或 CHIRP 列表。</td>
+</tr>
+<tr>
+<td><strong>保存</strong></td>
+<td>把码表保存为文件，格式由你选择（见<a href="#%E4%BF%9D%E5%AD%98%E5%92%8C%E4%BA%A4%E6%8D%A2%E6%96%87%E4%BB%B6">保存和交换文件</a>）。</td>
+</tr>
+<tr>
+<td><strong>从电台读取</strong></td>
+<td>把电台里的码表复制到编辑器。</td>
+</tr>
+<tr>
+<td><strong>写入电台</strong></td>
+<td>把编辑器里的码表发送到电台并校验。</td>
+</tr>
+<tr>
+<td><strong>撤销 / 重做</strong></td>
+<td>撤回或重做上一次修改。</td>
+</tr>
+</tbody>
+</table></div>
+<p>编辑器右上角会显示是否有未保存的更改。它还会在浏览器里保存一份草稿：万一不小心关掉了标签页，重新打开时之前的工作还在。</p>
+<h2 id="分步操作读取编辑写入">分步操作：读取、编辑、写入</h2>
+<h3 id="1-从电台读取">1. 从电台读取</h3>
+<p>接好 USB 线，打开电台，点击<strong>从电台读取</strong>。浏览器会弹出一个端口列表窗口：选中电台对应的端口，点击<strong>连接</strong>。编辑器会从电台本身识别型号，并复制信道、区域、联系人和各项设置。只需几秒钟。</p>
+<img src="/assets/screens/codeplug/zh/02-canais.webp" alt="从电台读取的信道表，包含名称、模式、频率、功率、色码和时隙" loading="lazy">
+<h3 id="2-编辑">2. 编辑</h3>
+<p>每个标签页都是一张表格。点击单元格即可编辑，用 <strong>Tab</strong> 和 <strong>Enter</strong> 移动，点击列标题可以排序，用<strong>筛选</strong>框查找某一行。</p>
+<ul>
+<li><strong>添加</strong>、<strong>复制</strong>和<strong>删除</strong>用于新增、复制和删除行。</li>
+<li><strong>上移</strong>、<strong>下移</strong>和<strong>重新编号</strong>用于调整顺序，这也是信道在电台上出现的顺序。</li>
+<li><strong>批量编辑</strong>可以一次修改多行的同一列（例如所有选中信道的功率）。</li>
+</ul>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>标签页</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>电台</strong></td>
+<td>呼号、DMR ID、开机画面文字和常规设置</td>
+</tr>
+<tr>
+<td><strong>信道</strong></td>
+<td>频率、模式（FM、DMR、P25、NXDN）、功率、亚音、色码、时隙和发射联系人</td>
+</tr>
+<tr>
+<td><strong>区域</strong></td>
+<td>在电台上切换的信道分组</td>
+</tr>
+<tr>
+<td><strong>联系人</strong></td>
+<td>DMR 通话组和私人呼叫</td>
+</tr>
+<tr>
+<td><strong>接收组列表</strong></td>
+<td>每个信道收听哪些通话组</td>
+</tr>
+<tr>
+<td><strong>DTMF 联系人</strong></td>
+<td>DTMF 拨号用的号码</td>
+</tr>
+<tr>
+<td><strong>APRS</strong></td>
+<td>APRS 的呼号、SSID、路径和发送间隔</td>
+</tr>
+<tr>
+<td><strong>系统</strong></td>
+<td>集群系统以及 P25/NXDN 系统</td>
+</tr>
+<tr>
+<td><strong>DMR ID 数据库</strong></td>
+<td>有人讲话时屏幕上显示的名字</td>
+</tr>
+<tr>
+<td><strong>问题</strong></td>
+<td>电台不会接受的所有内容，并带有跳转到对应行的链接</td>
+</tr>
+</tbody>
+</table></div>
+<img src="/assets/screens/codeplug/zh/03-zonas.webp" alt="区域标签页，显示每个区域包含的信道列表" loading="lazy">
+<h3 id="3-检查问题">3. 检查问题</h3>
+<p>写入之前，先打开<strong>问题</strong>标签页。这里会列出超出频段的频率、过长的名称、没有联系人的 DMR 信道等等。点击某一项可以直接跳到对应的行。标签页上的数字表示还有多少项待解决。</p>
+<img src="/assets/screens/codeplug/zh/04-problemas.webp" alt="问题标签页，列出电台不会接受的项目" loading="lazy">
+<h3 id="4-写入电台">4. 写入电台</h3>
+<p>点击<strong>写入电台</strong>。编辑器会和电台里现有的内容对比，<strong>只发送改动过的部分</strong>，校验写入结果，然后让电台在不重启的情况下重新加载信道。如果什么都没改，它会提示你，并且不写入任何内容。</p>
+<p>在大改之前，先把从电台读出的内容存一份副本（<strong>保存</strong>，<strong>电台频率文件（.bin）</strong>）。这样随时都能回到起点。</p>
+<h2 id="dmr-id-数据库">DMR ID 数据库</h2>
+<p>在 <strong>DMR ID 数据库</strong>标签页里，编辑器会用 RadioID.net 的公开数据生成电台用来显示讲话者姓名和呼号的数据库。在同一个界面里分四步完成：</p>
+<ol>
+<li><strong>用户：</strong> 通过 <strong>从 RadioID.net 下载 user.csv</strong> 链接下载 <code>user.csv</code>，再用 <strong>打开 user.csv</strong> 打开它；或者用 <strong>从 RadioID.net 获取</strong> 只取几个州或一个小国家的数据。</li>
+<li><strong>地区：</strong> 选择国家（例如巴西），点击<strong>添加地区</strong>。可以添加多个。</li>
+<li><strong>筛选：</strong> 如果需要，可以按呼号前缀（PY、PU、PP）或 DMR ID 范围进行限制。</li>
+<li><strong>文本：</strong> 选择屏幕上显示的内容，例如 <code>{call} {first} {city} {st}</code>，以及文字长度。<strong>预览</strong>会显示效果。</li>
+</ol>
+<p>然后点击<strong>写入 ID 数据库</strong>把数据库加入码表，或者点击<strong>添加为联系人</strong>把它们变成联系人。</p>
+<img src="/assets/screens/codeplug/zh/05-ids.webp" alt="DMR ID 数据库标签页，包含用户、地区、筛选和文本四个步骤" loading="lazy">
+<p>如果数据库超出了内存容量，<strong>裁剪到可容纳</strong>按钮会去掉编号最大的那些 ID。写入时，只发送电台里还没有的那部分数据库。</p>
+<h2 id="保存和交换文件">保存和交换文件</h2>
+<img src="/assets/screens/codeplug/zh/06-salvar.webp" alt="保存菜单，列出各种文件格式" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>格式</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>电台频率文件（.bin）</strong></td>
+<td>码表的完整副本，用于存档或以后在编辑器里重新打开</td>
+</tr>
+<tr>
+<td><strong>用于 USB 网络（codeplug.bin）</strong></td>
+<td>通过电台的 USB 网络（TFTP）发送码表</td>
+</tr>
+<tr>
+<td><strong>表格存为 CSV</strong> / <strong>所有表格存为 CSV（.zip）</strong></td>
+<td>在电子表格（Excel、LibreOffice、Google 表格）里编辑后再打开</td>
+</tr>
+<tr>
+<td><strong>qdmr YAML（.yaml）</strong></td>
+<td>在 qdmr 和 dmrconf 中使用，双向都可以</td>
+</tr>
+<tr>
+<td><strong>CHIRP 信道列表 (.csv)</strong></td>
+<td>只包含 FM 信道，供其他使用 CHIRP 的电台使用</td>
+</tr>
+</tbody>
+</table></div>
+<p>要打开文件，请用<strong>打开文件</strong>。编辑器会自动识别文件类型。导入 CSV 或 CHIRP 时会显示一份报告，说明哪些内容导入了、哪些改动了、哪些没有导入；<strong>撤销</strong>可以撤回整次导入。</p>
+<p><strong>电子表格小技巧：</strong> 保存为<strong>所有表格存为 CSV</strong>，在电子表格里编辑信道时保留第一行（列名），然后再把文件打开回来。表格之间按名称互相引用，所以信道是通过联系人的名称指向联系人 &quot;TG 724&quot; 的。</p>
+<h2 id="工具">工具</h2>
+<img src="/assets/screens/codeplug/zh/07-ferramentas.webp" alt="工具页面，包含卫星 TLE 更新、电台频率转换、联系人数据库和电台频率编辑器" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>工具</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>卫星 TLE 更新</strong></td>
+<td>选择最多 10 颗 FM 卫星，通过 USB 把轨道数据（TLE）和频率发送到电台，供 QRV 的卫星界面使用。</td>
+</tr>
+<tr>
+<td><strong>电台频率转换</strong></td>
+<td>识别码表文件（安装程序备份、TYT 写频软件文件、qdmr 二进制文件等），并显示它可以转换成哪些格式。</td>
+</tr>
+<tr>
+<td><strong>联系人数据库</strong></td>
+<td>即将推出：按国家或网络筛选的 DMR ID 数据库。</td>
+</tr>
+<tr>
+<td><strong>电台频率编辑器</strong></td>
+<td>上面介绍的编辑器的快捷入口。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="更新卫星">更新卫星</h3>
+<img src="/assets/screens/codeplug/zh/08-satelites.webp" alt="卫星 TLE 更新：可供选择的 AMSAT FM 卫星列表" loading="lazy">
+<ol>
+<li>点击<strong>使用 AMSAT 每日 TLE 公告</strong>（或者点击<strong>浏览 TLE 文件</strong>使用你自己的文件）。</li>
+<li>在列表里勾选最多 10 颗卫星。<strong>按名称或 NORAD 编号筛选</strong>框可以按名称或编号查找。每颗卫星都会显示接收和发射频率。</li>
+<li>电台开机并接好 USB 线后，点击<strong>通过 USB/串口发送到电台</strong>。页面会写入、确认，并回读校验。<strong>生成 TLE 数据包</strong>会把数据保存为文件，方便以后再发送。</li>
+</ol>
+<p>TLE 会过时：每一到两周更新一次，电台才能继续准确预测过境。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>会不会丢失信道？</strong>
+只有在你点击<strong>写入电台</strong>时编辑器才会写入，写完还会校验。为保险起见，读取电台后马上保存一个 <strong>.bin</strong>。安装程序的完整备份里也包含码表。</p>
+<p><strong>电台用原厂固件可以用吗？</strong>
+不可以。编辑器使用的是开源固件的编程协议。原厂固件请使用宝锋的写频软件。</p>
+<p><strong>码表会上传到互联网吗？</strong>
+不会。所有内容都留在你的电脑上。唯一从网上下载的是 RadioID.net 的公开列表，而且只在你要求生成 ID 数据库时才下载。</p>
+<p><strong>可以用其他电台的码表吗？</strong>
+可以使用工具里的<strong>电台频率转换</strong>，或者打开 CSV 表格。其他电台的 FM 信道可以通过 CHIRP 列表导入。</p>
+</article>
+</main>
+<nav class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="l2"><a href="#准备工作">准备工作</a></li><li class="l2"><a href="#先练习一下">先练习一下</a></li><li class="l2"><a href="#编辑器界面">编辑器界面</a></li><li class="l2"><a href="#分步操作读取编辑写入">分步操作：读取、编辑、写入</a></li><li class="l3"><a href="#1-从电台读取">1. 从电台读取</a></li><li class="l3"><a href="#2-编辑">2. 编辑</a></li><li class="l3"><a href="#3-检查问题">3. 检查问题</a></li><li class="l3"><a href="#4-写入电台">4. 写入电台</a></li><li class="l2"><a href="#dmr-id-数据库">DMR ID 数据库</a></li><li class="l2"><a href="#保存和交换文件">保存和交换文件</a></li><li class="l2"><a href="#工具">工具</a></li><li class="l3"><a href="#更新卫星">更新卫星</a></li><li class="l2"><a href="#常见问题">常见问题</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio 是 RadioFoundry 的非官方社区定制版。它未获得宝锋、RadioFoundry 或任何厂家的认可。刷写固件可能使保修失效，使用风险自负。只在你的业余无线电执照（或其他授权）允许的范围内发射。</p>
+    <p>QRV Radio 由 PU2TQF 及贡献者制作。基于 The RadioFoundry Authors 的 <a href="https://radiofoundry.org">RadioFoundry</a>（MIT）。无 Cookie，无跟踪，无外部字体。</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../zh/community.html">社区</a> · <a href="../zh/downloads.html">下载</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

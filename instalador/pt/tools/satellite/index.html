@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="pt" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atualização de TLE de satélites · QRV Radio</title>
+<meta name="description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QRV Radio">
+<meta property="og:title" content="Atualização de TLE de satélites · QRV Radio">
+<meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:url" content="https://qrv-radio.moretes.com/instalador/pt/tools/satellite/">
+<meta property="og:locale" content="pt_BR">
+
+<meta name="generator" content="site/build.py a1e1e076">
+<link rel="icon" href="../../../static/img/icon.svg?v=f8dc2c3fe6" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=f8dc2c3fe6" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=f8dc2c3fe6">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=f8dc2c3fe6">
+<link rel="stylesheet" href="../../../static/css/site.css?v=f8dc2c3fe6">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-tools" data-root="../../../" data-home="../../../pt/" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="/pt/index.html"><img src="/assets/img/logo.svg" alt="" width="28" height="28"><span>QRV <b>Radio</b></span></a>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="/instalador/pt/flash/index.html">Instalar</a><a href="/instalador/pt/codeplug/index.html">Codeplug</a><a href="/instalador/pt/tools/index.html" aria-current="page">Ferramentas</a><a href="/pt/manual/index.html">Manual</a><a href="/pt/index.html">Voltar ao site</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Language" title="Language">PT</summary><nav aria-label="Language"><a href="/instalador/tools/satellite/index.html" lang="en" hreflang="en">English</a><a href="/instalador/pt/tools/satellite/index.html" lang="pt" hreflang="pt" aria-current="true">Português</a><a href="/instalador/es/tools/satellite/index.html" lang="es" hreflang="es">Español</a><a href="/instalador/fr/tools/satellite/index.html" lang="fr" hreflang="fr">Français</a><a href="/instalador/it/tools/satellite/index.html" lang="it" hreflang="it">Italiano</a><a href="/instalador/zh/tools/satellite/index.html" lang="zh" hreflang="zh">中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Light / dark" title="Light / dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<!-- SPDX-License-Identifier: MIT -->
+<section class="wrap section page-head">
+	<p class="eyebrow"><a href="../../../pt/tools/index.html">Ferramentas</a></p>
+	<h1>Atualização de TLE de satélites</h1>
+	<p class="lead">Escolha até 10 satélites FM de um catálogo TLE. Objetos que não são FM ficam de fora. As frequências vêm da tabela FM ao vivo da AMSAT. Envie a seleção direto para um rádio conectado ou crie um pacote.</p>
+</section>
+<section class="wrap section satellite-tle" id="satellite-tle">
+	<div class="tle-source-actions">
+		<button class="btn" type="button" id="tle-amsat">Usar o boletim diário de TLE da AMSAT</button>
+		<label class="btn tle-browse">
+			Procurar arquivo TLE
+			<input type="file" id="satellite-tle-file" accept=".txt,.tle,.3le,text/plain">
+		</label>
+	</div>
+	<label class="tle-provider">
+		<span>URL da fonte de TLE</span>
+		<input id="tle-provider" type="url" value="https://www.amsat.org/tle/daily-bulletin.txt" required>
+	</label>
+	<fieldset class="tle-selection">
+		<legend>Satélites FM da AMSAT</legend>
+		<p class="small muted">Escolha até 10 satélites FM. Objetos da fonte TLE que não são FM não aparecem.</p>
+		<label class="tle-search">
+			<span>Filtrar por nome ou ID NORAD</span>
+			<input id="satellite-tle-search" type="search" autocomplete="off">
+		</label>
+		<div id="satellite-tle-options" class="tle-profile-list"></div>
+	</fieldset>
+	<div class="tle-submit-actions">
+		<button class="btn" type="button" id="satellite-tle-push" disabled>Enviar ao rádio por USB/serial</button>
+		<button class="btn btn-secondary" type="button" id="satellite-tle-build" disabled>Criar pacote TLE</button>
+	</div>
+	<p id="satellite-tle-status" class="small muted" role="status" aria-live="polite">Carregue um boletim TLE para ver o que está disponível.</p>
+</section>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>QRV Radio, firmware livre (MIT) sobre o RadioFoundry · <a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="/pt/community.html">Comunidade do QRV Radio</a></p>
+		<p class="build-stamp"><a href="https://github.com/fernandofatech/qrv-radio/releases/tag/v26.12.16">Firmware v26.12.16</a></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=f8dc2c3fe6"></script>
+<script type="application/json" id="i18n">{"tools.title": "Ferramentas", "tools.satellite.title": "Atualização de TLE de satélites", "tools.satellite.text": "Escolha até 10 satélites FM de um catálogo TLE. Objetos que não são FM ficam de fora. As frequências vêm da tabela FM ao vivo da AMSAT. Envie a seleção direto para um rádio conectado ou crie um pacote.", "tools.satellite.card_text": "Escolha até 10 satélites FM e envie os dados de TLE e frequência para um rádio.", "tools.satellite.amsat": "Usar o boletim diário de TLE da AMSAT", "tools.satellite.browse": "Procurar arquivo TLE", "tools.satellite.provider": "URL da fonte de TLE", "tools.satellite.capacity": "Escolha até 10 satélites FM. Objetos da fonte TLE que não são FM não aparecem.", "tools.satellite.selection": "Satélites FM da AMSAT", "tools.satellite.option": "NORAD {id} · RX {rx} MHz · TX {tx} MHz", "tools.satellite.search": "Filtrar por nome ou ID NORAD", "tools.satellite.no_matches": "Nenhum satélite corresponde a este filtro.", "tools.satellite.push": "Enviar ao rádio por USB/serial", "tools.satellite.build": "Criar pacote TLE", "tools.satellite.status.pick": "Carregue um boletim TLE para ver o que está disponível.", "tools.satellite.status.none": "Escolha pelo menos um satélite.", "tools.satellite.status.ready": "Pronto para sincronizar {n} satélites escolhidos.", "tools.satellite.status.limit": "Escolha no máximo 10 satélites.", "tools.satellite.status.fetching": "Buscando o boletim diário da AMSAT…", "tools.satellite.status.fetch_failed": "Não foi possível buscar o boletim da AMSAT: {status}", "tools.satellite.status.api_not_found": "A rota da API da AMSAT não foi encontrada. Para uma prévia local, rode site/build.py --serve; um servidor estático simples não consegue buscar o boletim.", "tools.satellite.status.too_large": "A fonte de TLE passa do limite de 1 MB.", "tools.satellite.status.missing": "Faltam no boletim IDs de catálogo escolhidos: {ids}.", "tools.satellite.status.invalid": "Os dados TLE escolhidos são inválidos: {error}", "tools.satellite.status.read_failed": "Não foi possível ler o boletim TLE: {error}", "tools.satellite.status.done": "{name} criado.", "tools.satellite.status.push_failed": "A sincronização com o rádio falhou: {error}", "tools.satellite.status.profile_version": "Sincronizar mais de quatro satélites exige a versão 6 ou mais nova do protocolo de satélites do rádio.", "tools.satellite.status.single_band": "Este rádio monobanda não consegue usar os perfis de frequência dos satélites escolhidos. Use um rádio dual band ou rode satellite_tle.py sync para instalar os dados TLE sem perfis de frequência.", "tools.satellite.status.band_error": "As bandas que o rádio aceita não cobrem os perfis de frequência dos satélites escolhidos.", "tools.satellite.status.radio_connecting": "Escolha e conecte o rádio por USB/serial…", "tools.satellite.status.radio_checking": "Verificando o rádio escolhido…", "tools.satellite.status.radio_writing": "Gravando os registros TLE escolhidos…", "tools.satellite.status.radio_committing": "Confirmando os dados de TLE e frequência…", "tools.satellite.status.radio_verifying": "Conferindo a leitura do rádio…", "tools.satellite.status.radio_done": "Perfis de TLE e frequência sincronizados. O codeplug não foi alterado.", "tools.satellite.status.radio_not_found": "Essa porta não respondeu como um rádio QRV Radio. Confira o rádio e o cabo e tente de novo.", "flash.err.no_serial": "Este navegador não consegue falar com o rádio. Use Chrome ou Edge."}</script><script type="module" src="../../../static/js/tletool.js?v=f8dc2c3fe6"></script>
+</body>
+</html>

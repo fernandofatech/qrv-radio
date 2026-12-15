@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="pt" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferramentas · QRV Radio</title>
+<meta name="description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QRV Radio">
+<meta property="og:title" content="Ferramentas · QRV Radio">
+<meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:url" content="https://qrv-radio.moretes.com/instalador/pt/tools/">
+<meta property="og:locale" content="pt_BR">
+
+<meta name="generator" content="site/build.py a1e1e076">
+<link rel="icon" href="../../static/img/icon.svg?v=f8dc2c3fe6" type="image/svg+xml">
+<link rel="icon" href="../../static/img/icon-32.png?v=f8dc2c3fe6" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=f8dc2c3fe6">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=f8dc2c3fe6">
+<link rel="stylesheet" href="../../static/css/site.css?v=f8dc2c3fe6">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-tools" data-root="../../" data-home="../../pt/" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="/pt/index.html"><img src="/assets/img/logo.svg" alt="" width="28" height="28"><span>QRV <b>Radio</b></span></a>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="/instalador/pt/flash/index.html">Instalar</a><a href="/instalador/pt/codeplug/index.html">Codeplug</a><a href="/instalador/pt/tools/index.html" aria-current="page">Ferramentas</a><a href="/pt/manual/index.html">Manual</a><a href="/pt/index.html">Voltar ao site</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Language" title="Language">PT</summary><nav aria-label="Language"><a href="/instalador/tools/index.html" lang="en" hreflang="en">English</a><a href="/instalador/pt/tools/index.html" lang="pt" hreflang="pt" aria-current="true">Português</a><a href="/instalador/es/tools/index.html" lang="es" hreflang="es">Español</a><a href="/instalador/fr/tools/index.html" lang="fr" hreflang="fr">Français</a><a href="/instalador/it/tools/index.html" lang="it" hreflang="it">Italiano</a><a href="/instalador/zh/tools/index.html" lang="zh" hreflang="zh">中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Light / dark" title="Light / dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<section class="wrap section page-head">
+	<h1>Ferramentas</h1>
+	<p class="lead">Os arquivos ficam no seu computador.</p>
+</section>
+<section class="wrap section">
+	<div class="cards tools">
+		<article class="card tool">
+			<h2><a href="../../pt/tools/satellite/index.html">Atualização de TLE de satélites</a></h2>
+			<p>Escolha até 10 satélites FM e envie os dados de TLE e frequência para um rádio.</p>
+		</article>
+		<article class="card tool" id="convert">
+			<h2>Conversão de codeplug</h2>
+			<p>Identifica um arquivo de codeplug e lista as conversões disponíveis.</p>
+			<label class="drop"><input type="file" id="convert-file"><span>Escolha um arquivo de codeplug</span></label>
+			<div id="convert-result" aria-live="polite"></div>
+		</article>
+		<article class="card tool">
+			<h2>Banco de contatos <span class="badge badge-planned">Planejado</span></h2>
+			<p>Banco de IDs DMR de fontes públicas, filtrado por país ou rede.</p>
+		</article>
+		<article class="card tool">
+			<h2><a href="../../pt/codeplug/index.html">Editor de codeplug</a></h2>
+			<p>Canais, zonas, contatos e o banco de IDs DMR, lidos do rádio e gravados no rádio por USB ou pelo cabo de programação, ou salvos em arquivos (imagem de codeplug, CSV, qdmr YAML).</p>
+		</article>
+	</div>
+</section>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>QRV Radio, firmware livre (MIT) sobre o RadioFoundry · <a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="/pt/community.html">Comunidade do QRV Radio</a></p>
+		<p class="build-stamp"><a href="https://github.com/fernandofatech/qrv-radio/releases/tag/v26.12.16">Firmware v26.12.16</a></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=f8dc2c3fe6"></script>
+<script type="application/json" id="i18n">{"tools.title": "Ferramentas", "tools.lead": "Os arquivos ficam no seu computador.", "tools.satellite.title": "Atualização de TLE de satélites", "tools.satellite.text": "Escolha até 10 satélites FM de um catálogo TLE. Objetos que não são FM ficam de fora. As frequências vêm da tabela FM ao vivo da AMSAT. Envie a seleção direto para um rádio conectado ou crie um pacote.", "tools.satellite.card_text": "Escolha até 10 satélites FM e envie os dados de TLE e frequência para um rádio.", "tools.satellite.amsat": "Usar o boletim diário de TLE da AMSAT", "tools.satellite.browse": "Procurar arquivo TLE", "tools.satellite.provider": "URL da fonte de TLE", "tools.satellite.capacity": "Escolha até 10 satélites FM. Objetos da fonte TLE que não são FM não aparecem.", "tools.satellite.selection": "Satélites FM da AMSAT", "tools.satellite.option": "NORAD {id} · RX {rx} MHz · TX {tx} MHz", "tools.satellite.search": "Filtrar por nome ou ID NORAD", "tools.satellite.no_matches": "Nenhum satélite corresponde a este filtro.", "tools.satellite.push": "Enviar ao rádio por USB/serial", "tools.satellite.build": "Criar pacote TLE", "tools.satellite.status.pick": "Carregue um boletim TLE para ver o que está disponível.", "tools.satellite.status.none": "Escolha pelo menos um satélite.", "tools.satellite.status.ready": "Pronto para sincronizar {n} satélites escolhidos.", "tools.satellite.status.limit": "Escolha no máximo 10 satélites.", "tools.satellite.status.fetching": "Buscando o boletim diário da AMSAT…", "tools.satellite.status.fetch_failed": "Não foi possível buscar o boletim da AMSAT: {status}", "tools.satellite.status.api_not_found": "A rota da API da AMSAT não foi encontrada. Para uma prévia local, rode site/build.py --serve; um servidor estático simples não consegue buscar o boletim.", "tools.satellite.status.too_large": "A fonte de TLE passa do limite de 1 MB.", "tools.satellite.status.missing": "Faltam no boletim IDs de catálogo escolhidos: {ids}.", "tools.satellite.status.invalid": "Os dados TLE escolhidos são inválidos: {error}", "tools.satellite.status.read_failed": "Não foi possível ler o boletim TLE: {error}", "tools.satellite.status.done": "{name} criado.", "tools.satellite.status.push_failed": "A sincronização com o rádio falhou: {error}", "tools.satellite.status.profile_version": "Sincronizar mais de quatro satélites exige a versão 6 ou mais nova do protocolo de satélites do rádio.", "tools.satellite.status.single_band": "Este rádio monobanda não consegue usar os perfis de frequência dos satélites escolhidos. Use um rádio dual band ou rode satellite_tle.py sync para instalar os dados TLE sem perfis de frequência.", "tools.satellite.status.band_error": "As bandas que o rádio aceita não cobrem os perfis de frequência dos satélites escolhidos.", "tools.satellite.status.radio_connecting": "Escolha e conecte o rádio por USB/serial…", "tools.satellite.status.radio_checking": "Verificando o rádio escolhido…", "tools.satellite.status.radio_writing": "Gravando os registros TLE escolhidos…", "tools.satellite.status.radio_committing": "Confirmando os dados de TLE e frequência…", "tools.satellite.status.radio_verifying": "Conferindo a leitura do rádio…", "tools.satellite.status.radio_done": "Perfis de TLE e frequência sincronizados. O codeplug não foi alterado.", "tools.satellite.status.radio_not_found": "Essa porta não respondeu como um rádio QRV Radio. Confira o rádio e o cabo e tente de novo.", "tools.convert_title": "Conversão de codeplug", "tools.convert_text": "Identifica um arquivo de codeplug e lista as conversões disponíveis.", "tools.convert_drop": "Escolha um arquivo de codeplug", "tools.contacts_title": "Banco de contatos", "tools.contacts_text": "Banco de IDs DMR de fontes públicas, filtrado por país ou rede.", "tools.editor_title": "Editor de codeplug", "tools.editor_text": "Canais, zonas, contatos e o banco de IDs DMR, lidos do rádio e gravados no rádio por USB ou pelo cabo de programação, ou salvos em arquivos (imagem de codeplug, CSV, qdmr YAML).", "tools.convert.unknown": "O formato deste arquivo não foi reconhecido. Escolha outro arquivo de codeplug. Se este deveria ser reconhecido, relate o problema.", "tools.convert.format": "Formato: {format}", "tools.convert.none": "Ainda não há conversão para este formato.", "tools.convert.available": "Conversões disponíveis:", "tools.format.rfoundry-backup": "Pacote de backup do QRV Radio (.zip)", "tools.format.tyt-stock": "Codeplug original da família TYT: DM-1701, RT84, MD-UV380/390, MD-380 (cópia da flash SPI ou imagem de memória)", "tools.format.dm32-stock": "Codeplug original do Baofeng DM-32UV (leitura da flash de dados)", "tools.format.openfw-image": "Imagem de codeplug no layout do firmware aberto (cópia da flash SPI)", "tools.format.tyt-rdt": "Codeplug do CPS do TYT MD-380 (.rdt)", "tools.format.tyt-uv380-rdt": "Codeplug do CPS da família TYT MD-UV380 (.rdt)", "tools.format.tyt-raw": "Imagem de memória do codeplug do TYT MD-380 (256 KB)", "tools.format.dfuse": "Arquivo DfuSe (codeplug binário do qdmr)", "tools.format.yaml": "Codeplug qdmr YAML", "tools.format.stock-firmware": "Arquivo de firmware original (não é um codeplug)", "tools.conv.backup-to-image": "Imagem de codeplug a partir de um pacote de backup (layout do firmware aberto, 1,1 MB)", "tools.conv.stock-to-rfoundry": "Codeplug original para imagem de codeplug QRV Radio (layout do firmware aberto)", "tools.conv.stock-to-yaml": "Codeplug original para qdmr YAML (passando pelo layout QRV Radio)", "tools.conv.rdt-to-rfoundry": "Arquivo do CPS do TYT MD-380 para imagem de codeplug QRV Radio", "tools.conv.raw-to-rfoundry": "Imagem de memória do TYT MD-380 para imagem de codeplug QRV Radio", "tools.conv.dm32-stock-to-rfoundry": "Codeplug original do DM-32UV para imagem de codeplug QRV Radio (layout do firmware aberto)", "tools.conv.dm32-stock-to-yaml": "Codeplug original do DM-32UV para qdmr YAML (passando pelo layout QRV Radio)", "tools.conv.dfuse-to-rfoundry": "Codeplug binário do qdmr para codeplug QRV Radio", "tools.conv.yaml-to-rfoundry": "Qdmr YAML para imagem de codeplug QRV Radio (layout do firmware aberto)", "tools.conv.rfoundry-to-yaml": "Imagem de codeplug QRV Radio para qdmr YAML", "tools.convert.err.no_spi": "Este backup não tem uma leitura da flash SPI que cubra o codeplug.", "tools.convert.err.unknown_layout": "O codeplug deste backup está num layout que esta página não consegue ler.", "tools.convert.err.not_qdmr": "Este arquivo não é um codeplug do qdmr.", "tools.convert.err.bad_yaml": "Este arquivo não é um YAML válido ({error}).", "tools.convert.err.no_stock": "Este arquivo não tem um codeplug original que esta página consiga ler.", "tools.convert.planned": "Planejado"}</script><script type="module" src="../../static/js/tools.js?v=f8dc2c3fe6"></script>
+</body>
+</html>
