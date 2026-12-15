@@ -4423,6 +4423,21 @@ msgid "Scan priority"
 msgstr "Esc. prioridad"
 
 #: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_DWELL"
+msgid "Scan dwell"
+msgstr "Barrido tiempo/canal"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_MON_CC"
+msgid "Monitor: own CC"
+msgstr "Monitor: solo mi CC"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_MON_TS"
+msgid "Monitor: own TS"
+msgstr "Monitor: solo mi slot"
+
+#: core/ui/ui_menus.c
 msgctxt "SET_LABEL_BCL"
 msgid "Busy lockout"
 msgstr "Bloqueo ocupado"
@@ -5051,6 +5066,36 @@ msgstr "Todo VHF"
 msgctxt "BAND_ALL_UHF"
 msgid "All UHF"
 msgstr "Todo UHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_380"
+msgid "Service 380-400"
+msgstr "Servicio 380-400"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_VHF_LOW"
+msgid "VHF 127-136"
+msgstr "VHF 127-136"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_VHF_220"
+msgid "VHF 190-282"
+msgstr "VHF 190-282"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_UHF_HIGH"
+msgid "UHF 480-564"
+msgstr "UHF 480-564"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_VFO_RANGE"
+msgid "VFO RX to TX"
+msgstr "VFO: de RX a TX"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_VFO_RANGE_HOW"
+msgid "VFO: RX = low end, TX = high end"
+msgstr "VFO: RX = inicio, TX = fin"
 
 #: core/ui/ui_menus.c
 msgctxt "TITLE_BANDS"

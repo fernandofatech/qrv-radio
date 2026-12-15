@@ -8153,6 +8153,9 @@ static const tr_id_t n_hold[] = { TRX(VALUE_3_S, "3 s"), TRX(VALUE_5_S, "5 s"), 
 static const int16_t v_scan_wait[] = { 500, 1000, 2000, 3000, 5000 };	// ms
 static const tr_id_t n_scan_wait[] = { TRX(VALUE_0_5_S, "0.5 s"), TRX(VALUE_1_S, "1 s"), TRX(VALUE_2_S, "2 s"),
 				       TRX(VALUE_3_S, "3 s"), TRX(VALUE_5_S, "5 s") };
+static const int16_t v_dwell[] = { 150, 300, 500, 1000, 2000 };	// ms (QRV)
+static const tr_id_t n_dwell[] = { TRX(VALUE_150_MS, "150 ms"), TRX(VALUE_300_MS, "300 ms"), TRX(VALUE_0_5_S, "0.5 s"),
+				   TRX(VALUE_1_S, "1 s"), TRX(VALUE_2_S, "2 s") };
 static const int16_t v_bcl[] = { 0, 1, 2 };	// radio_bcl_t
 static const tr_id_t n_bcl[] = { TRN(VALUE_OFF, "Off"), TRN(VALUE_BCL_CARRIER, "Busy"), TRN(VALUE_BCL_TONE, "Wrong tone") };
 static const int16_t v_dual_wait[] = { 500, 1000, 1500, 2000, 3000, 5000 };	// ms
@@ -8321,6 +8324,12 @@ static const set_item_t s_talk[] = {
 	LIST(TRN(SET_LABEL_SCAN_WAIT, "Scan wait after"), "scan delay after signal ends", UI_SET_SCAN_DELAY_MS,
 		v_scan_wait, n_scan_wait),
 	TOGGLE(TRN(SET_LABEL_SCAN_PRIORITY, "Scan priority"), "scan revisit start channel priority", UI_SET_SCAN_PRIORITY),
+	LIST(TRN(SET_LABEL_SCAN_DWELL, "Scan dwell"), "scan time per channel step", UI_SET_SCAN_DWELL_MS, v_dwell,
+		n_dwell),
+#endif
+#if CONFIG_DMR
+	TOGGLE(TRN(SET_LABEL_MON_CC, "Monitor: own CC"), "hear all color code filter", UI_SET_MON_CC),
+	TOGGLE(TRN(SET_LABEL_MON_TS, "Monitor: own TS"), "hear all timeslot filter", UI_SET_MON_TS),
 #endif
 	LIST(TRN(SET_LABEL_BCL, "Busy lockout"), "busy channel lockout BCL PTT", UI_SET_BCL, v_bcl, n_bcl),
 #if CONFIG_FM_TX_TONES
@@ -10088,13 +10097,42 @@ static const band_preset_t band_presets[] = {
 	{ TRN(BAND_SERVICE_UHF_HI, "Service UHF hi"), 440000, 480000, 125 },
 	{ TRN(BAND_ALL_VHF, "All VHF"), 136000, 174000, 125 },
 	{ TRN(BAND_ALL_UHF, "All UHF"), 400000, 480000, 125 },
+#if CONFIG_RX_EXT
+	{ TRN(BAND_SERVICE_380, "Service 380-400"), 380000, 400000, 125 },	// QRV: SAMU / CET / highways in SP
+	{ TRN(BAND_VHF_LOW, "VHF 127-136"), 127000, 136000, 125 },
+	{ TRN(BAND_VHF_220, "VHF 190-282"), 190000, 282000, 125 },
+	{ TRN(BAND_UHF_HIGH, "UHF 480-564"), 480000, 564000, 125 },
+#endif
 };
 #define N_BAND_PRESETS	(sizeof band_presets / sizeof band_presets[0])
-
-static uint16_t bands_count(void) { return (uint16_t)N_BAND_PRESETS; }
+// QRV: one more row, the VFO's own RX..TX as the range (OpenGD77's scan limits): type the low end as RX and the
+// high end as TX in the VFO
+static bool vfo_range(uint32_t *lo, uint32_t *hi)
+{
+	channel_t c;
+	if (!ui_svc_vfo_get(0, &c) || c.rx_hz == 0 || c.tx_hz == 0 || c.rx_hz == c.tx_hz)
+		return false;
+	*lo = c.rx_hz < c.tx_hz ? c.rx_hz : c.tx_hz;
+	*hi = c.rx_hz < c.tx_hz ? c.tx_hz : c.rx_hz;
+	return true;
+}
+static uint16_t bands_count(void) { return (uint16_t)N_BAND_PRESETS + 1u; }
 
 static void bands_item(uint16_t i, ui_item_t *it)
 {
+	if (i >= N_BAND_PRESETS) {
+		uint32_t lo, hi;
+		str_copy(it->label, sizeof it->label, TR(BAND_VFO_RANGE, "VFO RX to TX"));
+		item_num(it, (uint16_t)(i + 1u));
+		sbuf_t sv;
+		sb_init(&sv, it->value, sizeof it->value);
+		if (vfo_range(&lo, &hi)) {
+			sb_u32(&sv, lo / 1000000u, 1);
+			sb_chr(&sv, '-');
+			sb_u32(&sv, hi / 1000000u, 1);
+		}
+		return;
+	}
 	const band_preset_t *b = &band_presets[i];
 	str_copy(it->label, sizeof it->label, tr(b->name));
 	item_num(it, (uint16_t)(i + 1u));
@@ -10112,6 +10150,24 @@ static void bands_item(uint16_t i, ui_item_t *it)
 static void bands_select(uint16_t i, bool hold)
 {
 	(void)hold;
+	if (i >= N_BAND_PRESETS) {
+		uint32_t lo, hi;
+		if (!vfo_range(&lo, &hi)) {
+			ui_toast(TR(BAND_VFO_RANGE_HOW, "VFO: RX = low end, TX = high end"));
+			return;
+		}
+#if CONFIG_DUAL_WATCH
+		if (ui_st.dual.on)
+			ui_dual_stop();
+#endif
+		if (!ui_svc_band_scan(lo, hi, 12500u)) {
+			ui_toast(TR(WHY_SCAN_NOT_IN_BUILD, "Scan: not in this build"));
+			return;
+		}
+		ui_st.scanning = true;
+		ui_go_home();
+		return;
+	}
 	const band_preset_t *b = &band_presets[i];
 #if CONFIG_DUAL_WATCH
 	if (ui_st.dual.on)

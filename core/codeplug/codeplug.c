@@ -70,6 +70,8 @@ static uint32_t fl_base = DEFAULT_FLASH_BASE;
 #define FLAG2_TS2	0x40u
 #define FLAG4_VOX	0x40u
 #define FLAG4_ZONE_SKIP	0x20u	// zone scan skip
+#define FLAG4_ALL_SKIP	0x10u	// all channels scan skip (QRV)
+#define CH_SQL		0x37u	// squelch, 0 = the radio's (QRV)
 #define FLAG4_RX_ONLY	0x04u
 #define FLAG4_25K	0x02u
 #define LFLAG1_ID	0x80u	// per-channel DMR ID present
@@ -725,6 +727,8 @@ bool codeplug_openfw_decode(const uint8_t *r, channel_t *out)
 	out->dmo = (r[CH_LFLAG1] & LFLAG1_DMO) != 0;
 	out->tot_s = (uint16_t)(r[CH_TOT] * 15u);
 	out->scan_skip = (r[CH_FLAG4] & FLAG4_ZONE_SKIP) != 0;
+	out->all_skip = (r[CH_FLAG4] & FLAG4_ALL_SKIP) != 0;
+	out->sql = r[CH_SQL] <= 21u ? r[CH_SQL] : 0u;
 	out->vox = (r[CH_FLAG4] & FLAG4_VOX) != 0;
 	out->no_beep = (r[CH_LFLAG1] & LFLAG1_NO_BEEP) != 0;
 	out->no_eco = (r[CH_LFLAG1] & LFLAG1_NO_ECO) != 0;
