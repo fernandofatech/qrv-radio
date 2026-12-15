@@ -1241,7 +1241,7 @@ static void test_zone_scan(void)
 	hw.sig[0].hz = 0;
 	run(1500);
 	CHECK(sm.view.zone_pos == 4 && sm.view.scan_phase == SCAN_PH_RESUME);
-	run(700);
+	run(RADIO_SCAN_DELAY_MS - 1300);	// QRV: 5 s delay (OpenGD77)
 	CHECK(sm.view.zone_pos != 4);
 
 	// Nuisance delete: back on Other, delete it, it is never visited again
@@ -1536,7 +1536,7 @@ static void test_mixed_scan(void)
 	CHECK(sm.view.zone_pos == 5);
 	run(1000);
 	CHECK(sm.view.scan_phase == SCAN_PH_RESUME);
-	run(1500);
+	run(RADIO_SCAN_DELAY_MS - 500);	// QRV: 5 s delay (OpenGD77)
 	CHECK(sm.view.zone_pos != 5);
 	req(RREQ_SCAN, RSCAN_STOP);
 	hw.sig[0].hz = 0;

@@ -741,6 +741,15 @@ void ui_svc_apply(uint8_t id, int32_t value)
 	case UI_SET_VOX_LEVEL:
 		rs.vox_level = (uint8_t)(value < 1 ? 1 : value > 10 ? 10 : value);
 		break;
+	case UI_SET_SCAN_DWELL_MS:
+		rs.scan_dwell_ms = (uint16_t)(value < 0 ? 0 : value > 5000 ? 5000 : value);
+		break;
+	case UI_SET_MON_CC:
+		rs.mon_cc = value != 0;
+		break;
+	case UI_SET_MON_TS:
+		rs.mon_ts = value != 0;
+		break;
 	case UI_SET_SIG_DMR ... UI_SET_SIG_STEP:	// a job in ui_svc_storage.c (the settings area's record), which sets them
 		return;
 	case UI_SET_VFO_STEP:		// 10 Hz units; 833 is the exact 8.33 kHz grid

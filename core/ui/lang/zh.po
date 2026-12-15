@@ -4290,6 +4290,21 @@ msgid "Scan priority"
 msgstr "扫描优先"
 
 #: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SCAN_DWELL"
+msgid "Scan dwell"
+msgstr ""
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_MON_CC"
+msgid "Monitor: own CC"
+msgstr ""
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_MON_TS"
+msgid "Monitor: own TS"
+msgstr ""
+
+#: core/ui/ui_menus.c
 msgctxt "SET_LABEL_BCL"
 msgid "Busy lockout"
 msgstr "遇忙禁发"
@@ -4903,6 +4918,36 @@ msgstr "全部 VHF"
 msgctxt "BAND_ALL_UHF"
 msgid "All UHF"
 msgstr "全部 UHF"
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_SERVICE_380"
+msgid "Service 380-400"
+msgstr ""
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_VHF_LOW"
+msgid "VHF 127-136"
+msgstr ""
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_VHF_220"
+msgid "VHF 190-282"
+msgstr ""
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_UHF_HIGH"
+msgid "UHF 480-564"
+msgstr ""
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_VFO_RANGE"
+msgid "VFO RX to TX"
+msgstr ""
+
+#: core/ui/ui_menus.c
+msgctxt "BAND_VFO_RANGE_HOW"
+msgid "VFO: RX = low end, TX = high end"
+msgstr ""
 
 #: core/ui/ui_menus.c
 msgctxt "TITLE_BANDS"

@@ -53,6 +53,8 @@ typedef struct {
 	uint16_t tot_s;		// TX time-out, 0 = the radio's
 	uint8_t alias_tx;	// talker alias TX: CODEPLUG_ALIAS_TS1_* / _TS2_* bits
 	bool scan_skip;		// left out of zone scans
+	bool all_skip;		// QRV: left out of the all channels scan (open-firmware flag 4 bit 4, OpenGD77 All Skip)
+	uint8_t sql;		// QRV: the channel's squelch, open-firmware byte 0x37: 0 the radio's, 1..21 = 0..100 %
 	bool vox;		// VOX allowed on this channel (FM)
 	bool no_beep;		// no DMR talk permit / call end beeps on this channel
 	bool no_eco;		// no receiver battery saving on this channel
