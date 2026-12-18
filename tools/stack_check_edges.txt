@@ -18,12 +18,12 @@
 task prvIdleTask configMINIMAL_STACK_SIZE
 
 # The audio job callback crosses the board HAL and the deferred dispatcher.
-ptr defer stm32_i2s_pcm_defer hrc_audio_pcm_defer
+ptr defer hrc_pcm_defer hrc_audio_pcm_defer
 call audio_job_service core/radio/radio_m17.c:bench_audio
 
 # The stock AMBE+2 codec runs on the calling task's stack. STM32: the largest stock codec's peak, 4046 bytes
 # measured (docs/spec/codec-md380.md), plus the veneer's 20 bytes of registers, up to 8 stack arguments
-# and 4 for alignment (platform/stm32f4/codec_call.c, assembly)
+# and 4 for alignment (platform/cortexm/hrc/codec_call.c, assembly)
 lib stm32_codec_call 4104
 # HR_C7000: the same codec library on C-SKY, called by address (platform/hrc7000/vocoder.c). Not measured on this core:
 # the STM32 figure, rounded up
