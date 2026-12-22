@@ -6180,12 +6180,12 @@ msgstr "# origem  Voltar fim"
 #: core/ui/ui_screens.c
 msgctxt "HOME_HINT_DMON"
 msgid "Digital monitor  Back off"
-msgstr "Monitor digital  Voltar desliga"
+msgstr "Monitor  Voltar desliga"
 
 #: core/ui/ui_screens.c
 msgctxt "HOME_HINT_UNSAVED"
 msgid "Back undo  Hold OK save"
-msgstr "Voltar desfaz  Segure OK salva"
+msgstr "Voltar desfaz  Segure OK"
 
 #: core/ui/ui_screens.c
 msgctxt "HOME_HINT_TALK_TARGET_VFO"
@@ -6200,7 +6200,7 @@ msgstr "{Voltar: talkgroup do canal|Voltar destino padrão}"
 #: core/ui/ui_screens.c
 msgctxt "HOME_HINT_VFO"
 msgid "0-9 freq  * Quick  Up/Dn"
-msgstr "0-9 freq  * Rápido  Sob/Des"
+msgstr "0-9 freq * Rápido Sob/Des"
 
 #: core/ui/ui_screens.c
 msgctxt "DUAL_BODY_HEARD"
