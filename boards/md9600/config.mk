@@ -51,6 +51,7 @@ BOARD_UNSUPPORTED += FONT_AA	# a monochrome panel draws anti-aliased fonts as pl
 BOARD_UNSUPPORTED += AM_RX	# no air band receiver (docs/spec/airband-and-broadcast.md)
 BOARD_UNSUPPORTED += BCAST_FM	# no broadcast receiver (docs/spec/airband-and-broadcast.md)
 BOARD_UNSUPPORTED += VIBRATE	# no vibration motor
+BOARD_UNSUPPORTED += SPEAKER_SELECT	# no speaker besides the one in the radio
 BOARD_UNSUPPORTED += NAND_STORAGE	# the data flash is SPI NOR
 BOARD_UNSUPPORTED += FAULT_TRACE	# needs a host UART: the host port is USB, and the one UART is the GPS receive line
 # FM receive is the checked path: the matrix has no FM-less configuration
@@ -61,9 +62,10 @@ BOARD_REQUIRED := FM
 # (docs/spec/ppp.md), and this one has the adapter. The all-feature image exceeds app FLASH with satellite tracking
 # enabled, so only the maximal build turns it off; the default build keeps it on.
 MAXIMAL_SKIP := NET_PPP LANG_ES LANG_IT LANG_FR LANG_PT LANG_ZH
-# The all-feature image is 84 B over RAM with the static Codec 2 workspace: the maximal build leaves it out (the default
-# build has no encoder either)
-MAXIMAL_VARS := CONFIG_SATELLITE_TLE=n CONFIG_M17_STATIC_CODEC=n
+# M17's family (about 33 KB of flash) leaves the maximal set too: it overflows the app region by 12 KB beside YSF and
+# P25 Phase 2 (the static Codec 2 workspace is in the family)
+MAXIMAL_SKIP += M17 M17_PACKET M17_VOICE M17_CONTACTS M17_STATIC_CODEC
+MAXIMAL_VARS := CONFIG_SATELLITE_TLE=n
 # English only (the owner's choice, 2026-11-03)
 CONFIG_LANG_ES ?= n
 # The maximal configuration leaves the other languages and their fonts (about 110 KB) out of its flash check.
