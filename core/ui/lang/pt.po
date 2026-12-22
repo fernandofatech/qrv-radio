@@ -527,6 +527,11 @@ msgctxt "QUICK_WHY_FM_ONLY_NXDN_CHANNEL"
 msgid "FM only: this is NXDN"
 msgstr "Só FM: este é NXDN"
 
+#: core/ui/ui_app.c
+msgctxt "QUICK_WHY_FM_ONLY_YSF_CHANNEL"
+msgid "FM only: this is YSF"
+msgstr "Só FM: este canal é YSF"
+
 #: core/ui/ui_app.c core/ui/ui_menus.c
 msgctxt "WHY_NOT_IN_BUILD"
 msgid "Not in this build"
@@ -588,6 +593,11 @@ msgid "VOX on: speak to transmit"
 msgstr "VOX ligado: fale para transmitir"
 
 #: core/ui/ui_app.c
+msgctxt "QUICK_WHY_TIMESLOT_SFR"
+msgid "The SFR role sets the timeslot"
+msgstr "O papel no SFR define o slot"
+
+#: core/ui/ui_app.c
 msgctxt "QUICK_TOAST_TIMESLOT_1"
 msgid "Timeslot 1"
 msgstr "Timeslot 1"
@@ -606,6 +616,16 @@ msgstr "Timeslot 1 por agora"
 msgctxt "QUICK_TOAST_TIMESLOT_2_FOR_NOW"
 msgid "Timeslot 2 for now"
 msgstr "Timeslot 2 por agora"
+
+#: core/ui/ui_app.c
+msgctxt "QUICK_TOAST_YSF_GPS_ON"
+msgid "GPS in YSF calls on"
+msgstr "GPS nas chamadas YSF ligado"
+
+#: core/ui/ui_app.c
+msgctxt "QUICK_TOAST_YSF_GPS_OFF"
+msgid "GPS in YSF calls off"
+msgstr "GPS nas chamadas YSF desligado"
 
 #: core/ui/ui_app.c
 msgctxt "QUICK_TOAST_PRIVACY_ON_FOR_NOW"
@@ -647,7 +667,7 @@ msgctxt "QUICK_TOAST_TONE_RX_ONLY"
 msgid "Tone for RX only"
 msgstr "Tom só em RX"
 
-#: core/ui/ui_app.c
+#: core/ui/ui_app.c core/ui/ui_menus.c
 msgctxt "TOAST_NO_ACTIONS_HERE"
 msgid "No actions here"
 msgstr "Sem ações aqui"
@@ -832,7 +852,7 @@ msgctxt "VALUE_30_MIN"
 msgid "30 min"
 msgstr "30 min"
 
-#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_screens.c
+#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_rooms.c core/ui/ui_screens.c
 msgctxt "VALUE_NONE"
 msgid "None"
 msgstr "Nenhum"
@@ -1232,6 +1252,11 @@ msgctxt "DUAL_TOAST_NO_OTHER_ZONE"
 msgid "No other zone"
 msgstr "Nenhuma outra zona"
 
+#: core/ui/ui_dual.c core/ui/ui_menus.c
+msgctxt "ZONE_EMPTY_NO_CHANNELS"
+msgid "Empty zone"
+msgstr "Zona vazia"
+
 #: core/ui/ui_dual.c
 msgctxt "DUAL_TOAST_NO_OTHER_CHANNEL"
 msgid "{No other channel to watch|No other channel}"
@@ -1251,6 +1276,11 @@ msgstr "Chamada P25"
 msgctxt "DUAL_VALUE_NXDN_CALL"
 msgid "NXDN call"
 msgstr "Chamada NXDN"
+
+#: core/ui/ui_dual.c
+msgctxt "DUAL_VALUE_YSF_CALL"
+msgid "YSF call"
+msgstr "Chamada YSF"
 
 #: core/ui/ui_dual.c
 msgctxt "DUAL_VALUE_AM_SIGNAL"
@@ -2188,11 +2218,6 @@ msgid "OK go  0-9 find  Back"
 msgstr "OK ir  0-9 buscar  Voltar"
 
 #: core/ui/ui_menus.c
-msgctxt "ZONE_EMPTY_NO_CHANNELS"
-msgid "Empty zone"
-msgstr "Zona vazia"
-
-#: core/ui/ui_menus.c
 msgctxt "MSG_M17_TOAST_UNAVAILABLE"
 msgid "M17 message: not available"
 msgstr "Mensagem M17: indisponível"
@@ -2336,6 +2361,11 @@ msgstr "Número"
 msgctxt "LABEL_MODE"
 msgid "Mode"
 msgstr "Modo"
+
+#: core/ui/ui_menus.c core/ui/ui_screens.c
+msgctxt "QUICK_LABEL_VOICE"
+msgid "Voice"
+msgstr "Voz"
 
 #: core/ui/ui_menus.c
 msgctxt "CHAN_LABEL_RATE"
@@ -3173,6 +3203,16 @@ msgid "Not set"
 msgstr "Não definido"
 
 #: core/ui/ui_menus.c
+msgctxt "MYID_LABEL_YSF_CALLSIGN"
+msgid "YSF callsign"
+msgstr "Indicativo YSF"
+
+#: core/ui/ui_menus.c
+msgctxt "MYID_LABEL_YSF_RID"
+msgid "YSF RID"
+msgstr "RID YSF"
+
+#: core/ui/ui_menus.c
 msgctxt "MYID_LABEL_RADIO_NAME"
 msgid "Radio name"
 msgstr "Nome do rádio"
@@ -3198,6 +3238,11 @@ msgid "Radio: "
 msgstr "Rádio: "
 
 #: core/ui/ui_menus.c
+msgctxt "MYID_TOAST_YSF_CALL_CHARS"
+msgid "Letters, digits, - and / only"
+msgstr "Só letras, dígitos, - e /"
+
+#: core/ui/ui_menus.c
 msgctxt "MYID_TOAST_IDS_START_AT_1"
 msgid "IDs start at 1"
 msgstr "IDs começam em 1"
@@ -3206,6 +3251,11 @@ msgstr "IDs começam em 1"
 msgctxt "MYID_TOAST_SAVED"
 msgid "DMR ID saved"
 msgstr "ID DMR salvo"
+
+#: core/ui/ui_menus.c
+msgctxt "VALUE_READ_ONLY"
+msgid "Read only"
+msgstr "Só leitura"
 
 #: core/ui/ui_menus.c
 msgctxt "WHY_TYPING_NOT_IN_BUILD"
@@ -3336,6 +3386,11 @@ msgstr "Build: "
 msgctxt "ABOUT_BODY_DATE"
 msgid "Date: "
 msgstr "Data: "
+
+#: core/ui/ui_menus.c
+msgctxt "ABOUT_BODY_YSF_RID"
+msgid "YSF RID: "
+msgstr "RID YSF: "
 
 #: core/ui/ui_menus.c
 msgctxt "ABOUT_BODY_LICENSE"
@@ -3692,6 +3747,11 @@ msgctxt "TOOLS_ROW_SHARES_RECEIVED"
 msgid "Zones/Chs Received"
 msgstr "Zonas/Can recebidos"
 
+#: core/ui/ui_menus.c core/ui/ui_rooms.c
+msgctxt "WX_TITLE"
+msgid "Rooms"
+msgstr "Salas"
+
 #: core/ui/ui_menus.c
 msgctxt "TOOLS_ROW_ANALYZER"
 msgid "Analyzer"
@@ -4043,6 +4103,11 @@ msgid "Vibrate"
 msgstr "Vibrar"
 
 #: core/ui/ui_menus.c
+msgctxt "SET_LABEL_HANDSET_SPK"
+msgid "Hand mic speaker"
+msgstr "Falante do microfone"
+
+#: core/ui/ui_menus.c
 msgctxt "SIG_ROW_DMR_START_TONE"
 msgid "DMR start tone"
 msgstr "Tom inicial DMR"
@@ -4308,6 +4373,11 @@ msgid "Send in DMR calls"
 msgstr "Em chamadas DMR"
 
 #: core/ui/ui_menus.c
+msgctxt "SET_LABEL_SEND_IN_YSF_CALLS"
+msgid "Send in YSF calls"
+msgstr "Enviar em chamadas YSF"
+
+#: core/ui/ui_menus.c
 msgctxt "SAVE_GPS_POSITION"
 msgid "Save GPS position"
 msgstr "Salvar posição GPS"
@@ -4493,6 +4563,11 @@ msgid "Advanced"
 msgstr "Avançado"
 
 #: core/ui/ui_menus.c
+msgctxt "WHY_NOT_ON_THIS_RADIO"
+msgid "Not on this radio"
+msgstr "Não neste rádio"
+
+#: core/ui/ui_menus.c
 msgctxt "HINT_0_9_OPEN_BACK"
 msgid "0-9 open  Back"
 msgstr "0-9 abrir  Voltar"
@@ -4611,11 +4686,6 @@ msgstr "O AGC do mic define o nível"
 msgctxt "WHY_NOISE_REDUCTION_NOT_IN_BUILD"
 msgid "Noise reduction: not in this build"
 msgstr "Redução de ruído: não inclusa"
-
-#: core/ui/ui_menus.c
-msgctxt "WHY_NOT_ON_THIS_RADIO"
-msgid "Not on this radio"
-msgstr "Não neste rádio"
 
 #: core/ui/ui_menus.c
 msgctxt "WHY_MIC_AGC_NOT_IN_BUILD"
@@ -5102,6 +5172,111 @@ msgctxt "POS_TOAST_RANGE"
 msgid "Up to 90 N/S, 180 E/W"
 msgstr "Até 90 N/S, 180 E/W"
 
+#: core/ui/ui_rooms.c
+msgctxt "WX_TOAST_YSF_ONLY"
+msgid "Rooms: on a YSF channel"
+msgstr "Salas: num canal YSF"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_ROW_REFRESH"
+msgid "Refresh"
+msgstr "Atualizar"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_LABEL_NODE"
+msgid "Node"
+msgstr "Nó"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_LABEL_ROOM"
+msgid "Room"
+msgstr "Sala"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_LABEL_ROOM_ID"
+msgid "Room ID"
+msgstr "ID da sala"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_ROW_CONNECT"
+msgid "Connect"
+msgstr "Conectar"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_ROW_DISCONNECT"
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_ROW_ROOMS"
+msgid "Rooms"
+msgstr "Salas"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_ROW_SEARCH"
+msgid "Search"
+msgstr "Buscar"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_VALUE_WAITING"
+msgid "Waiting..."
+msgstr "Aguardando..."
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_VALUE_NO_ANSWER"
+msgid "No answer"
+msgstr "Sem resposta"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_TOAST_ROOM_ID_FIRST"
+msgid "Type a room ID first"
+msgstr "Digite o ID da sala antes"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_BODY_NODE"
+msgid "Node: "
+msgstr "Nó: "
+
+#: core/ui/ui_rooms.c
+msgctxt "HINT_TYPE_OK_SEND_BACK"
+msgid "0-9 room  OK send  Back"
+msgstr "0-9 sala  OK envia  Voltar"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_ROW_NEXT_PAGE"
+msgid "Next page"
+msgstr "Próxima página"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_BODY_WAITING"
+msgid "Waiting for the node..."
+msgstr "Aguardando o nó..."
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_BODY_NOTHING_FOUND"
+msgid "Nothing found"
+msgstr "Nada encontrado"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_BODY_NO_LIST"
+msgid "No list yet"
+msgstr "Ainda sem lista"
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_BODY_OF"
+msgid " of "
+msgstr " de "
+
+#: core/ui/ui_rooms.c
+msgctxt "WX_TITLE_ROOMS"
+msgid "Rooms"
+msgstr "Salas"
+
+#: core/ui/ui_rooms.c
+msgctxt "HINT_OK_CONNECT_BACK"
+msgid "OK connect  Back"
+msgstr "OK conecta  Voltar"
+
 #: core/ui/ui_satellite.c
 msgctxt "SATELLITE_TLE_STALE"
 msgid "TLE is 14+ days old; refresh from site"
@@ -5333,6 +5508,11 @@ msgid "Registering"
 msgstr "Registrando"
 
 #: core/ui/ui_screens.c
+msgctxt "WHY_NO_CODEC"
+msgid "No codec: voice off"
+msgstr "Sem codec: voz desligada"
+
+#: core/ui/ui_screens.c
 msgctxt "HOME_STATE_P25T_PHASE2"
 msgid "{Phase 2 call skipped|Phase 2 skipped}"
 msgstr "{Chamada Fase 2 pulada|Fase 2 pulada}"
@@ -5351,6 +5531,11 @@ msgstr "Seguindo"
 msgctxt "HOME_STATE_NO_TX_FREQ"
 msgid "No TX frequency"
 msgstr "Sem frequência TX"
+
+#: core/ui/ui_screens.c
+msgctxt "HOME_STATE_NO_CALLSIGN"
+msgid "No callsign"
+msgstr "Sem indicativo"
 
 #: core/ui/ui_screens.c
 msgctxt "HOME_CHIP_BROADCAST_FM"
@@ -5413,11 +5598,6 @@ msgid "Mode: not in this build"
 msgstr "Modo: não incluso"
 
 #: core/ui/ui_screens.c
-msgctxt "WHY_NO_CODEC"
-msgid "No codec: voice off"
-msgstr "Sem codec: voz desligada"
-
-#: core/ui/ui_screens.c
 msgctxt "DENY_WHY_MODEM_NOT_RUNNING"
 msgid "DMR modem not running"
 msgstr "Modem DMR parado"
@@ -5458,6 +5638,11 @@ msgid "No DMR ID in codeplug"
 msgstr "Sem ID DMR no codeplug"
 
 #: core/ui/ui_screens.c
+msgctxt "DENY_WHY_NO_CALLSIGN"
+msgid "No callsign set"
+msgstr "Indicativo não definido"
+
+#: core/ui/ui_screens.c
 msgctxt "DENY_WHY_REPEATER_CHANNEL"
 msgid "Repeater channel: PTT off"
 msgstr "Canal repetidora: PTT desl."
@@ -5466,6 +5651,16 @@ msgstr "Canal repetidora: PTT desl."
 msgctxt "DENY_WHY_RADIO_REFUSED"
 msgid "Radio refused to send"
 msgstr "O rádio recusou transmitir"
+
+#: core/ui/ui_screens.c
+msgctxt "DENY_WHY_POWER_NOT_CALIBRATED"
+msgid "Power level not calibrated"
+msgstr "Potência não calibrada"
+
+#: core/ui/ui_screens.c
+msgctxt "DENY_WHY_CANT_TUNE"
+msgid "Can't tune this frequency"
+msgstr "Frequência fora do alcance"
 
 #: core/ui/ui_screens.c
 msgctxt "DENY_WHY_AIR_BENCH"
@@ -5588,6 +5783,11 @@ msgid "Set your DMR ID in qdmr"
 msgstr "Defina seu ID DMR no qdmr"
 
 #: core/ui/ui_screens.c
+msgctxt "DENY_FIX_SET_YSF_CALLSIGN"
+msgid "Set callsign in My radio"
+msgstr "Defina o indicativo em Meu rádio"
+
+#: core/ui/ui_screens.c
 msgctxt "DENY_FIX_TUNE_OUT_OF_BAND"
 msgid "Tune out of the band"
 msgstr "Saia da banda"
@@ -5596,6 +5796,11 @@ msgstr "Saia da banda"
 msgctxt "DENY_FIX_PICK_USER_CHANNEL"
 msgid "Pick a user channel to talk"
 msgstr "Escolha um canal de usuário"
+
+#: core/ui/ui_screens.c
+msgctxt "DENY_FIX_PICK_ANOTHER_POWER"
+msgid "Pick another power level"
+msgstr "Escolha outra potência"
 
 #: core/ui/ui_screens.c
 msgctxt "DENY_FIX_END_BENCH_ON_PC"
@@ -5866,6 +6071,16 @@ msgstr "Outro TG: não tocado"
 msgctxt "CALL_HINT_MON_DMON"
 msgid "MON: digital monitor"
 msgstr "MON: monitor digital"
+
+#: core/ui/ui_screens.c
+msgctxt "CALL_WHY_NOT_DN"
+msgid "Not DN voice: not played"
+msgstr "Não é voz DN: não tocada"
+
+#: core/ui/ui_screens.c
+msgctxt "CALL_WHY_OTHER_DGID"
+msgid "Other DG-ID: not played"
+msgstr "Outro DG-ID: não tocada"
 
 #: core/ui/ui_screens.c
 msgctxt "M17_STATE_OTHER_CAN"
@@ -6208,6 +6423,16 @@ msgid "{TX freq|TXFreq}"
 msgstr "{Freq TX|FreqTX}"
 
 #: core/ui/ui_screens.c
+msgctxt "QUICK_LABEL_ROOMS"
+msgid "Rooms"
+msgstr "Salas"
+
+#: core/ui/ui_screens.c
+msgctxt "QUICK_LABEL_SEND_GPS"
+msgid "{Send GPS|GPS TX}"
+msgstr "{Enviar GPS|GPS TX}"
+
+#: core/ui/ui_screens.c
 msgctxt "QUICK_LABEL_TONE_TX"
 msgid "Tone TX"
 msgstr "Tom TX"
@@ -6221,6 +6446,11 @@ msgstr "Tom RX"
 msgctxt "QUICK_VALUE_COPY"
 msgid "Copy"
 msgstr "Copiar"
+
+#: core/ui/ui_screens.c
+msgctxt "QUICK_VALUE_OPEN"
+msgid "Open"
+msgstr "Aberto"
 
 #: core/ui/ui_screens.c
 msgctxt "QUICK_HINT_SPLIT"
