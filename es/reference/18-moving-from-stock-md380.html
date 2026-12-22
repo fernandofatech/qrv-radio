@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es" data-prefix="../../" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving from Stock MD-380 Firmware | QRV Radio</title>
+<meta name="description" content="El manual de usuario upstream de RadioFoundry, la referencia completa que hereda QRV Radio.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Moving from Stock MD-380 Firmware | QRV Radio">
+<meta property="og:description" content="El manual de usuario upstream de RadioFoundry, la referencia completa que hereda QRV Radio.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/reference/18-moving-from-stock-md380.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/reference/18-moving-from-stock-md380.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/reference/18-moving-from-stock-md380.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/reference/18-moving-from-stock-md380.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/reference/18-moving-from-stock-md380.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/reference/18-moving-from-stock-md380.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../es/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menú"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menú">
+      <a href="../../es/index.html">Inicio</a><a href="../../es/instalar.html">Instalador</a><a href="../../es/codeplug.html">Codeplug</a><a href="../../es/manual/index.html">Manual</a><a href="../../es/screens.html">Pantallas</a><a href="../../es/simulator.html">Simulador</a><a href="../../es/shortcuts.html">Atajos</a>
+      <details class="dd"><summary>Más</summary><div class="ddm"><a href="../../es/install.html">Instalación manual</a><a href="../../es/architecture.html">Arquitectura</a><a href="../../es/compare.html">Comparación</a><a href="../../es/limitations.html">Limitaciones</a><a href="../../es/downloads.html">Descargas</a><a href="../../es/videos.html">Videos</a><a href="../../es/community.html">Comunidad</a><a href="../../es/reference/index.html" aria-current="page">Referencia completa (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Buscar" title="Buscar (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Idioma">Español</summary><div class="ddm"><a href="../../en/reference/18-moving-from-stock-md380.html" hreflang="en" lang="en">English</a><a href="../../pt/reference/18-moving-from-stock-md380.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/reference/18-moving-from-stock-md380.html" hreflang="es" lang="es" aria-current="true">Español</a><a href="../../fr/reference/18-moving-from-stock-md380.html" hreflang="fr" lang="fr">Français</a><a href="../../it/reference/18-moving-from-stock-md380.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/reference/18-moving-from-stock-md380.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema claro u oscuro" title="Tema claro u oscuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar">
+    <input type="search" placeholder="Busca en el manual, p. ej. M17, escaneo, hotspot" aria-label="Buscar" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter abre, las flechas mueven, Esc cierra. Pulsa / en cualquier parte para buscar.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Capítulos"><h2><a href="index.html">Referencia completa (upstream)</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-installing.html">Installing</a></li><li><a href="03-first-boot.html">First Boot</a></li><li><a href="04-programming.html">Programming the Radio</a></li><li><a href="05-keys-and-navigation.html">Keys and Navigation</a></li><li><a href="06-home-screen.html">The Home Screen</a></li><li><a href="07-channels-zones-vfo.html">Channels, Zones and the VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">Messages, Call Alert and Radio Check</a></li><li><a href="11-emergency.html">Emergency</a></li><li><a href="12-scan.html">Scan and Dual Watch</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">Hotspot Mode</a></li><li><a href="15-usb-network.html">USB Network Mode</a></li><li><a href="16-battery-and-power.html">Battery and Power</a></li><li><a href="17-settings.html">Settings</a></li><li><a href="18-moving-from-stock-md380.html" aria-current="page">Moving from Stock MD-380 Firmware</a></li><li><a href="18-satellite.html">Satellite Tracking</a></li><li><a href="19-moving-from-stock-dm32.html">Moving from Stock DM-32UV Firmware</a></li><li><a href="20-troubleshooting.html">Troubleshooting</a></li><li><a href="21-faq.html">FAQ</a></li><li><a href="22-glossary.html">Glossary</a></li><li><a href="23-radios.html">Radio Reference</a></li><li><a href="24-m17.html">M17</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><div class="callout small">Este es el manual upstream de RadioFoundry (MIT), sin cambios y en inglés. Todo lo que dice vale también para QRV Radio; lo que agrega QRV (M17 en la DM-1701, avisos de voz, escaneo de todas las zonas y canales, bandas predefinidas, la tarjeta del llamante) está descrito en el <a href="../manual/index.html">manual de QRV</a>.</div><h1>Moving from Stock MD-380 Firmware</h1>
+<p>This chapter is for a TYT MD-380, MD-390 or Retevis RT3 that runs TYT's stock firmware. One program, <code>md380_migrate.py</code>, does the whole move:</p>
+<ol>
+<li>It reads your codeplug from the radio: channels, zones, contacts, RX group lists, your DMR ID.</li>
+<li>It flashes RadioFoundry.</li>
+<li>It writes the codeplug back, plus the DMR ID (callsign) database.</li>
+</ol>
+<p>The web installer does the same: it backs up the radio, installs RadioFoundry, then converts the codeplug and writes it
+back (<a href="02-installing.html">Installing</a>). The Codeplug Editor converts a backup later (<a href="04-programming.html#files">Programming the
+radio</a>). Use this program to do it from the command line, with the ID database. What has been checked on the radio is in
+the <a href="23-radios.html#tyt-md-380">Radio reference</a>. Keep your stock firmware file, so you can go back to stock with TYT's
+updater.</p>
+<h2 id="what-you-need">What you need</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Item</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 3.8 or newer</td>
+<td>macOS and Linux tested on files only, Windows untested</td>
+</tr>
+<tr>
+<td>qdmr 0.12 or newer</td>
+<td>Brings the <code>dmrconf</code> command that converts the codeplug. macOS: <code>brew install qdmr</code>. Linux: your distribution's <code>qdmr</code> package. Windows: the installer from dm3mat.darc.de/qdmr</td>
+</tr>
+<tr>
+<td><code>pip install pyusb pyserial</code> and libusb</td>
+<td>libusb: macOS <code>brew install libusb</code>, Linux <code>apt install libusb-1.0-0</code></td>
+</tr>
+<tr>
+<td>The RadioFoundry image for your band</td>
+<td><code>rfoundry_md380_codec.bin</code> (codec included), or <code>rfoundry_md380.bin</code> with <code>--stock</code> (the tool merges the codec). A UHF image for a UHF radio, a VHF image for a VHF radio. See <a href="#getting-the-image">Getting the image</a></td>
+</tr>
+<tr>
+<td>TYT's <code>MD-380-D2.32(AD).bin</code>, or the bootloader key file</td>
+<td>The tool derives the bootloader key from the stock file and checks it. A key file (<code>--key</code>) works too</td>
+</tr>
+<tr>
+<td>The programming cable</td>
+<td>The radio's USB cable</td>
+</tr>
+</tbody>
+</table></div>
+<p>Where to get the stock file: TYT's download page (<a href="https://www.tyt888.com/download.html">tyt888.com/download.html</a>) ships
+the firmware update as a Windows program, and the <code>.bin</code> is inside it. The archive at
+<a href="https://md380.org/firmware/orig/">md380.org/firmware/orig</a> has every known MD-380 release as plain files. Use
+<strong>D2.32</strong> (<code>MD-380-D2.32(AD).bin</code>): it gives both the bootloader key and the voice codec. D2.30 gives the key only.
+The web flasher also takes TYT's download zip as it is, and checks every file by its SHA-256.</p>
+<p>A tester kit (<code>md380_migrate.py package</code>) is one folder with the script, its helpers, the image, a <code>README.txt</code> and
+a <code>requirements.txt</code>.</p>
+<h2 id="getting-the-image">Getting the image</h2>
+<p>The release page carries the image of each band. To build one yourself (<a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/dev/building.md">building</a>):</p>
+<pre><code>make BOARD=md380                                         # UHF: build/md380/rfoundry_md380.bin
+make BOARD=md380 BAND=vhf                                # VHF: build/md380-vhf/rfoundry_md380.bin
+</code></pre>
+<p>With TYT's <code>MD-380-D2.32(AD).bin</code> in <code>codecs/</code>, the build also writes <code>rfoundry_md380_codec.bin</code> with the codec merged in.</p>
+<h2 id="run-it">Run it</h2>
+<p>Look at every step first. This reads only files and touches nothing:</p>
+<pre><code>python3 md380_migrate.py all --image rfoundry_md380_codec.bin --stock &quot;MD-380-D2.32(AD).bin&quot; --dry-run
+</code></pre>
+<p>Then run it for real:</p>
+<pre><code>python3 md380_migrate.py all --image rfoundry_md380_codec.bin --stock &quot;MD-380-D2.32(AD).bin&quot;
+</code></pre>
+<p>The program asks before each step that needs you at the radio:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Step</th>
+<th>You do</th>
+<th>The program does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. Check</td>
+<td>nothing</td>
+<td>Checks dmrconf, the USB libraries, the image and the key. If something is missing, it stops before it touches the radio</td>
+</tr>
+<tr>
+<td>1. Backup</td>
+<td>Switch the radio on normally, cable in</td>
+<td>Reads the codeplug (<code>backup-stock.dfu</code>, <code>backup-stock.yaml</code>). Converts it for RadioFoundry and shows the counts before and after</td>
+</tr>
+<tr>
+<td>2. Flash</td>
+<td>Radio off. Hold <strong>PTT</strong> and the <strong>upper side key</strong>, switch on. The screen stays dark</td>
+<td>Shows the USB device and asks once more, then writes RadioFoundry</td>
+</tr>
+<tr>
+<td>3. Settings area</td>
+<td>Wait for the RadioFoundry Home screen</td>
+<td>Checks the radio runs RadioFoundry. The stock firmware's data sits where RadioFoundry keeps its settings, so it asks, saves that area to a file, and gives it to RadioFoundry</td>
+</tr>
+<tr>
+<td>4. Codeplug</td>
+<td>nothing</td>
+<td>Writes the codeplug, waits for the restart, reads it back and compares</td>
+</tr>
+<tr>
+<td>5. ID database</td>
+<td>nothing</td>
+<td>Writes the DMR ID database. A large one takes several minutes</td>
+</tr>
+</tbody>
+</table></div>
+<p>It keeps everything in <code>~/RadioFoundry-MD380-migration/&lt;date-time&gt;/</code> and never deletes those files. If a step fails, it
+stops and says why. When the failure comes after the flash, it prints the command that continues:</p>
+<pre><code>python3 md380_migrate.py restore --workdir ~/RadioFoundry-MD380-migration/20261011-101500
+</code></pre>
+<h2 id="your-codeplug-from-a-file">Your codeplug from a file</h2>
+<p>If you have the codeplug as a file, the program doesn't need to read the radio first. Give it with <code>--from</code>:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>File</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.rdt</code> (262,709 bytes)</td>
+<td>The TYT CPS</td>
+</tr>
+<tr>
+<td><code>.dfu</code></td>
+<td>dmrconf</td>
+</tr>
+<tr>
+<td><code>.yaml</code></td>
+<td>qdmr</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code>python3 md380_migrate.py all --from my-codeplug.rdt --image rfoundry_md380_codec.bin --stock &quot;MD-380-D2.32(AD).bin&quot;
+</code></pre>
+<p><code>md380_migrate.py backup --from FILE</code> only converts and checks, with no radio needed.</p>
+<h2 id="what-fits">What fits</h2>
+<p>RadioFoundry holds 1024 channels, 68 zones of 80 channels, 1024 contacts and 76 RX group lists. A stock MD-380 holds up to
+250 zones and 250 RX group lists. If yours has more, the program lists what would be left out (the last ones). It
+asks before it flashes. To choose yourself, open <code>backup-stock.yaml</code> in qdmr and delete what you don't need. Save it,
+and run again with <code>--from</code> on the saved file.</p>
+<p>The program also tidies the RX group lists. The TYT CPS heard only the talkgroups in a channel's list, so many
+codeplugs have one list per channel holding just that channel's talkgroup. RadioFoundry always hears the talkgroup a channel
+talks to, so those lists go, as do empty, duplicate and unused ones. Every channel keeps its talkgroup. <code>--no-cleanup</code>
+keeps the lists as they are.</p>
+<p>RadioFoundry uses the parts of the codeplug listed in <a href="04-programming.html">Programming the radio</a>. Scan lists, GPS
+systems and TYT's menu and button settings are not carried over.</p>
+<h2 id="the-dmr-id-database">The DMR ID database</h2>
+<p>The program writes RadioFoundry's DMR ID database in one of two ways:</p>
+<ul>
+<li>By default, dmrconf downloads the public DMR user database and picks the IDs nearest yours (internet needed).</li>
+<li><code>--users FILE</code> takes a users CSV instead: radioid.net's <code>user.csv</code>. The program shows the first records it read. If a file has no header row and the columns
+look wrong, give their order with <code>--users-columns id,callsign,fname,surname,city,state,country</code>.</li>
+</ul>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--db-limit N</code></td>
+<td>At most N records</td>
+</tr>
+<tr>
+<td><code>--id-prefix</code></td>
+<td>Picks records by your country's ID prefix</td>
+</tr>
+<tr>
+<td><code>--no-db</code></td>
+<td>Writes no database</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="going-back-to-stock">Going back to stock</h2>
+<p>TYT's updater file goes through the same bootloader:</p>
+<pre><code>python3 md380_migrate.py flash --image &quot;MD-380-D2.32(AD).bin&quot;
+</code></pre>
+<p>If the screen stays dark and the LED keeps blinking afterwards, the radio is still in the bootloader: switch it off
+and on. If the switch does nothing, take the battery off and refit it. The program tells you when it sees this.</p>
+<p>Then write your <code>backup-stock.rdt</code> or <code>backup-stock.dfu</code> with the TYT CPS or qdmr (<code>dmrconf write --radio md390</code>).</p>
+<h2 id="limits-and-notes">Limits and notes</h2>
+<ul>
+<li>Some early VHF radios have a small 1 MB flash chip. RadioFoundry keeps settings and the codeplug on it as on other
+radios, but its DMR ID database is limited to what fits.</li>
+<li>The program never changes the radio's calibration.</li>
+<li>Windows (untested): to flash, bind the bootloader (0483:DF11) to WinUSB with Zadig
+(<a href="02-installing.html#windows-the-bootloader-driver">steps</a>). That replaces the driver the TYT CPS uses for the same USB
+ID, so run the backup step first.</li>
+<li>Linux: the program prints the udev rule for 0483:DF11 if access is denied. Add yourself to the <code>dialout</code> group for
+the radio's serial port once it runs RadioFoundry.</li>
+<li>macOS: the radio's serial port is listed twice (<code>cu.usbmodem…</code> and <code>tty.usbmodem…</code>), and <code>dmrconf</code> can't choose
+between them. The program finds the radio by its USB ID and gives <code>dmrconf</code> the <code>cu.</code> name. <code>--port</code> takes
+<code>/dev/cu.usbmodem…</code> or <code>cu.usbmodem…</code>. With two radios connected it stops and asks for <code>--port</code>. <code>RFOUNDRY_PORT</code>
+works like <code>--port</code>.</li>
+</ul>
+</article>
+</main>
+<nav class="toc" aria-label="En esta página"><h2>En esta página</h2><ul><li class="l2"><a href="#what-you-need">What you need</a></li><li class="l2"><a href="#getting-the-image">Getting the image</a></li><li class="l2"><a href="#run-it">Run it</a></li><li class="l2"><a href="#your-codeplug-from-a-file">Your codeplug from a file</a></li><li class="l2"><a href="#what-fits">What fits</a></li><li class="l2"><a href="#the-dmr-id-database">The DMR ID database</a></li><li class="l2"><a href="#going-back-to-stock">Going back to stock</a></li><li class="l2"><a href="#limits-and-notes">Limits and notes</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio es una edición personalizada no oficial de RadioFoundry, hecha por la comunidad. No está respaldada por Baofeng, RadioFoundry ni ningún fabricante. Grabar un firmware puede anular la garantía; lo usas bajo tu propio riesgo. Transmite solo donde tu licencia de radioaficionado (u otra autorización) lo permita.</p>
+    <p>QRV Radio por PU2TQF y colaboradores. Basado en <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) de The RadioFoundry Authors. Sin cookies, sin rastreo, sin fuentes externas.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../es/community.html">Comunidad</a> · <a href="../../es/downloads.html">Descargas</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

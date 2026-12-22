@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="it" data-prefix="../../" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotspot Mode | QRV Radio</title>
+<meta name="description" content="Il manuale utente upstream di RadioFoundry, il riferimento completo che QRV Radio eredita.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Hotspot Mode | QRV Radio">
+<meta property="og:description" content="Il manuale utente upstream di RadioFoundry, il riferimento completo che QRV Radio eredita.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/reference/14-hotspot.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/reference/14-hotspot.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/reference/14-hotspot.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/reference/14-hotspot.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/reference/14-hotspot.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/reference/14-hotspot.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../it/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../../it/index.html">Home</a><a href="../../it/instalar.html">Installatore</a><a href="../../it/codeplug.html">Codeplug</a><a href="../../it/manual/index.html">Manuale</a><a href="../../it/screens.html">Schermate</a><a href="../../it/simulator.html">Simulatore</a><a href="../../it/shortcuts.html">Scorciatoie</a>
+      <details class="dd"><summary>Altro</summary><div class="ddm"><a href="../../it/install.html">Installazione manuale</a><a href="../../it/architecture.html">Architettura</a><a href="../../it/compare.html">Confronto</a><a href="../../it/limitations.html">Limiti</a><a href="../../it/downloads.html">Download</a><a href="../../it/videos.html">Video</a><a href="../../it/community.html">Comunità</a><a href="../../it/reference/index.html" aria-current="page">Riferimento completo (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Cerca" title="Cerca (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Lingua">Italiano</summary><div class="ddm"><a href="../../en/reference/14-hotspot.html" hreflang="en" lang="en">English</a><a href="../../pt/reference/14-hotspot.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/reference/14-hotspot.html" hreflang="es" lang="es">Español</a><a href="../../fr/reference/14-hotspot.html" hreflang="fr" lang="fr">Français</a><a href="../../it/reference/14-hotspot.html" hreflang="it" lang="it" aria-current="true">Italiano</a><a href="../../zh/reference/14-hotspot.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Cerca">
+    <input type="search" placeholder="Cerca nel manuale, es. M17, scansione, hotspot" aria-label="Cerca" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Invio apre, le frecce spostano, Esc chiude. Premi / ovunque per cercare.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Capitoli"><h2><a href="index.html">Riferimento completo (upstream)</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-installing.html">Installing</a></li><li><a href="03-first-boot.html">First Boot</a></li><li><a href="04-programming.html">Programming the Radio</a></li><li><a href="05-keys-and-navigation.html">Keys and Navigation</a></li><li><a href="06-home-screen.html">The Home Screen</a></li><li><a href="07-channels-zones-vfo.html">Channels, Zones and the VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">Messages, Call Alert and Radio Check</a></li><li><a href="11-emergency.html">Emergency</a></li><li><a href="12-scan.html">Scan and Dual Watch</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html" aria-current="page">Hotspot Mode</a></li><li><a href="15-usb-network.html">USB Network Mode</a></li><li><a href="16-battery-and-power.html">Battery and Power</a></li><li><a href="17-settings.html">Settings</a></li><li><a href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></li><li><a href="18-satellite.html">Satellite Tracking</a></li><li><a href="19-moving-from-stock-dm32.html">Moving from Stock DM-32UV Firmware</a></li><li><a href="20-troubleshooting.html">Troubleshooting</a></li><li><a href="21-faq.html">FAQ</a></li><li><a href="22-glossary.html">Glossary</a></li><li><a href="23-radios.html">Radio Reference</a></li><li><a href="24-m17.html">M17</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><div class="callout small">Questo è il manuale upstream di RadioFoundry (MIT), mostrato senza modifiche e in inglese. Tutto ciò che contiene vale anche per QRV Radio; le aggiunte di QRV (M17 sul DM-1701, voce guida, scansione di tutte le zone e di tutti i canali, bande preimpostate, la scheda del chiamante) sono descritte nel <a href="../manual/index.html">manuale QRV</a>.</div><h1>Hotspot Mode</h1>
+<p>In hotspot mode the radio is a DMR modem for a computer running MMDVMHost, Pi-Star or a similar host. The host
+connects the radio to a DMR network (BrandMeister, TGIF and others). The radio carries the calls to and from radios
+nearby on one frequency. The radio speaks the MMDVM modem protocol over its serial port. On radios with USB this is
+the USB serial port. On radios without USB it is the programming cable (<a href="23-radios.html">Radio reference</a>).</p>
+<p>Some radios leave hotspot mode out of their default image. On those radios <strong>Tools &gt; Hotspot</strong> is dimmed. The
+<a href="23-radios.html">Radio reference</a> lists them and says where hotspot mode is verified.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A computer with MMDVMHost (Linux, macOS), or a Pi-Star style image on a Raspberry Pi.</li>
+<li>The radio's USB cable, or its programming cable on a radio without USB.</li>
+<li>The codec isn't needed: the radio passes the DMR frames through without decoding the voice.</li>
+<li><strong>Settings &gt; Connections &gt; Hotspot allowed</strong> on (the default).</li>
+</ul>
+<h2 id="setting-up-mmdvmhost">Setting up MMDVMHost</h2>
+<p>Point MMDVMHost's modem at the radio's serial port and run it as a simplex DMR hotspot. The parts of <code>MMDVM.ini</code> that
+matter:</p>
+<pre><code>[General]
+Duplex=0
+
+[Info]
+RXFrequency=438800000
+TXFrequency=438800000
+
+[Modem]
+Protocol=uart
+UARTPort=/dev/ttyACM0
+UARTSpeed=115200
+
+[DMR]
+Enable=1
+ColorCode=1
+
+[DMR Network]
+Enable=1
+Slot1=0
+Slot2=1
+</code></pre>
+<ul>
+<li>On USB the port is <code>/dev/ttyACM0</code> (or the next number) on Linux and <code>/dev/cu.usbmodem...</code> on macOS. The radio's
+USB ID is 1FC9:0094.</li>
+<li>Use the same frequency for receive and transmit, inside the radio's bands (<a href="23-radios.html">Radio reference</a>).</li>
+<li>The radio uses timeslot 2 only: enable network slot 2 and disable slot 1.</li>
+<li>The baud rate is ignored on USB. 115200 works.</li>
+<li>Transmit power: with <code>RFLevel</code> in <code>[Modem]</code> left at 100 (the default), the radio transmits at the power set on the
+radio before the hotspot starts. A lower <code>RFLevel</code> picks a power step instead: 0 is the lowest step, and the steps
+spread evenly up to 99 %.</li>
+<li>Leave the other modes (D-Star, YSF, P25, NXDN, POCSAG, FM) off. The radio refuses them. POCSAG is accepted but never
+transmitted.</li>
+</ul>
+<p>On Pi-Star style images, choose a USB MMDVM modem on the radio's serial port and the settings above.</p>
+<p>The radio reports itself to the host as &quot;RadioFoundry&quot;, the radio model (for example &quot;RadioFoundry XR-100UV&quot;)
+and the firmware version.</p>
+<h2 id="starting">Starting</h2>
+<p>The radio enters hotspot mode by itself when the host opens the port and sends its first MMDVM request. The screen
+changes to the hotspot screen.</p>
+<img src="../../assets/screens/it/hotspot.png" width="225" alt="hotspot">
+<p>The hotspot screen shows:</p>
+<ul>
+<li>the state: STARTING, HOTSPOT, RX RF while a radio nearby talks, TX NET while a network call goes out;</li>
+<li>the frequency, the color code and the power the hotspot transmits at;</li>
+<li>the current or last call, with its source (&quot;RF&quot; or &quot;Net&quot;), the caller and the talkgroup.</li>
+</ul>
+<p><strong>OK</strong>, <strong>6</strong> (Tools), <strong>3</strong> (Hotspot) shows how to start hotspot mode. While it runs, the page has a &quot;Stop hotspot&quot;
+row.</p>
+<h2 id="while-in-hotspot-mode">While in hotspot mode</h2>
+<ul>
+<li><strong>*</strong> switches between the hotspot screen and the diagnostics page.</li>
+<li><strong>PTT</strong> doesn't transmit (&quot;Hotspot mode: PTT off&quot;).</li>
+<li>Any other key shows &quot;Hotspot on: OK stops it&quot;.</li>
+<li>If the host asks for a CW ID, the radio sends it in Morse on FM on the hotspot frequency, then returns to DMR. The
+Morse is 20 words per minute at 800 Hz.</li>
+</ul>
+<h2 id="stopping">Stopping</h2>
+<p>The radio leaves hotspot mode and returns to its channel when:</p>
+<ul>
+<li>you press <strong>OK</strong> or hold <strong>Back</strong> (&quot;Hotspot stopped&quot;);</li>
+<li>the host closes the port, or the USB cable is unplugged;</li>
+<li>the host sends nothing for 20 s.</li>
+</ul>
+<p>To stop the radio from entering hotspot mode at all, turn <strong>Settings &gt; Connections &gt; Hotspot allowed</strong> off.</p>
+<h2 id="mmdvm-sfr-single-frequency-repeater">MMDVM SFR (single frequency repeater)</h2>
+<p>In MMDVM SFR the hotspot repeats a call heard on timeslot 1 on timeslot 2 of the same frequency. It also sends the
+call to the network. Radios nearby in direct mode hear both. It isn't on every radio (<a href="23-radios.html">Radio reference</a>).</p>
+<p>The host turns MMDVM SFR on by running duplex with the receive and transmit frequencies equal (<code>Duplex=1</code>,
+<code>RXFrequency</code> = <code>TXFrequency</code>). Setting <code>Duplex=0</code> or different frequencies turns it off.</p>
+<p>The repeat timing measured on air is in the <a href="23-radios.html">Radio reference</a>.</p>
+<h2 id="standalone-sfr">Standalone SFR</h2>
+<p>Experimental: calls through a standalone SFR don't come through reliably yet, between some radios not at all. What
+fails, on which radio, and the workarounds are in <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/spec/sfr.md#6-known-issues-by-radio">Known issues by radio</a>.</p>
+<p>A channel can be a single frequency repeater, or a radio using one, without a host. Set the channel's SFR role in the
+Codeplug Editor. The channel must have one frequency (receive = transmit).</p>
+<p>The VFO can take a role too, with no codeplug change. In the DMR VFO open <strong>Tools &gt; Single-freq repeater</strong>: <strong>Role</strong>
+steps through Off, User, User (ERDM), Repeater and Repeater (ERDM style); <strong>Inbound slot</strong> switches TS1 and TS2. The
+VFO keeps its role, also after power off. It works only in DMR with one frequency: with a TX offset the page says the
+role is off. The VFO's color code is the repeater's on both slots. <strong>Copy to VFO</strong> brings a channel's role along.</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Role</th>
+<th>What the radio does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repeater (Rpt, Rpt Moto)</td>
+<td>Repeats every call heard on the inbound slot on the other slot, 90 ms later. PTT is off (&quot;Repeater channel&quot;). The radio shows receiving while it repeats; the red LED lights while it sends. It stays an ordinary channel while transmit is inhibited, the battery is critical or a scan or dual watch runs, and repeats again once that clears. <strong>Settings &gt; Talk &amp; listen &gt; SFR CW ID</strong> makes it send its callsign in Morse every 5 to 30 minutes, after traffic</td>
+</tr>
+<tr>
+<td>User (User, ERDM)</td>
+<td>Talks on the inbound slot, in step with the repeater. Plays the repeater's copy of a call. <strong>Settings &gt; Talk &amp; listen &gt; SFR receive</strong> can also take the talker's own copy: the first to arrive, or both, with each damaged frame taken from the other copy (Dual-path RX)</td>
+</tr>
+</tbody>
+</table></div>
+<p>All radios on the frequency must use the same inbound slot. A user with inbound slot 2 listens on slot 1, so it still
+hears a user set to inbound slot 1: two set-ups can't share a frequency. There is no CACH on an SFR: users follow the
+repeater's slot sync. <strong>Tools &gt; Single-freq repeater</strong> shows the channel's role, its slots and what the repeater is
+doing. Details are in <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/spec/sfr.md">docs/spec/sfr.md</a>.</p>
+<h2 id="two-radios-as-a-duplex-repeater">Two radios as a duplex repeater</h2>
+<p>Experimental: two radios, each on its own port of one computer, act as one full duplex repeater. One receives, the
+other transmits. Both need split duplex in their image. The <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/feature-matrix.md">feature matrix</a> shows which radios offer it. The computer runs
+<code>tools/split_duplex_host.py</code>. The slot numbering is still being checked on the bench. Details are in
+<a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/spec/split-duplex.md">docs/spec/split-duplex.md</a>.</p>
+</article>
+</main>
+<nav class="toc" aria-label="In questa pagina"><h2>In questa pagina</h2><ul><li class="l2"><a href="#what-you-need">What you need</a></li><li class="l2"><a href="#setting-up-mmdvmhost">Setting up MMDVMHost</a></li><li class="l2"><a href="#starting">Starting</a></li><li class="l2"><a href="#while-in-hotspot-mode">While in hotspot mode</a></li><li class="l2"><a href="#stopping">Stopping</a></li><li class="l2"><a href="#mmdvm-sfr-single-frequency-repeater">MMDVM SFR (single frequency repeater)</a></li><li class="l2"><a href="#standalone-sfr">Standalone SFR</a></li><li class="l2"><a href="#two-radios-as-a-duplex-repeater">Two radios as a duplex repeater</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio è un'edizione personalizzata di RadioFoundry, non ufficiale e fatta dalla comunità. Non è approvata da Baofeng, da RadioFoundry né da alcun produttore. Scrivere un firmware può far decadere la garanzia; lo usi a tuo rischio. Trasmetti solo dove la tua licenza di radioamatore (o altra autorizzazione) lo consente.</p>
+    <p>QRV Radio di PU2TQF e collaboratori. Basato su <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) di The RadioFoundry Authors. Niente cookie, niente tracciamento, niente font esterni.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../it/community.html">Comunità</a> · <a href="../../it/downloads.html">Download</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

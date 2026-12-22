@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="it" data-prefix="../../" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APRS, posizione e satelliti | QRV Radio</title>
+<meta name="description" content="Beacon e stazioni APRS, impostazioni di posizione e previsione dei passaggi satellitari sul DM-1701.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="APRS, posizione e satelliti | QRV Radio">
+<meta property="og:description" content="Beacon e stazioni APRS, impostazioni di posizione e previsione dei passaggi satellitari sul DM-1701.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/manual/14-aprs-gps-satellite.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/manual/14-aprs-gps-satellite.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/manual/14-aprs-gps-satellite.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/manual/14-aprs-gps-satellite.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/manual/14-aprs-gps-satellite.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/manual/14-aprs-gps-satellite.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../it/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../../it/index.html">Home</a><a href="../../it/instalar.html">Installatore</a><a href="../../it/codeplug.html">Codeplug</a><a href="../../it/manual/index.html" aria-current="page">Manuale</a><a href="../../it/screens.html">Schermate</a><a href="../../it/simulator.html">Simulatore</a><a href="../../it/shortcuts.html">Scorciatoie</a>
+      <details class="dd"><summary>Altro</summary><div class="ddm"><a href="../../it/install.html">Installazione manuale</a><a href="../../it/architecture.html">Architettura</a><a href="../../it/compare.html">Confronto</a><a href="../../it/limitations.html">Limiti</a><a href="../../it/downloads.html">Download</a><a href="../../it/videos.html">Video</a><a href="../../it/community.html">Comunità</a><a href="../../it/reference/index.html">Riferimento completo (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Cerca" title="Cerca (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Lingua">Italiano</summary><div class="ddm"><a href="../../en/manual/14-aprs-gps-satellite.html" hreflang="en" lang="en">English</a><a href="../../pt/manual/14-aprs-gps-satellite.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/manual/14-aprs-gps-satellite.html" hreflang="es" lang="es">Español</a><a href="../../fr/manual/14-aprs-gps-satellite.html" hreflang="fr" lang="fr">Français</a><a href="../../it/manual/14-aprs-gps-satellite.html" hreflang="it" lang="it" aria-current="true">Italiano</a><a href="../../zh/manual/14-aprs-gps-satellite.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Cerca">
+    <input type="search" placeholder="Cerca nel manuale, es. M17, scansione, hotspot" aria-label="Cerca" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Invio apre, le frecce spostano, Esc chiude. Premi / ovunque per cercare.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Capitoli"><h2><a href="index.html">Manuale</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduzione</a></li><li><a href="02-first-steps.html">Primi passi</a></li><li><a href="03-keys.html">Tasti e navigazione</a></li><li><a href="04-home.html">La schermata Home</a></li><li><a href="05-zones-channels-vfo.html">Zone, canali e VFO</a></li><li><a href="06-fm.html">FM</a></li><li><a href="07-dmr.html">DMR</a></li><li><a href="08-m17.html">M17</a></li><li><a href="09-fusion-p25-nxdn.html">Fusion, P25 e NXDN</a></li><li><a href="10-scan.html">Scansione e doppio ascolto</a></li><li><a href="10b-analyzer.html">Analizzatore</a></li><li><a href="11-voice-prompts.html">Voce guida</a></li><li><a href="12-messages-emergency.html">Messaggi ed emergenza</a></li><li><a href="13-hotspot.html">Modo hotspot</a></li><li><a href="14-aprs-gps-satellite.html" aria-current="page">APRS, posizione e satelliti</a></li><li><a href="15-settings.html">Impostazioni</a></li><li><a href="16-programming.html">Programmazione e dati</a></li><li><a href="17-battery-troubleshooting.html">Batteria e risoluzione dei problemi</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><h1>APRS, posizione e satelliti</h1>
+<h2 id="posizione">Posizione</h2>
+<p>Il DM-1701 esce di fabbrica senza GPS. Senza modulo, imposta una posizione fissa in <strong>Impostazioni &gt; Posizione</strong> (latitudine e longitudine, o un grid locator). La usano l'APRS, le richieste di posizione DMR e la previsione dei satelliti. <strong>Strumenti &gt; Posizione</strong> la mostra.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/it/position.png" width="300" height="240" loading="lazy" alt="position"><figcaption>position</figcaption></figure><figure class="shot"><img src="../../assets/screens/it/gps_grid.png" width="300" height="240" loading="lazy" alt="gps grid"><figcaption>gps grid</figcaption></figure></div>
+<h3 id="montare-un-modulo-gps-sperimentale">Montare un modulo GPS (sperimentale)</h3>
+<p>La scheda del DM-1701 ha i pin del GPS pronti, e QRV Radio ha già il driver. È <strong>disattivato di default</strong>, perché occupa circa 16 KB di flash e pochi hanno il modulo: scarica l'immagine <code>radioamador-gps</code> (dalla v26.12.14) o compila con <code>make BOARD=dm1701 CONFIG_GPS=y CONFIG_GPS_SKY=y</code>. Poi basta saldare un piccolo modulo NMEA a 3,3 V, come un ATGM336H o un GP-02:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Pin del modulo</th>
+<th>Punto sulla scheda</th>
+<th>Pin dell'STM32 (LQFP100)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TX (uscita NMEA)</td>
+<td>PA10, RX della USART1</td>
+<td>69</td>
+</tr>
+<tr>
+<td>Enable, se il modulo lo ha</td>
+<td>PA9</td>
+<td>68</td>
+</tr>
+<tr>
+<td>3,3 V e GND</td>
+<td>un punto a 3,3 V della scheda, come l'alimentazione della flash SPI</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>PA9 e PA10 sono uno accanto all'altro, sul lato del chip con i pin da 51 a 75. Al RX del modulo non va niente: la radio ascolta soltanto. Un modulo senza enable va diretto ai 3,3 V e PA9 resta libero.</p>
+<p>All'accensione la radio cerca il modulo da sola, in finestre di 5 secondi (9600 e poi 14400 baud). Appena sente una frase NMEA valida, il GPS prende il comando: posizione, ora UTC e data arrivano da lui, e <strong>Impostazioni &gt; Posizione &gt; GPS</strong> accende e spegne il modulo. Senza modulo non cambia nulla e l'avvio non lo aspetta.</p>
+<p>Per i satelliti è perfetto: la previsione dei passaggi e la correzione Doppler usano la tua posizione reale, anche in portatile.</p>
+<blockquote>
+<p><strong>Attenzione:</strong> è una saldatura fine su un chip SMD, dentro la radio. Fai prima il backup completo, calibrazione compresa. Il driver è quello degli MD-UV380 con GPS, ma non è ancora stato provato con un modulo su un DM-1701. L'hai provato? Raccontalo nel gruppo o apri una issue, con una foto e il modello del modulo.</p>
+</blockquote>
+<h2 id="aprs">APRS</h2>
+<p>QRV Radio invia beacon APRS in FM (AFSK 1200) e decodifica le stazioni che ascolta. Le stazioni ricevute sono elencate con distanza e direzione; aprine una per vedere commento e posizione.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/it/aprs_station.png" width="300" height="240" loading="lazy" alt="aprs station"><figcaption>aprs station</figcaption></figure><figure class="shot"><img src="../../assets/screens/it/aprs_station_text.png" width="300" height="240" loading="lazy" alt="aprs station text"><figcaption>aprs station text</figcaption></figure><figure class="shot"><img src="../../assets/screens/it/tx_aprs.png" width="300" height="240" loading="lazy" alt="tx aprs"><figcaption>tx aprs</figcaption></figure></div>
+<p>Imposta nominativo, SSID, simbolo, percorso e intervallo nelle impostazioni APRS. Rispetta la frequenza APRS della tua regione (144,800 MHz in Europa, 145,570 MHz in Brasile, 144,390 in Nord America).</p>
+<h2 id="satelliti">Satelliti</h2>
+<p>Le previsioni dei passaggi satellitari usano dati orbitali TLE installati da un computer via USB:</p>
+<pre><code>python tools/satellite_tle.py sync --source amsat --id 25544,43017
+</code></pre>
+<p>Poi <strong>Strumenti &gt; Satellite</strong> elenca i prossimi passaggi con ora, elevazione e frequenze corrette per l'effetto Doppler.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/it/satellite_passes.png" width="300" height="240" loading="lazy" alt="satellite passes"><figcaption>satellite passes</figcaption></figure><figure class="shot"><img src="../../assets/screens/it/satellite.png" width="300" height="240" loading="lazy" alt="satellite"><figcaption>satellite</figcaption></figure></div>
+<blockquote>
+<p>Senza GPS la radio non conosce l'ora con precisione. Imposta l'orologio (dal computer o a mano) prima di prevedere i passaggi, e tieni aggiornata la posizione fissa.</p>
+</blockquote>
+<nav class="pn"><a class="prev" href="13-hotspot.html">&larr; Modo hotspot</a><a class="next" href="15-settings.html">Impostazioni &rarr;</a></nav></article>
+</main>
+<nav class="toc" aria-label="In questa pagina"><h2>In questa pagina</h2><ul><li class="l2"><a href="#posizione">Posizione</a></li><li class="l3"><a href="#montare-un-modulo-gps-sperimentale">Montare un modulo GPS (sperimentale)</a></li><li class="l2"><a href="#aprs">APRS</a></li><li class="l2"><a href="#satelliti">Satelliti</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio è un'edizione personalizzata di RadioFoundry, non ufficiale e fatta dalla comunità. Non è approvata da Baofeng, da RadioFoundry né da alcun produttore. Scrivere un firmware può far decadere la garanzia; lo usi a tuo rischio. Trasmetti solo dove la tua licenza di radioamatore (o altra autorizzazione) lo consente.</p>
+    <p>QRV Radio di PU2TQF e collaboratori. Basato su <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) di The RadioFoundry Authors. Niente cookie, niente tracciamento, niente font esterni.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../it/community.html">Comunità</a> · <a href="../../it/downloads.html">Download</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

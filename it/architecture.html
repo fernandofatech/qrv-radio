@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="it" data-prefix="../" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architettura | QRV Radio</title>
+<meta name="description" content="Come è costruito QRV Radio: livelli, task FreeRTOS, la macchina a stati della radio, DSP e codec, la mappa della flash del DM-1701 e i numeri sulle prestazioni.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Architettura | QRV Radio">
+<meta property="og:description" content="Come è costruito QRV Radio: livelli, task FreeRTOS, la macchina a stati della radio, DSP e codec, la mappa della flash del DM-1701 e i numeri sulle prestazioni.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/architecture.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/architecture.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/architecture.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/architecture.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/architecture.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/architecture.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../it/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../it/index.html">Home</a><a href="../it/instalar.html">Installatore</a><a href="../it/codeplug.html">Codeplug</a><a href="../it/manual/index.html">Manuale</a><a href="../it/screens.html">Schermate</a><a href="../it/simulator.html">Simulatore</a><a href="../it/shortcuts.html">Scorciatoie</a>
+      <details class="dd"><summary>Altro</summary><div class="ddm"><a href="../it/install.html">Installazione manuale</a><a href="../it/architecture.html" aria-current="page">Architettura</a><a href="../it/compare.html">Confronto</a><a href="../it/limitations.html">Limiti</a><a href="../it/downloads.html">Download</a><a href="../it/videos.html">Video</a><a href="../it/community.html">Comunità</a><a href="../it/reference/index.html">Riferimento completo (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Cerca" title="Cerca (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Lingua">Italiano</summary><div class="ddm"><a href="../en/architecture.html" hreflang="en" lang="en">English</a><a href="../pt/architecture.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/architecture.html" hreflang="es" lang="es">Español</a><a href="../fr/architecture.html" hreflang="fr" lang="fr">Français</a><a href="../it/architecture.html" hreflang="it" lang="it" aria-current="true">Italiano</a><a href="../zh/architecture.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Cerca">
+    <input type="search" placeholder="Cerca nel manuale, es. M17, scansione, hotspot" aria-label="Cerca" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Invio apre, le frecce spostano, Esc chiude. Premi / ovunque per cercare.</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>Architettura</h1>
+<p>QRV Radio mantiene il progetto di RadioFoundry: <strong>un unico nucleo indipendente dalla radio</strong> gira su tutte le radio, e ogni radio aggiunge un sottile livello di scheda. Il nucleo non include mai un header di scheda e non verifica mai un define della radio; ciò che cambia da radio a radio gli arriva in fase di esecuzione tramite il descrittore della scheda, <code>board_t</code>.</p>
+<h2 id="livelli">Livelli</h2>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-label="Firmware layers: core, hal, boards, drivers, platform, third_party">
+<style>.b{fill:var(--bg3);stroke:var(--line);stroke-width:1.5}.v{fill:color-mix(in srgb,#7c3aed 30%,var(--bg3));stroke:#7c3aed}.c{fill:color-mix(in srgb,#50e6ff 18%,var(--bg3));stroke:#50e6ff}.t{fill:var(--fg);font-size:15px;font-weight:700}.s{fill:var(--fg2);font-size:12px}.a{stroke:var(--mut);stroke-width:1.5;fill:none;marker-end:url(#ar)}</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--mut)"/></marker></defs>
+<rect class="b v" x="20" y="14" width="720" height="70" rx="10"/><text class="t" x="36" y="40">core/</text>
+<text class="s" x="36" y="60">radio state machine, DMR stack, P25, NXDN, M17, UI, codeplug, settings, storage, hotspot (MMDVM),</text>
+<text class="s" x="36" y="76">host link, CPS, debug link, APRS, satellite, IP services (TCP, HTTP, mDNS, TFTP, SNMP), voice prompts</text>
+<path class="a" d="M380 84v22"/><text class="s" x="390" y="100">calls only hal/*.h and board.&lt;field&gt;</text>
+<rect class="b c" x="20" y="108" width="720" height="54" rx="10"/><text class="t" x="36" y="132">hal/</text>
+<text class="s" x="36" y="150">headers only: board_t, radio, DMR modem, audio, vocoder, display, input, flash, power, stream, netif</text>
+<path class="a" d="M200 162v22"/><path class="a" d="M560 162v22"/>
+<rect class="b" x="20" y="186" width="350" height="76" rx="10"/><text class="t" x="36" y="210">boards/dm1701/</text>
+<text class="s" x="36" y="228">board_t, pins, key map, power tables,</text><text class="s" x="36" y="244">codec hosting (AMBE+2 from stock image)</text>
+<rect class="b" x="390" y="186" width="350" height="76" rx="10"/><text class="t" x="406" y="210">drivers/</text>
+<text class="s" x="406" y="228">AT1846S, HR_C6000, ST7735 LCD, SPI NOR,</text><text class="s" x="406" y="244">key matrix, USB, NMEA GPS, battery math</text>
+<path class="a" d="M380 262v22"/>
+<rect class="b" x="20" y="286" width="720" height="50" rx="10"/><text class="t" x="36" y="310">platform/stm32f4/</text>
+<text class="s" x="200" y="310">start-up, clocks (72 or 144 MHz), interrupts, FreeRTOS port, memory layout</text>
+<rect class="b" x="20" y="346" width="720" height="40" rx="10"/><text class="t" x="36" y="371">third_party/</text>
+<text class="s" x="160" y="371">FreeRTOS, TinyUSB, ST HAL, CMSIS (permissive licenses)</text>
+</svg>
+</div>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Cartella</th>
+<th>Cosa contiene</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core/</code></td>
+<td>C portabile: macchina a stati della radio, stack DMR, P25, NXDN, M17, interfaccia, codeplug, impostazioni, memorizzazione, hotspot, collegamento con l'host, CPS, collegamento di debug, APRS, satelliti, servizi IP. I test su host lo compilano senza modifiche</td>
+</tr>
+<tr>
+<td><code>hal/</code></td>
+<td>Solo header: strutture di puntatori a funzione e tipi di dati tra il nucleo e una scheda</td>
+</tr>
+<tr>
+<td><code>boards/</code></td>
+<td>L'unico posto che conosce la radio: <code>board_t</code>, pin, mappa dei tasti, tabelle di potenza, ospitalità del codec</td>
+</tr>
+<tr>
+<td><code>drivers/</code></td>
+<td>Un chip ciascuno: RF AT1846S, modem DMR HR_C6000, controller LCD, SPI NOR, matrice dei tasti, USB, GPS</td>
+</tr>
+<tr>
+<td><code>platform/</code></td>
+<td>Il SoC: avvio, clock, interrupt, port di FreeRTOS, layout della memoria (STM32F405 per il DM-1701)</td>
+</tr>
+<tr>
+<td><code>third_party/</code></td>
+<td>FreeRTOS, TinyUSB, ST HAL e CMSIS, tutti con licenze permissive</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="task">Task</h2>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-label="FreeRTOS tasks and how they talk to the radio core">
+<style>.b{fill:var(--bg3);stroke:var(--line);stroke-width:1.5}.r{fill:color-mix(in srgb,#7c3aed 32%,var(--bg3));stroke:#7c3aed;stroke-width:2}.t{fill:var(--fg);font-size:14px;font-weight:700}.s{fill:var(--fg2);font-size:11.5px}.a{stroke:#50e6ff;stroke-width:1.6;fill:none;marker-end:url(#ar2)}.d{stroke:var(--mut);stroke-width:1.4;fill:none;stroke-dasharray:4 3;marker-end:url(#ar3)}</style>
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#50e6ff"/></marker><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--mut)"/></marker></defs>
+<rect class="r" x="280" y="120" width="200" height="90" rx="12"/><text class="t" x="300" y="146">radio task</text>
+<text class="s" x="300" y="166">state machine, squelch, PTT,</text><text class="s" x="300" y="182">RSSI poll every 25 ms,</text><text class="s" x="300" y="198">call stack tick, scan</text>
+<rect class="b" x="20" y="20" width="200" height="60" rx="10"/><text class="t" x="36" y="44">ui task</text><text class="s" x="36" y="64">frame pacing, drawing, menus</text>
+<rect class="b" x="20" y="135" width="200" height="60" rx="10"/><text class="t" x="36" y="159">input task</text><text class="s" x="36" y="179">key scan; PTT straight to radio</text>
+<rect class="b" x="20" y="250" width="200" height="60" rx="10"/><text class="t" x="36" y="274">host task</text><text class="s" x="36" y="294">MMDVM hotspot, CPS, debug link</text>
+<rect class="b" x="540" y="20" width="200" height="60" rx="10"/><text class="t" x="556" y="44">dmr task</text><text class="s" x="556" y="64">HR_C6000 modem events</text>
+<rect class="b" x="540" y="135" width="200" height="60" rx="10"/><text class="t" x="556" y="159">audio task</text><text class="s" x="556" y="179">PCM blocks, AMBE+2 / Codec2</text>
+<rect class="b" x="540" y="250" width="200" height="60" rx="10"/><text class="t" x="556" y="274">housekeeping / usb</text><text class="s" x="556" y="294">power switch, saves, TinyUSB</text>
+<path class="a" d="M220 50 C 260 60, 290 100, 320 120"/><path class="a" d="M220 165 H 280"/><path class="a" d="M220 280 C 260 270, 290 230, 320 210"/>
+<path class="d" d="M440 120 C 470 100, 500 70, 540 50"/><path class="d" d="M480 165 H 540"/><path class="d" d="M440 210 C 470 230, 500 270, 540 280"/>
+<text class="s" x="232" y="112">radio_req_* (queued, never waits)</text><text class="s" x="232" y="236">radio_view_t (a copy of state)</text>
+</svg>
+</div>
+<p>I task parlano con il nucleo radio solo tramite <strong>richieste</strong> (<code>radio_req_*</code>, accodate, senza mai attendere) e leggono una <strong>copia del suo stato</strong> (<code>radio_view_t</code>). L'interfaccia non chiama mai l'RTOS dal suo codice di comportamento: per questo lo stesso identico codice gira nel simulatore su host e nel tuo browser.</p>
+<h2 id="la-macchina-a-stati-della-radio">La macchina a stati della radio</h2>
+<p>Il task radio possiede il chip RF e il modem. Gestisce le richieste degli altri task, legge l'intensità del segnale ricevuto ogni <strong>25 ms</strong>, gestisce squelch, PTT e il timeout di trasmissione, fa avanzare lo stack delle chiamate DMR e guida la scansione. È qui che QRV Radio estende la scansione: tutte le zone, tutti i canali, una banda preimpostata tramite il VFO e l'elenco delle soste recenti.</p>
+<h2 id="dsp-e-codec">DSP e codec</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Modo</th>
+<th>Codec vocale</th>
+<th>Dove gira</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DMR</td>
+<td>AMBE+2</td>
+<td>Il codec del costruttore, copiato dal tuo firmware originale negli ultimi settori della flash al momento dell'installazione; chiamato dal task audio. Mai distribuito da questo progetto</td>
+</tr>
+<tr>
+<td>M17</td>
+<td>Codec 2 3200 (c2fx)</td>
+<td>Aperto, a virgola fissa, integrato nel firmware. Sul DM-1701 il codificatore richiede la CPU a 144 MHz</td>
+</tr>
+<tr>
+<td>P25</td>
+<td>IMBE</td>
+<td>Implementazione aperta in <code>core/mbe</code></td>
+</tr>
+<tr>
+<td>NXDN</td>
+<td>AMBE+2 (half rate)</td>
+<td>Lo stesso codec ospitato del DMR</td>
+</tr>
+<tr>
+<td>Fusion DN</td>
+<td>AMBE+2</td>
+<td>Lo stesso codec ospitato</td>
+</tr>
+<tr>
+<td>Voce guida</td>
+<td>IMBE</td>
+<td>Frasi codificate dal percorso IMBE del firmware stesso e decodificate sulla radio</td>
+</tr>
+</tbody>
+</table></div>
+<p>L'interfaccia radio dei modi aperti passa da un modem software (<code>core/air</code>) che crea le trame, fa l'interleaving e corregge gli errori in software. Le funzioni FEC (Golay, Hamming, BPTC, CRC) stanno in <code>core/fec</code>.</p>
+<h2 id="mappa-della-flash-dm-1701">Mappa della flash (DM-1701)</h2>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="DM-1701 flash map: internal 1 MB and external 16 MB SPI flash">
+<style>.b{fill:var(--bg3);stroke:var(--line);stroke-width:1.2}.t{fill:var(--fg);font-size:14px;font-weight:700}.s{fill:var(--fg2);font-size:11.5px}.m{fill:var(--mut);font-size:10.5px;font-family:ui-monospace,Menlo,monospace}</style>
+<text class="t" x="20" y="22">Internal flash, STM32F405 (1 MB)</text>
+<rect x="20" y="34" width="52" height="56" rx="4" style="fill:#475569"/><text class="s" x="25" y="66" style="fill:#fff">boot</text>
+<rect x="72" y="34" width="480" height="56" rx="4" style="fill:#7c3aed"/><text class="s" x="84" y="58" style="fill:#fff;font-weight:700">QRV Radio application (sectors 3 to 9, 720 KB)</text><text class="s" x="84" y="76" style="fill:#e9d5ff">about 96% used in the M17 build</text>
+<rect x="552" y="34" width="188" height="56" rx="4" style="fill:#0e7490"/><text class="s" x="562" y="58" style="fill:#fff;font-weight:700">AMBE+2 codec</text><text class="s" x="562" y="76" style="fill:#cffafe">from your stock image</text>
+<text class="m" x="20" y="104">0x08000000</text><text class="m" x="72" y="104">0x0800C000</text><text class="m" x="552" y="104">0x080C0000</text><text class="m" x="672" y="104">0x080FFFFF</text>
+<text class="s" x="20" y="124">The bootloader (0x08000000 to 0x0800BFFF) is never erased: the radio can always be recovered.</text>
+<text class="t" x="20" y="168">External SPI NOR data flash (16 MB)</text>
+<rect x="20" y="180" width="300" height="56" rx="4" class="b"/><text class="s" x="30" y="204" style="font-weight:700;fill:var(--fg)">calibration, settings, codeplug</text><text class="s" x="30" y="222">channels, zones, contacts</text>
+<rect x="320" y="180" width="140" height="56" rx="4" style="fill:#8b5cf6"/><text class="s" x="330" y="204" style="fill:#fff;font-weight:700">voice pack</text><text class="s" x="330" y="222" style="fill:#ede9fe">0xC00000, ~1.6 MB</text>
+<rect x="460" y="180" width="280" height="56" rx="4" style="fill:#155e75"/><text class="s" x="470" y="204" style="fill:#fff;font-weight:700">DMR ID database</text><text class="s" x="470" y="222" style="fill:#cffafe">callsign, name, city (RadioID)</text>
+<text class="m" x="20" y="250">0x000000</text><text class="m" x="320" y="250">0xC00000</text><text class="m" x="460" y="250">0xD8F000</text><text class="m" x="680" y="250">0xFFFFFF</text>
+<text class="s" x="20" y="282">RAM: 128 KB SRAM + 64 KB CCM. Typical free heap while running: 11 to 13 KB.</text>
+<text class="s" x="20" y="302">CPU: 72 MHz (builds without M17 voice) or 144 MHz (M17 voice, Codec2 encoder needs the headroom).</text>
+<text class="s" x="20" y="322">Addresses of the voice pack and ID database are those of the reference DM-1701 build; check your release notes.</text>
+</svg>
+</div>
+<h2 id="numeri-sulle-prestazioni">Numeri sulle prestazioni</h2>
+<p>Misurati sulla build di riferimento del DM-1701 con M17:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Metrica</th>
+<th>Valore</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Occupazione della regione applicativa</td>
+<td>circa 96% della regione da 720 KB</td>
+</tr>
+<tr>
+<td>Heap libero durante il funzionamento</td>
+<td>circa 11-13 KB</td>
+</tr>
+<tr>
+<td>Periodo di lettura RSSI</td>
+<td>25 ms</td>
+</tr>
+<tr>
+<td>Clock della CPU</td>
+<td>144 MHz con voce M17, 72 MHz senza</td>
+</tr>
+<tr>
+<td>Aggiornamento tramite la via stub</td>
+<td>circa 12-15 s (solo settori cambiati, verificati con CRC)</td>
+</tr>
+<tr>
+<td>Pacchetto voce</td>
+<td>circa 1,6 MB, 3032 frasi e parole, a 0xC00000</td>
+</tr>
+<tr>
+<td>Database degli ID DMR</td>
+<td>circa 319.000 record con città, nella flash dati</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="test">Test</h2>
+<p>La suite di test su host del progetto compila il nucleo per il computer ed esegue centinaia di test: stack di protocollo, codeplug, flussi dell'interfaccia confrontati con un budget di pressioni, e un giro di tutte le schermate. Il simulatore dell'interfaccia usato per la <a href="screens.html">galleria delle schermate</a> e per il <a href="simulator.html">simulatore nel browser</a> fa parte di questa suite.</p>
+</article>
+</main>
+<nav class="toc" aria-label="In questa pagina"><h2>In questa pagina</h2><ul><li class="l2"><a href="#livelli">Livelli</a></li><li class="l2"><a href="#task">Task</a></li><li class="l2"><a href="#la-macchina-a-stati-della-radio">La macchina a stati della radio</a></li><li class="l2"><a href="#dsp-e-codec">DSP e codec</a></li><li class="l2"><a href="#mappa-della-flash-dm-1701">Mappa della flash (DM-1701)</a></li><li class="l2"><a href="#numeri-sulle-prestazioni">Numeri sulle prestazioni</a></li><li class="l2"><a href="#test">Test</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio è un'edizione personalizzata di RadioFoundry, non ufficiale e fatta dalla comunità. Non è approvata da Baofeng, da RadioFoundry né da alcun produttore. Scrivere un firmware può far decadere la garanzia; lo usi a tuo rischio. Trasmetti solo dove la tua licenza di radioamatore (o altra autorizzazione) lo consente.</p>
+    <p>QRV Radio di PU2TQF e collaboratori. Basato su <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) di The RadioFoundry Authors. Niente cookie, niente tracciamento, niente font esterni.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../it/community.html">Comunità</a> · <a href="../it/downloads.html">Download</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

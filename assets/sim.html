@@ -1,0 +1,39 @@
+<div class="sim">
+  <div class="dm" aria-label="DM-1701">
+    <div class="sidek">
+      <button data-k="sk1" title="SK1 (M)">SK1</button>
+      <button data-k="ptt" class="ptt" title="PTT (Space)">PTT</button>
+      <button data-k="sk2" title="SK2 (A)">SK2</button>
+      <button data-k="sk3" title="SK3 (S)">SK3</button>
+    </div>
+    <div class="brandline">QRV RADIO</div>
+    <div class="lcd"><canvas width="150" height="120" tabindex="0" aria-label="screen"></canvas></div>
+    <div class="row">
+      <button data-k="p1" class="pk" title="P1 (Q)">P1</button>
+      <button data-k="up" title="Up">&#9650;</button>
+      <button data-k="p2" class="pk" title="P2 (W)">P2</button>
+    </div>
+    <div class="row">
+      <button data-k="ok" class="ok" title="OK / Menu (Enter)">OK<small>MENU</small></button>
+      <button data-k="down" title="Down">&#9660;</button>
+      <button data-k="back" class="bk" title="Back (Esc)">&#8617;<small>BACK</small></button>
+    </div>
+    <div class="keys">
+      <button data-k="1">1</button><button data-k="2">2<small>ABC</small></button><button data-k="3">3<small>DEF</small></button>
+      <button data-k="4">4<small>GHI</small></button><button data-k="5">5<small>JKL</small></button><button data-k="6">6<small>MNO</small></button>
+      <button data-k="7">7<small>PQRS</small></button><button data-k="8">8<small>TUV</small></button><button data-k="9">9<small>WXYZ</small></button>
+      <button data-k="star">*</button><button data-k="0">0</button><button data-k="hash">#</button>
+    </div>
+  </div>
+  <div class="simpanel">
+    <div class="ctl">
+      <label>{{sim_lang}} <select class="sim-lang">
+        <option value="en">English</option><option value="pt">Português</option><option value="es">Español</option>
+        <option value="fr">Français</option><option value="it">Italiano</option><option value="zh">中文</option></select></label>
+      <button class="act sim-reset" type="button">{{sim_reset}}</button>
+    </div>
+    <div class="ctl"><label>{{sim_scene}} <select class="sim-scene"><option value="">...</option></select></label></div>
+    <p class="simstatus" aria-live="polite">{{sim_loading}}</p>
+    <div class="sim-help">{{sim_keys_help}}</div>
+  </div>
+</div>

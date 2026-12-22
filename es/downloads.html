@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es" data-prefix="../" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descargas y registro de cambios | QRV Radio</title>
+<meta name="description" content="Imágenes del firmware QRV Radio, notas de versión y registro de cambios.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Descargas y registro de cambios | QRV Radio">
+<meta property="og:description" content="Imágenes del firmware QRV Radio, notas de versión y registro de cambios.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/downloads.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/downloads.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/downloads.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/downloads.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/downloads.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/downloads.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../es/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menú"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menú">
+      <a href="../es/index.html">Inicio</a><a href="../es/instalar.html">Instalador</a><a href="../es/codeplug.html">Codeplug</a><a href="../es/manual/index.html">Manual</a><a href="../es/screens.html">Pantallas</a><a href="../es/simulator.html">Simulador</a><a href="../es/shortcuts.html">Atajos</a>
+      <details class="dd"><summary>Más</summary><div class="ddm"><a href="../es/install.html">Instalación manual</a><a href="../es/architecture.html">Arquitectura</a><a href="../es/compare.html">Comparación</a><a href="../es/limitations.html">Limitaciones</a><a href="../es/downloads.html" aria-current="page">Descargas</a><a href="../es/videos.html">Videos</a><a href="../es/community.html">Comunidad</a><a href="../es/reference/index.html">Referencia completa (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Buscar" title="Buscar (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Idioma">Español</summary><div class="ddm"><a href="../en/downloads.html" hreflang="en" lang="en">English</a><a href="../pt/downloads.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/downloads.html" hreflang="es" lang="es" aria-current="true">Español</a><a href="../fr/downloads.html" hreflang="fr" lang="fr">Français</a><a href="../it/downloads.html" hreflang="it" lang="it">Italiano</a><a href="../zh/downloads.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema claro u oscuro" title="Tema claro u oscuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar">
+    <input type="search" placeholder="Busca en el manual, p. ej. M17, escaneo, hotspot" aria-label="Buscar" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter abre, las flechas mueven, Esc cierra. Pulsa / en cualquier parte para buscar.</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>Descargas</h1>
+<p>QRV Radio sale en <strong>cuatro ediciones</strong>, cada una con y sin GPS, más dos paquetes de voz. Todas comparten los mismos canales, zonas y ajustes: puedes cambiar de edición cuando quieras sin perder nada. Las imágenes están en la <a href="https://github.com/fernandofatech/qrv-radio/releases">página de releases de GitHub</a> y nunca incluyen el códec AMBE+2: el instalador lo toma del archivo de tu firmware original (<a href="install.html">Instalar</a>).</p>
+<div class="chooser"><h3>Elige tu imagen</h3><p class="small">Última versión: <strong>v26.12.22</strong></p><div class="ch-row"><label>Edición <select id="ch-ed"><option value="m17">M17</option><option value="fusion">Fusion</option><option value="eco">Eco</option><option value="radioamador">Radioaficionado</option></select></label><label>¿Tiene módulo GPS soldado? <select id="ch-gps"><option value="0">No</option><option value="1">Sí</option></select></label><label>Locuciones <select id="ch-voice"><option value="pt">Portugués</option><option value="en">Inglés</option><option value="none">Sin locuciones</option></select></label></div><p id="ch-desc"></p><p class="ch-btns"><a class="btn primary" id="ch-img" href="#">Descargar la imagen</a> <a class="btn" id="ch-voz" href="#">Descargar el paquete de voz</a> <a class="small" id="ch-sums" href="#">Sumas SHA-256</a></p><p class="small" id="ch-file"></p><p class="small">La imagen con GPS solo sirve si soldaste un módulo NMEA (ver el capítulo APRS, GPS y satélites del manual). Después de descargar, sigue los pasos de Instalar.</p></div><script>(function(){var D={"tag": "v26.12.22", "a": {"qrv-dm1701-eco-gps-v26.12.22.bin": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-eco-gps-v26.12.22.bin", "qrv-dm1701-eco-gps-v26.12.22.json": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-eco-gps-v26.12.22.json", "qrv-dm1701-eco-v26.12.22.bin": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-eco-v26.12.22.bin", "qrv-dm1701-eco-v26.12.22.json": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-eco-v26.12.22.json", "qrv-dm1701-fusion-gps-v26.12.22.bin": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-fusion-gps-v26.12.22.bin", "qrv-dm1701-fusion-gps-v26.12.22.json": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-fusion-gps-v26.12.22.json", "qrv-dm1701-fusion-v26.12.22.bin": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-fusion-v26.12.22.bin", "qrv-dm1701-fusion-v26.12.22.json": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-fusion-v26.12.22.json", "qrv-dm1701-m17-gps-v26.12.22.bin": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-m17-gps-v26.12.22.bin", "qrv-dm1701-m17-gps-v26.12.22.json": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-m17-gps-v26.12.22.json", "qrv-dm1701-m17-v26.12.22.bin": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-m17-v26.12.22.bin", "qrv-dm1701-m17-v26.12.22.json": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-m17-v26.12.22.json", "qrv-dm1701-radioamador-gps-v26.12.22.bin": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-radioamador-gps-v26.12.22.bin", "qrv-dm1701-radioamador-gps-v26.12.22.json": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-radioamador-gps-v26.12.22.json", "qrv-dm1701-radioamador-v26.12.22.bin": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-radioamador-v26.12.22.bin", "qrv-dm1701-radioamador-v26.12.22.json": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-radioamador-v26.12.22.json", "SHA256SUMS": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/SHA256SUMS", "voice-en.bin": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/voice-en.bin", "voz-pt.bin": "https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/voz-pt.bin"}, "s": {"m17": "M17: FM, DMR, voz M17, P25 y NXDN. CPU a 72 MHz en reposo y 144 MHz solo con la voz M17 activa.", "fusion": "Fusion: FM, DMR, Fusion (YSF) con salas, P25 y NXDN. CPU a 72 MHz.", "eco": "Eco: FM, DMR, P25 y NXDN. CPU a 72 MHz, la batería dura más.", "radioamador": "Radioaficionado: M17 y Fusion juntos, sin las funciones comerciales (trunking, cifrado, IP sobre DMR, SNMP, emergencia). Reloj variable.", "miss": "Esta combinación aún no está publicada en esta versión."}};var $=function(i){return document.getElementById(i)};var vlang=(document.documentElement.lang||"pt").slice(0,2)=="pt"?"pt":"en";$("ch-voice").value=vlang;function up(){var e=$("ch-ed").value,g=$("ch-gps").value=="1",v=$("ch-voice").value;var n="qrv-dm1701-"+e+(g?"-gps":"")+"-"+D.tag+".bin",u=D.a[n];$("ch-desc").textContent=D.s[e];var b=$("ch-img");if(u){b.href=u;b.removeAttribute("aria-disabled");$("ch-file").textContent=n;}else{b.removeAttribute("href");b.setAttribute("aria-disabled","true");$("ch-file").textContent=D.s.miss;}var vn=v=="pt"?"voz-pt.bin":v=="en"?"voice-en.bin":"",vu=D.a[vn];var c=$("ch-voz");c.style.display=vu?"":"none";if(vu)c.href=vu;var su=D.a["SHA256SUMS"];$("ch-sums").style.display=su?"":"none";if(su)$("ch-sums").href=su;}["ch-ed","ch-gps","ch-voice"].forEach(function(i){$(i).addEventListener("change",up)});up();})();</script>
+<h2 id="las-cuatro-ediciones">Las cuatro ediciones</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Edición</th>
+<th>Modos digitales</th>
+<th>Funciones comerciales</th>
+<th>CPU</th>
+<th>Para quién</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M17</strong></td>
+<td>DMR, <strong>voz M17</strong>, P25, NXDN</td>
+<td>sí</td>
+<td>72 MHz en reposo, 144 MHz solo con voz M17</td>
+<td>probar M17</td>
+</tr>
+<tr>
+<td><strong>Fusion</strong></td>
+<td>DMR, <strong>Fusion (YSF)</strong> con salas, P25, NXDN</td>
+<td>sí</td>
+<td>72 MHz</td>
+<td>salas YSF y WiRES-X</td>
+</tr>
+<tr>
+<td><strong>Eco</strong></td>
+<td>DMR, P25, NXDN</td>
+<td>sí</td>
+<td>72 MHz</td>
+<td>la batería más duradera</td>
+</tr>
+<tr>
+<td><strong>Radioamador</strong> (radioaficionado)</td>
+<td>DMR, <strong>voz M17</strong> y <strong>Fusion (YSF)</strong>, P25, NXDN</td>
+<td><strong>no</strong></td>
+<td>72 MHz en reposo, 144 MHz solo con voz M17</td>
+<td>operar solo en bandas de radioaficionado</td>
+</tr>
+</tbody>
+</table></div>
+<p>Todas tienen FM analógica, locuciones, tarjeta del llamante, Analizador, barrido por bandas, APRS y satélites.</p>
+<p><strong>Funciones comerciales</strong> son el trunking DMR Tier III y P25, IP sobre DMR, cifrado (privacidad DMR, scrambler NXDN), SNMP, estación de control y emergencia. Existen porque mucha gente usa la radio también fuera de las bandas de radioaficionado, en el trabajo o para escucha. Los canales comerciales del codeplug están en la memoria externa y funcionan en <strong>todas</strong> las ediciones; la Radioamador solo quita las funciones de sistemas comerciales. Sigue el perfil <code>amateur</code> de RadioFoundry y además quita trunking, IP sobre DMR y emergencia; el espacio liberado permite M17 y Fusion en la misma imagen.</p>
+<h2 id="con-o-sin-gps">Con o sin GPS</h2>
+<p>Cada edición tiene una imagen con <code>-gps</code> en el nombre. El DM-1701 no trae GPS de fábrica; el driver solo sirve si soldaste un módulo NMEA de 3,3 V (pasos en <a href="manual/14-aprs-gps-satellite.html">APRS, GPS y satélites</a>). Sin módulo, usa la imagen sin GPS: es unos 16 KB más pequeña. Con GPS, la radio usa su posición real en APRS y en las pasadas y el Doppler de los satélites.</p>
+<h2 id="paquetes-de-voz">Paquetes de voz</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Idioma</th>
+<th>Tamaño</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>voz-pt.bin</code></td>
+<td>Portugués</td>
+<td>1,2 MB</td>
+</tr>
+<tr>
+<td><code>voice-en.bin</code></td>
+<td>Inglés</td>
+<td>0,9 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p>El paquete va a la flash de datos de la radio y es el mismo para todas las ediciones. Usa el del mismo idioma que la interfaz, uno a la vez. Cómo cargarlo: <a href="manual/11-voice-prompts.html">Locuciones</a>.</p>
+<h2 id="verificar-la-descarga">Verificar la descarga</h2>
+<p>Cada versión publica un <code>SHA256SUMS</code>. En la carpeta de descarga:</p>
+<pre><code>shasum -a 256 -c SHA256SUMS --ignore-missing
+</code></pre>
+<h2 id="compílalo-tú-mismo">Compílalo tú mismo</h2>
+<pre><code>git clone https://github.com/fernandofatech/qrv-radio.git &amp;&amp; cd qrv-radio
+git checkout qrv-m17       &amp;&amp; make BOARD=dm1701 -j4                     # M17
+git checkout qrv-m17       &amp;&amp; make BOARD=dm1701 CONFIG_M17=n -j4        # Eco
+git checkout tela-chamador &amp;&amp; make BOARD=dm1701 -j4                     # Fusion
+git checkout qrv-ham       &amp;&amp; make BOARD=dm1701 VARIANT=radioamador -j4 # Radioamador
+</code></pre>
+<p>Para cualquier edición con GPS, añade <code>CONFIG_GPS=y CONFIG_GPS_SKY=y</code>. La imagen queda en <code>build/dm1701/rfoundry_dm1701.bin</code>. Necesitas el toolchain Arm GNU (<code>arm-none-eabi-gcc</code>), Python 3 y make; ver <code>docs/dev/building.md</code> en el repositorio. La variante está en <code>config/variants/radioamador.mk</code> y puedes crear la tuya igual.</p>
+<h2 id="todas-las-versiones-publicadas">Todas las versiones publicadas</h2>
+<div class="rel"><h3><a href="https://github.com/fernandofatech/qrv-radio/releases/tag/v26.12.22">QRV Radio v26.12.22</a></h3><p class="small">v26.12.22 · 2026-12-22</p><ul><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-eco-gps-v26.12.22.bin">qrv-dm1701-eco-gps-v26.12.22.bin</a> <small>681 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-eco-gps-v26.12.22.json">qrv-dm1701-eco-gps-v26.12.22.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-eco-v26.12.22.bin">qrv-dm1701-eco-v26.12.22.bin</a> <small>671 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-eco-v26.12.22.json">qrv-dm1701-eco-v26.12.22.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-fusion-gps-v26.12.22.bin">qrv-dm1701-fusion-gps-v26.12.22.bin</a> <small>656 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-fusion-gps-v26.12.22.json">qrv-dm1701-fusion-gps-v26.12.22.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-fusion-v26.12.22.bin">qrv-dm1701-fusion-v26.12.22.bin</a> <small>646 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-fusion-v26.12.22.json">qrv-dm1701-fusion-v26.12.22.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-m17-gps-v26.12.22.bin">qrv-dm1701-m17-gps-v26.12.22.bin</a> <small>702 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-m17-gps-v26.12.22.json">qrv-dm1701-m17-gps-v26.12.22.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-m17-v26.12.22.bin">qrv-dm1701-m17-v26.12.22.bin</a> <small>715 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-m17-v26.12.22.json">qrv-dm1701-m17-v26.12.22.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-radioamador-gps-v26.12.22.bin">qrv-dm1701-radioamador-gps-v26.12.22.bin</a> <small>620 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-radioamador-gps-v26.12.22.json">qrv-dm1701-radioamador-gps-v26.12.22.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-radioamador-v26.12.22.bin">qrv-dm1701-radioamador-v26.12.22.bin</a> <small>611 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/qrv-dm1701-radioamador-v26.12.22.json">qrv-dm1701-radioamador-v26.12.22.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/SHA256SUMS">SHA256SUMS</a> <small>0 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/voice-en.bin">voice-en.bin</a> <small>880 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.22/voz-pt.bin">voz-pt.bin</a> <small>1136 KB</small></li></ul></div><div class="rel"><h3><a href="https://github.com/fernandofatech/qrv-radio/releases/tag/v26.12.16">QRV Radio v26.12.16</a></h3><p class="small">v26.12.16 · 2026-12-15</p><ul><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-eco-gps-v26.12.16.bin">qrv-dm1701-eco-gps-v26.12.16.bin</a> <small>669 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-eco-gps-v26.12.16.json">qrv-dm1701-eco-gps-v26.12.16.json</a> <small>3 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-eco-v26.12.16.bin">qrv-dm1701-eco-v26.12.16.bin</a> <small>660 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-eco-v26.12.16.json">qrv-dm1701-eco-v26.12.16.json</a> <small>3 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-fusion-gps-v26.12.16.bin">qrv-dm1701-fusion-gps-v26.12.16.bin</a> <small>626 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-fusion-gps-v26.12.16.json">qrv-dm1701-fusion-gps-v26.12.16.json</a> <small>3 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-fusion-v26.12.16.bin">qrv-dm1701-fusion-v26.12.16.bin</a> <small>618 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-fusion-v26.12.16.json">qrv-dm1701-fusion-v26.12.16.json</a> <small>3 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-m17-gps-v26.12.16.bin">qrv-dm1701-m17-gps-v26.12.16.bin</a> <small>713 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-m17-gps-v26.12.16.json">qrv-dm1701-m17-gps-v26.12.16.json</a> <small>3 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-m17-v26.12.16.bin">qrv-dm1701-m17-v26.12.16.bin</a> <small>704 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-m17-v26.12.16.json">qrv-dm1701-m17-v26.12.16.json</a> <small>3 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-radioamador-gps-v26.12.16.bin">qrv-dm1701-radioamador-gps-v26.12.16.bin</a> <small>621 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-radioamador-gps-v26.12.16.json">qrv-dm1701-radioamador-gps-v26.12.16.json</a> <small>3 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-radioamador-v26.12.16.bin">qrv-dm1701-radioamador-v26.12.16.bin</a> <small>612 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/qrv-dm1701-radioamador-v26.12.16.json">qrv-dm1701-radioamador-v26.12.16.json</a> <small>3 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/RadioFoundry-manual-v26.12.16-zh.pdf">RadioFoundry-manual-v26.12.16-zh.pdf</a> <small>1099 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/RadioFoundry-manual-v26.12.16.pdf">RadioFoundry-manual-v26.12.16.pdf</a> <small>1087 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/SHA256SUMS">SHA256SUMS</a> <small>1 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/voice-en.bin">voice-en.bin</a> <small>880 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.16/voz-pt.bin">voz-pt.bin</a> <small>1136 KB</small></li></ul></div><div class="rel"><h3><a href="https://github.com/fernandofatech/qrv-radio/releases/tag/v26.12.15">QRV Radio v26.12.15</a></h3><p class="small">v26.12.15 · 2026-12-15</p><ul><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-eco-gps-v26.12.15.bin">qrv-dm1701-eco-gps-v26.12.15.bin</a> <small>669 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-eco-gps-v26.12.15.json">qrv-dm1701-eco-gps-v26.12.15.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-eco-v26.12.15.bin">qrv-dm1701-eco-v26.12.15.bin</a> <small>660 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-eco-v26.12.15.json">qrv-dm1701-eco-v26.12.15.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-fusion-gps-v26.12.15.bin">qrv-dm1701-fusion-gps-v26.12.15.bin</a> <small>626 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-fusion-gps-v26.12.15.json">qrv-dm1701-fusion-gps-v26.12.15.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-fusion-v26.12.15.bin">qrv-dm1701-fusion-v26.12.15.bin</a> <small>618 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-fusion-v26.12.15.json">qrv-dm1701-fusion-v26.12.15.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-m17-gps-v26.12.15.bin">qrv-dm1701-m17-gps-v26.12.15.bin</a> <small>713 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-m17-gps-v26.12.15.json">qrv-dm1701-m17-gps-v26.12.15.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-m17-v26.12.15.bin">qrv-dm1701-m17-v26.12.15.bin</a> <small>704 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-m17-v26.12.15.json">qrv-dm1701-m17-v26.12.15.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-radioamador-gps-v26.12.15.bin">qrv-dm1701-radioamador-gps-v26.12.15.bin</a> <small>621 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-radioamador-gps-v26.12.15.json">qrv-dm1701-radioamador-gps-v26.12.15.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-radioamador-v26.12.15.bin">qrv-dm1701-radioamador-v26.12.15.bin</a> <small>612 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/qrv-dm1701-radioamador-v26.12.15.json">qrv-dm1701-radioamador-v26.12.15.json</a> <small>5 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/RadioFoundry-manual-v26.12.14-zh.pdf">RadioFoundry-manual-v26.12.14-zh.pdf</a> <small>1098 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/RadioFoundry-manual-v26.12.14.pdf">RadioFoundry-manual-v26.12.14.pdf</a> <small>1087 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/RadioFoundry-manual-v26.12.15-zh.pdf">RadioFoundry-manual-v26.12.15-zh.pdf</a> <small>1099 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/RadioFoundry-manual-v26.12.15.pdf">RadioFoundry-manual-v26.12.15.pdf</a> <small>1087 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/SHA256SUMS">SHA256SUMS</a> <small>1 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/voice-en.bin">voice-en.bin</a> <small>880 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.15/voz-pt.bin">voz-pt.bin</a> <small>1136 KB</small></li></ul></div><div class="rel"><h3><a href="https://github.com/fernandofatech/qrv-radio/releases/tag/v26.12.14">QRV Radio v26.12.14</a></h3><p class="small">v26.12.14 · 2026-12-13</p><ul><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-eco-gps-v26.12.14.bin">qrv-dm1701-eco-gps-v26.12.14.bin</a> <small>668 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-eco-gps-v26.12.14.json">qrv-dm1701-eco-gps-v26.12.14.json</a> <small>4 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-eco-v26.12.14.bin">qrv-dm1701-eco-v26.12.14.bin</a> <small>659 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-eco-v26.12.14.json">qrv-dm1701-eco-v26.12.14.json</a> <small>4 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-fusion-gps-v26.12.14.bin">qrv-dm1701-fusion-gps-v26.12.14.bin</a> <small>625 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-fusion-gps-v26.12.14.json">qrv-dm1701-fusion-gps-v26.12.14.json</a> <small>4 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-fusion-v26.12.14.bin">qrv-dm1701-fusion-v26.12.14.bin</a> <small>617 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-fusion-v26.12.14.json">qrv-dm1701-fusion-v26.12.14.json</a> <small>4 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-m17-gps-v26.12.14.bin">qrv-dm1701-m17-gps-v26.12.14.bin</a> <small>712 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-m17-gps-v26.12.14.json">qrv-dm1701-m17-gps-v26.12.14.json</a> <small>4 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-m17-v26.12.14.bin">qrv-dm1701-m17-v26.12.14.bin</a> <small>702 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-m17-v26.12.14.json">qrv-dm1701-m17-v26.12.14.json</a> <small>4 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-radioamador-gps-v26.12.14.bin">qrv-dm1701-radioamador-gps-v26.12.14.bin</a> <small>620 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-radioamador-gps-v26.12.14.json">qrv-dm1701-radioamador-gps-v26.12.14.json</a> <small>4 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-radioamador-v26.12.14.bin">qrv-dm1701-radioamador-v26.12.14.bin</a> <small>611 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/qrv-dm1701-radioamador-v26.12.14.json">qrv-dm1701-radioamador-v26.12.14.json</a> <small>4 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/RadioFoundry-manual-v26.12.14-zh.pdf">RadioFoundry-manual-v26.12.14-zh.pdf</a> <small>1098 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/RadioFoundry-manual-v26.12.14.pdf">RadioFoundry-manual-v26.12.14.pdf</a> <small>1087 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/SHA256SUMS">SHA256SUMS</a> <small>0 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/voice-en.bin">voice-en.bin</a> <small>880 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.14/voz-pt.bin">voz-pt.bin</a> <small>1136 KB</small></li></ul></div><div class="rel"><h3><a href="https://github.com/fernandofatech/qrv-radio/releases/tag/v26.12.13">QRV Radio 1.0 (v26.12.13)</a></h3><p class="small">v26.12.13 · 2026-12-13</p><ul><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.13/qrv-dm1701-eco-v26.12.13.bin">qrv-dm1701-eco-v26.12.13.bin</a> <small>659 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.13/qrv-dm1701-fusion-v26.12.13.bin">qrv-dm1701-fusion-v26.12.13.bin</a> <small>617 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.13/qrv-dm1701-m17-v26.12.13.bin">qrv-dm1701-m17-v26.12.13.bin</a> <small>702 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.13/RadioFoundry-manual-v26.12.13.pdf">RadioFoundry-manual-v26.12.13.pdf</a> <small>1052 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.13/SHA256SUMS">SHA256SUMS</a> <small>0 KB</small></li><li><a href="https://github.com/fernandofatech/qrv-radio/releases/download/v26.12.13/voz-pt.bin">voz-pt.bin</a> <small>1136 KB</small></li></ul></div>
+<h2 id="registro-de-cambios">Registro de cambios</h2>
+<h3 id="v261222-correcciones-de-radiofoundry-diciembre-de-2026">v26.12.22: correcciones de RadioFoundry (diciembre de 2026)</h3>
+<ul>
+<li>Nueva base de RadioFoundry: M17 actualizado y 30 correcciones del proyecto original hasta el 22/12, entre ellas captar más de cada llamada en DMR, P25 y Tier III.</li>
+<li>Fusion (C4FM) ahora viene del propio RadioFoundry, con Salas YSF.</li>
+<li>El nivel de potencia más bajo aparece como 250 mW (antes 100 mW): misma posición del ajuste, con el valor sacado de la calibración de la radio.</li>
+<li>46 frases nuevas en portugués y tres pies de la pantalla de inicio que salían cortados.</li>
+<li>Si tenías la voz desactivada, vuelve a activarse una vez tras actualizar: basta con desactivarla otra vez.</li>
+</ul>
+<h3 id="v261216-corrección-de-c4fm-diciembre-de-2026">v26.12.16: corrección de C4FM (diciembre de 2026)</h3>
+<ul>
+<li>Fusion (C4FM): la radio se reiniciaba al soltar el PTT. Al final de cada transmisión YSF el firmware llamaba a una función de audio por USB que el DM-1701 no tiene. Afectaba a las ediciones Fusion y Radioamador de la v26.12.15 y anteriores. Gracias a Paulo por el aviso.</li>
+<li>M17 y Eco no cambian, solo el número de versión.</li>
+</ul>
+<h3 id="v261215-escucha-como-en-opengd77-diciembre-de-2026">v26.12.15: escucha como en OpenGD77 (diciembre de 2026)</h3>
+<ul>
+<li>Recepción también de 127 a 178, de 190 a 282 y de 380 a 564 MHz, en FM y DMR, con <strong>Ajustes &gt; Avanzado &gt; RX fuera de bandas</strong> activado. Son los rangos de OpenGD77; la transmisión no cambia.</li>
+<li>El Monitor al encender vale para todo el escaneo y para el VFO: el escaneo se detiene en llamadas de cualquier grupo.</li>
+<li>Filtros del monitor (solo mi CC, solo mi slot), tiempo por canal ajustable, espera de 5 s tras la señal, All Skip y squelch por canal leídos del codeplug.</li>
+<li>Escaneo del VFO con bandas nuevas (Servicio 380-400, 127-136, 190-282, 480-564) y un rango escrito: el inicio en RX, el fin en TX.</li>
+</ul>
+<h3 id="v261214-cuatro-ediciones-gps-opcional-y-voz-en-inglés-diciembre-de-2026">v26.12.14: cuatro ediciones, GPS opcional y voz en inglés (diciembre de 2026)</h3>
+<ul>
+<li>Nueva edición <strong>Radioamador</strong>: M17 y Fusion juntos, sin funciones comerciales (<code>make VARIANT=radioamador</code>).</li>
+<li>Reloj variable en las imágenes con M17: 72 MHz en reposo, 144 MHz solo con voz M17, vuelve a 72 tras 3 s. Pedido de Paulo en el grupo.</li>
+<li>GPS opcional: cada edición tiene una imagen <code>-gps</code> para radios con módulo NMEA soldado.</li>
+<li>Paquete de voz en inglés (<code>voice-en.bin</code>).</li>
+<li>Selector de imagen en esta página y vídeos en inglés para quien usa el sitio en otros idiomas.</li>
+</ul>
+<h3 id="analizador-versión-8-diciembre-de-2026">Analizador (versión 8, diciembre de 2026)</h3>
+<ul>
+<li>Herramientas &gt; Analizador: medidor de señal (dBm, unidades S, pico, pitido para cacería del zorro), búsqueda de tonos (50 tonos CTCSS y 208 códigos DCS), espectro (40 pasos del VFO alrededor de la frecuencia).</li>
+<li>Hablar y escuchar: bloqueo por canal ocupado (ocupado o tono incorrecto), roger beep en FM, sensibilidad del VOX, reanudación del escaneo: mantener, después de la señal y prioridad.</li>
+</ul>
+<h3 id="edición-hackeada-versión-7-diciembre-de-2026">Edición hackeada (versión 7, diciembre de 2026)</h3>
+<ul>
+<li>Nueva intro de arranque en tres actos (unos 3,6 s, cualquier tecla la salta): una terminal verde escribiendo la edición, el indicativo, la versión y los modos; un espectro animado con el logo QRV con efecto glitch; y luego indicativo, nombre, edición y versión. La pantalla fija anterior muestra el logo de QRV Radio en violeta y cian.</li>
+<li>Menú Escanear: esta zona, <strong>todas las zonas</strong>, <strong>todos los canales</strong>, una banda a través del VFO y <strong>paradas recientes</strong>.</li>
+<li>Marca QRV Radio.</li>
+</ul>
+<h3 id="voz-y-tarjeta-del-llamante-diciembre-de-2026">Voz y tarjeta del llamante (diciembre de 2026)</h3>
+<ul>
+<li>Avisos de voz desde un paquete de voz IMBE en la flash de datos (menús, zonas, canales, frecuencias del VFO). Actívalos en Ajustes &gt; Sonido.</li>
+<li>Tarjeta del llamante en color: indicativo, nombre, ciudad (hasta 3 líneas), ID DMR y señal en dBm.</li>
+<li>Último escuchado como tarjeta en color en Inicio, insignia de modo en la barra de estado, zona resaltada, atajos de menú en color.</li>
+<li>Herramientas &gt; Bandas: escaneo por VFO de bandas predefinidas (radioaficionados, satélite, marina, servicio, radiosondas, PMR/FRS).</li>
+<li>Barra de tiempo de transmisión: verde, naranja en el último 20%, roja en el último 10%.</li>
+<li>Interfaz en portugués de Brasil.</li>
+</ul>
+<h3 id="m17-versión-6-diciembre-de-2026">M17 (versión 6, diciembre de 2026)</h3>
+<ul>
+<li>Voz M17 (Codec2 3200) y mensajes de texto M17 en la DM-1701, CAN y squelch CAN, destinos y reflectores.</li>
+<li>Receptor M17 actualizado a la especificación 2.2.0: entrada tardía, categorías de dirección, receptor BERT.</li>
+<li>CPU a 144 MHz en la compilación con M17.</li>
+</ul>
+<h3 id="base">Base</h3>
+<ul>
+<li>Basado en RadioFoundry con la línea del fork de BI4AOQ (Fusion) y la pila M17 de pskillen, fusionado con upstream con regularidad.</li>
+</ul>
+</article>
+</main>
+<nav class="toc" aria-label="En esta página"><h2>En esta página</h2><ul><li class="l2"><a href="#las-cuatro-ediciones">Las cuatro ediciones</a></li><li class="l2"><a href="#con-o-sin-gps">Con o sin GPS</a></li><li class="l2"><a href="#paquetes-de-voz">Paquetes de voz</a></li><li class="l2"><a href="#verificar-la-descarga">Verificar la descarga</a></li><li class="l2"><a href="#compílalo-tú-mismo">Compílalo tú mismo</a></li><li class="l2"><a href="#todas-las-versiones-publicadas">Todas las versiones publicadas</a></li><li class="l2"><a href="#registro-de-cambios">Registro de cambios</a></li><li class="l3"><a href="#v261222-correcciones-de-radiofoundry-diciembre-de-2026">v26.12.22: correcciones de RadioFoundry (diciembre de 2026)</a></li><li class="l3"><a href="#v261216-corrección-de-c4fm-diciembre-de-2026">v26.12.16: corrección de C4FM (diciembre de 2026)</a></li><li class="l3"><a href="#v261215-escucha-como-en-opengd77-diciembre-de-2026">v26.12.15: escucha como en OpenGD77 (diciembre de 2026)</a></li><li class="l3"><a href="#v261214-cuatro-ediciones-gps-opcional-y-voz-en-inglés-diciembre-de-2026">v26.12.14: cuatro ediciones, GPS opcional y voz en inglés (diciembre de 2026)</a></li><li class="l3"><a href="#analizador-versión-8-diciembre-de-2026">Analizador (versión 8, diciembre de 2026)</a></li><li class="l3"><a href="#edición-hackeada-versión-7-diciembre-de-2026">Edición hackeada (versión 7, diciembre de 2026)</a></li><li class="l3"><a href="#voz-y-tarjeta-del-llamante-diciembre-de-2026">Voz y tarjeta del llamante (diciembre de 2026)</a></li><li class="l3"><a href="#m17-versión-6-diciembre-de-2026">M17 (versión 6, diciembre de 2026)</a></li><li class="l3"><a href="#base">Base</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio es una edición personalizada no oficial de RadioFoundry, hecha por la comunidad. No está respaldada por Baofeng, RadioFoundry ni ningún fabricante. Grabar un firmware puede anular la garantía; lo usas bajo tu propio riesgo. Transmite solo donde tu licencia de radioaficionado (u otra autorización) lo permita.</p>
+    <p>QRV Radio por PU2TQF y colaboradores. Basado en <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) de The RadioFoundry Authors. Sin cookies, sin rastreo, sin fuentes externas.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../es/community.html">Comunidad</a> · <a href="../es/downloads.html">Descargas</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

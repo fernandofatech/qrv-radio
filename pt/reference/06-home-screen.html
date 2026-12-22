@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-prefix="../../" data-lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Home Screen | QRV Radio</title>
+<meta name="description" content="O manual do RadioFoundry, a referência completa que o QRV Radio herda.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="The Home Screen | QRV Radio">
+<meta property="og:description" content="O manual do RadioFoundry, a referência completa que o QRV Radio herda.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/reference/06-home-screen.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/reference/06-home-screen.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/reference/06-home-screen.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/reference/06-home-screen.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/reference/06-home-screen.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/reference/06-home-screen.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../pt/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../../pt/index.html">Início</a><a href="../../pt/instalar.html">Instalador</a><a href="../../pt/codeplug.html">Codeplug</a><a href="../../pt/manual/index.html">Manual</a><a href="../../pt/screens.html">Telas</a><a href="../../pt/simulator.html">Simulador</a><a href="../../pt/shortcuts.html">Atalhos</a>
+      <details class="dd"><summary>Mais</summary><div class="ddm"><a href="../../pt/install.html">Instalação manual</a><a href="../../pt/architecture.html">Arquitetura</a><a href="../../pt/compare.html">Comparação</a><a href="../../pt/limitations.html">Limitações</a><a href="../../pt/downloads.html">Downloads</a><a href="../../pt/videos.html">Vídeos</a><a href="../../pt/community.html">Comunidade</a><a href="../../pt/reference/index.html" aria-current="page">Referência completa (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Buscar" title="Buscar (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Idioma">Português</summary><div class="ddm"><a href="../../en/reference/06-home-screen.html" hreflang="en" lang="en">English</a><a href="../../pt/reference/06-home-screen.html" hreflang="pt-BR" lang="pt-BR" aria-current="true">Português</a><a href="../../es/reference/06-home-screen.html" hreflang="es" lang="es">Español</a><a href="../../fr/reference/06-home-screen.html" hreflang="fr" lang="fr">Français</a><a href="../../it/reference/06-home-screen.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/reference/06-home-screen.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema claro ou escuro" title="Tema claro ou escuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar">
+    <input type="search" placeholder="Busque no manual, ex.: M17, varredura, hotspot" aria-label="Buscar" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter abre, setas andam, Esc fecha. Aperte / em qualquer lugar para buscar.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Capítulos"><h2><a href="index.html">Referência completa (upstream)</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-installing.html">Installing</a></li><li><a href="03-first-boot.html">First Boot</a></li><li><a href="04-programming.html">Programming the Radio</a></li><li><a href="05-keys-and-navigation.html">Keys and Navigation</a></li><li><a href="06-home-screen.html" aria-current="page">The Home Screen</a></li><li><a href="07-channels-zones-vfo.html">Channels, Zones and the VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">Messages, Call Alert and Radio Check</a></li><li><a href="11-emergency.html">Emergency</a></li><li><a href="12-scan.html">Scan and Dual Watch</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">Hotspot Mode</a></li><li><a href="15-usb-network.html">USB Network Mode</a></li><li><a href="16-battery-and-power.html">Battery and Power</a></li><li><a href="17-settings.html">Settings</a></li><li><a href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></li><li><a href="18-satellite.html">Satellite Tracking</a></li><li><a href="19-moving-from-stock-dm32.html">Moving from Stock DM-32UV Firmware</a></li><li><a href="20-troubleshooting.html">Troubleshooting</a></li><li><a href="21-faq.html">FAQ</a></li><li><a href="22-glossary.html">Glossary</a></li><li><a href="23-radios.html">Radio Reference</a></li><li><a href="24-m17.html">M17</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><div class="callout small">Este é o manual original do RadioFoundry (MIT), sem alterações e em inglês. Tudo aqui vale também para o QRV Radio; o que o QRV acrescenta (M17 no DM-1701, falas, varredura de todas as zonas e de todos os canais, bandas prontas, a ficha de quem fala) está no <a href="../manual/index.html">manual do QRV</a>.</div><h1>The Home Screen</h1>
+<p>Home answers four questions at a glance: where you are, what <strong>PTT</strong> will do, what is happening, and whether the radio
+is OK.</p>
+<img src="../../assets/screens/pt/home_dmr.png" width="225" alt="home_dmr">
+<img src="../../assets/screens/pt/home_fm.png" width="225" alt="home_fm">
+<h2 id="regions-top-to-bottom">Regions, top to bottom</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Region</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Status line</td>
+<td>Left: the state (IDLE, RX, TX, or NO TX when a transmission is refused; RX whenever the squelch is open, monitor included), the mode (DMR or FM), SCAN or MON when scan or monitor is on, and IP while USB is a network adapter, with an up and a down arrow after it once the computer has connected to it. Right: &quot;L&quot; when the keys are locked, &quot;M&quot; and a number for unread messages, a satellite dish on a radio with GPS (hollow while GPS is off, solid while it searches, with its feed arm and waves once it has a fix), the signal bars, the battery icon and the battery percentage. On a color screen the line is filled with the highlight color, its text black (Settings &gt; Display &gt; Filled status bar)</td>
+</tr>
+<tr>
+<td>Place</td>
+<td>The zone name and the channel's position in the zone (&quot;3/16&quot;). In the VFO: &quot;VFO&quot;</td>
+</tr>
+<tr>
+<td>Channel</td>
+<td>The channel number and name, as large as they fit. In the VFO: the frequency</td>
+</tr>
+<tr>
+<td>Talk target</td>
+<td>DMR: an arrow and where <strong>PTT</strong> goes, a talkgroup or person, as &quot;TG 91 World&quot;; a name too long to fit is cut (&quot;TG 201 Main O…&quot;) before the name is dropped. FM channel: the frequency the channel listens on, then a repeater's offset when the row has room (&quot;147.060 MHz +600k&quot;), with no arrow. On FM, while you hold <strong>PTT</strong>, and in the VFO (where the large frequency is the receive frequency), an arrow and the transmit frequency. Trunked P25 channel: what the radio is doing (<a href="07-channels-zones-vfo.html#p25-trunked-channels">P25 trunked channels</a>), and &quot;RX only&quot;, in the warning color, while it waits on a system it can't transmit on. During the reply window: a return arrow in a filled box, and a countdown. To read the talkgroup's name first (&quot;World TG 91&quot;), turn on <strong>Settings &gt; Display &gt; Talkgroup name first</strong>, or give a side key <strong>TG name / number</strong> (Settings &gt; Keys)</td>
+</tr>
+<tr>
+<td>Chips</td>
+<td>DMR: timeslot, color code, &quot;Rpt&quot; on a repeater channel, power (the signal bars show when the repeater is heard). FM: tone, bandwidth, power, squelch level</td>
+</tr>
+<tr>
+<td>Activity</td>
+<td>Idle: the last station heard and how long ago, or &quot;No calls heard yet&quot;. A setting the radio needs before it can transmit comes first, in the warning color (&quot;Set: Board revision&quot;, or &quot;Restart to apply&quot;), with the hint row saying where to set it. Receiving or transmitting: see below</td>
+</tr>
+<tr>
+<td>Hint row</td>
+<td>What the nearest keys do now</td>
+</tr>
+</tbody>
+</table></div>
+<p>A field changed for now (a temporary change) is drawn in a highlight color on Home, and the hint row says
+&quot;Back undo  Hold OK save&quot;.</p>
+<img src="../../assets/screens/pt/home_temporary.png" width="225" alt="home_temporary">
+<p>The battery percentage turns to the warning color at the low battery warning level (15 % by default) and below.</p>
+<h2 id="hint-row-messages">Hint row messages</h2>
+<p>The hint row changes with the situation. What the <strong>Back</strong> key does is always at the right end of the row, above the
+key. The most common hints:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Hint</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OK Menu  * Quick  # Joe</td>
+<td>The normal hint. The name after # is the last caller. <strong>#</strong> opens actions for them</td>
+</tr>
+<tr>
+<td>Back undo  Hold OK save</td>
+<td>The channel has temporary changes</td>
+</tr>
+<tr>
+<td># caller  Back end reply</td>
+<td>The reply window is running. <strong>PTT</strong> answers the last call</td>
+</tr>
+<tr>
+<td>Back: channel's talkgroup</td>
+<td>A talk target chosen for now is in use (&quot;Back default target&quot; where the row is narrow)</td>
+</tr>
+<tr>
+<td>Digital monitor  Back off</td>
+<td>Digital monitor is on</td>
+</tr>
+<tr>
+<td># skip  Back stop scan</td>
+<td>Scan is running</td>
+</tr>
+<tr>
+<td>No codec: voice off</td>
+<td>DMR channel without the codec merged</td>
+</tr>
+<tr>
+<td>0-9 freq  * Quick  Up/Dn</td>
+<td>In the VFO</td>
+</tr>
+<tr>
+<td>Keys locked: hold * to unlock</td>
+<td>The keys are locked (&quot;Locked: hold * to unlock&quot; where the row is narrow)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="receiving">Receiving</h2>
+<p>During a DMR call, Home shows the caller:</p>
+<ul>
+<li>the name, from your contacts or else from the DMR ID database in the codeplug;</li>
+<li>the DMR ID and the timeslot;</li>
+<li>the talker alias as it arrives, unless <strong>Settings &gt; Talk &amp; listen &gt; Show talker alias</strong> is off;</li>
+<li>the talkgroup, or &quot;Private to you&quot;;</li>
+<li>the signal strength (in DMR, the peak of the last 120 ms, so the empty timeslot doesn't show as a drop).</li>
+</ul>
+<img src="../../assets/screens/pt/rx_group.png" width="225" alt="rx_group">
+<img src="../../assets/screens/pt/rx_private.png" width="225" alt="rx_private">
+<p>A call that the radio hears but doesn't play shows why. The reasons are &quot;Other TG: not played&quot; (a talkgroup you don't
+listen to), &quot;Encrypted: not played&quot; and &quot;No codec: voice off&quot;. Hold <strong>Monitor</strong> to hear a call on another talkgroup.</p>
+<p>On FM, the activity region shows &quot;Receiving&quot; while the squelch is open, or &quot;Squelch open&quot; (monitor).</p>
+<p>On M17, Home shows the incoming caller, destination, and CAN. A call to everyone shows <strong>All</strong>. An ellipsis
+appears while Home is waiting for the callsign or CAN. <strong>Other CAN</strong> means the call is on a different CAN and
+the CAN filter is on. The other labels are <strong>Encrypted</strong>, <strong>Voice + data</strong>, <strong>Data</strong>, and <strong>Voice</strong>.
+If a relay provides the original caller's callsign, the <strong>via</strong> line names the relay. Text in the call setup
+appears above the hint as it arrives. On a small screen, the receive lines can replace the usual transmit details
+until the call ends. See <a href="24-m17.html#read-an-incoming-call">Read an incoming M17 call</a>.</p>
+<h2 id="transmitting">Transmitting</h2>
+<p>While you hold <strong>PTT</strong>, the screen shows TALKING, the target, the timeslot and color code (DMR), the time on air and
+the transmit timeout. DMR shows the time as &quot;0:07 of 3:00&quot;, FM as &quot;2:53 left of 3:00&quot;.</p>
+<p>On DMR the top line says what kind of call it is: &quot;TG 3100&quot; for a group call, &quot;Private 9991234&quot; for a private call.
+A private call shows the contact's name, and its ID when there is room. A name too long for the line keeps the name
+and drops the ID.</p>
+<img src="../../assets/screens/pt/tx.png" width="225" alt="tx">
+<img src="../../assets/screens/pt/tx_private.png" width="225" alt="tx_private">
+<p>On DMR the screen may first show WAITING (the radio waits for a free slot) or WAKING RPT (it wakes up the repeater).
+While it wakes the repeater, the red LED blinks once for each wake-up signal it sends, and lights steady once you are
+on the air.</p>
+<p>The radio also transmits without PTT on DMR: registration (ARS), text messages, positions, call alerts and their
+answers, and packet data from a computer on USB or serial. While it does, the status line shows TX, the red LED
+lights and Home says SENDING. Data the radio receives shows RX on the status line.</p>
+<p>When the radio refuses to transmit, the status line shows NO TX and the LEDs flash red, green, red, green, red, green
+once with the deny tone. On a busy channel there is no tone, and the call you are hearing keeps playing. The screen says why, and the hint row says what to do:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>This channel is RX only</td>
+<td>The channel is set receive only</td>
+<td>Pick another channel</td>
+</tr>
+<tr>
+<td>Outside ...</td>
+<td>The frequency is outside the radio's transmit bands</td>
+<td>Pick another channel, or tune into a band in the VFO</td>
+</tr>
+<tr>
+<td>TX time-out reached</td>
+<td>You talked longer than the transmit timeout</td>
+<td>Release <strong>PTT</strong> and press it again</td>
+</tr>
+<tr>
+<td>No TX frequency set</td>
+<td>The channel has no transmit frequency</td>
+<td>Fix the channel in the codeplug</td>
+</tr>
+<tr>
+<td>No codec: voice off</td>
+<td>DMR voice without the codec</td>
+<td>&quot;Add codec with rfoundry&quot; (<a href="02-installing.html#no-codec-no-codec-voice-off">Installing</a>)</td>
+</tr>
+<tr>
+<td>Channel busy</td>
+<td>Someone else is talking on the slot</td>
+<td>Wait for the call to end</td>
+</tr>
+<tr>
+<td>No repeater answered</td>
+<td>The repeater didn't wake up</td>
+<td>&quot;Check CC and range&quot;</td>
+</tr>
+<tr>
+<td>Hotspot mode: PTT off</td>
+<td>The radio is a hotspot</td>
+<td>Press <strong>OK</strong> to leave hotspot mode</td>
+</tr>
+<tr>
+<td>No DMR ID in codeplug</td>
+<td>The codeplug has no DMR ID</td>
+<td>Set your ID in the codeplug</td>
+</tr>
+<tr>
+<td>DMR modem not running</td>
+<td>The DMR chip didn't start</td>
+<td>Restart the radio. See <a href="20-troubleshooting.html">Troubleshooting</a></td>
+</tr>
+<tr>
+<td>Set: Board revision (or another hardware option)</td>
+<td>The radio can't detect it and won't transmit until it knows</td>
+<td>Settings &gt; Advanced &gt; Hardware (<a href="23-radios.html">Radios</a> says what to pick)</td>
+</tr>
+<tr>
+<td>Restart to apply</td>
+<td>A hardware option was changed and applies from the next start</td>
+<td>Switch the radio off and on</td>
+</tr>
+<tr>
+<td>Radio refused to send</td>
+<td>The radio's transmitter refused this transmission, or a P25 or NXDN transmission stopped because the radio's audio path to the transmitter stopped</td>
+<td>&quot;Release PTT, try again&quot;. If it repeats, restart the radio</td>
+</tr>
+<tr>
+<td>Modem refused to send</td>
+<td>The DMR chip refused the call, or took it and sent nothing for 1.5 s</td>
+<td>&quot;Release PTT, try again&quot;. If it repeats, restart the radio</td>
+</tr>
+<tr>
+<td>DMR modem is restarting</td>
+<td>The DMR chip stopped answering, and the radio restarts the chip</td>
+<td>&quot;Release PTT, try again&quot; after a few seconds</td>
+</tr>
+<tr>
+<td>Unsupported baseband version</td>
+<td>P25 or NXDN on a radio whose DMR chip runs a software version RadioFoundry doesn't support yet</td>
+<td>Report the version on the Diagnostics page's <code>sct sw</code> line in an issue</td>
+</tr>
+</tbody>
+</table></div>
+<p>The low and critical battery levels also limit transmitting. See <a href="16-battery-and-power.html">Battery and power</a>.</p>
+<h2 id="large-text">Large text</h2>
+<p><strong>Settings &gt; Display &gt; Large text</strong> shows only the status line, the channel name and the talk target, each as large as
+it fits. The radio keeps this setting across power off. It keeps <strong>Settings &gt; Display &gt; Hint row</strong> too.</p>
+<img src="../../assets/screens/pt/home_large_text.png" width="225" alt="home_large_text">
+</article>
+</main>
+<nav class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ul><li class="l2"><a href="#regions-top-to-bottom">Regions, top to bottom</a></li><li class="l2"><a href="#hint-row-messages">Hint row messages</a></li><li class="l2"><a href="#receiving">Receiving</a></li><li class="l2"><a href="#transmitting">Transmitting</a></li><li class="l2"><a href="#large-text">Large text</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">O QRV Radio é uma edição não oficial do RadioFoundry, feita pela comunidade. Não tem o aval da Baofeng, do RadioFoundry nem de nenhum fabricante. Gravar firmware pode anular a garantia; o uso é por sua conta e risco. Transmita só onde a sua licença de radioamador (ou outra autorização) permite.</p>
+    <p>QRV Radio por PU2TQF e colaboradores. Feito sobre o <a href="https://radiofoundry.org">RadioFoundry</a> (MIT), de The RadioFoundry Authors. Sem cookies, sem rastreamento, sem fontes externas.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../pt/community.html">Comunidade</a> · <a href="../../pt/downloads.html">Downloads</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

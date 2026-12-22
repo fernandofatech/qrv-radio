@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-prefix="../../" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM | QRV Radio</title>
+<meta name="description" content="The upstream RadioFoundry user manual, the complete reference QRV Radio inherits.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="FM | QRV Radio">
+<meta property="og:description" content="The upstream RadioFoundry user manual, the complete reference QRV Radio inherits.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/reference/08-fm.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/reference/08-fm.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/reference/08-fm.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/reference/08-fm.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/reference/08-fm.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/reference/08-fm.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../en/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../../en/index.html">Home</a><a href="../../en/instalar.html">Installer</a><a href="../../en/codeplug.html">Codeplug</a><a href="../../en/manual/index.html">Manual</a><a href="../../en/screens.html">Screens</a><a href="../../en/simulator.html">Simulator</a><a href="../../en/shortcuts.html">Shortcuts</a>
+      <details class="dd"><summary>More</summary><div class="ddm"><a href="../../en/install.html">Manual install</a><a href="../../en/architecture.html">Architecture</a><a href="../../en/compare.html">Comparison</a><a href="../../en/limitations.html">Limitations</a><a href="../../en/downloads.html">Downloads</a><a href="../../en/videos.html">Videos</a><a href="../../en/community.html">Community</a><a href="../../en/reference/index.html" aria-current="page">Full reference (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Search" title="Search (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Language">English</summary><div class="ddm"><a href="../../en/reference/08-fm.html" hreflang="en" lang="en" aria-current="true">English</a><a href="../../pt/reference/08-fm.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/reference/08-fm.html" hreflang="es" lang="es">Español</a><a href="../../fr/reference/08-fm.html" hreflang="fr" lang="fr">Français</a><a href="../../it/reference/08-fm.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/reference/08-fm.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Light or dark theme" title="Light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Search">
+    <input type="search" placeholder="Search the manual, e.g. M17, scan, hotspot" aria-label="Search" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter opens, arrows move, Esc closes. Press / anywhere to search.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Chapters"><h2><a href="index.html">Full reference (upstream)</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-installing.html">Installing</a></li><li><a href="03-first-boot.html">First Boot</a></li><li><a href="04-programming.html">Programming the Radio</a></li><li><a href="05-keys-and-navigation.html">Keys and Navigation</a></li><li><a href="06-home-screen.html">The Home Screen</a></li><li><a href="07-channels-zones-vfo.html">Channels, Zones and the VFO</a></li><li><a href="08-fm.html" aria-current="page">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">Messages, Call Alert and Radio Check</a></li><li><a href="11-emergency.html">Emergency</a></li><li><a href="12-scan.html">Scan and Dual Watch</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">Hotspot Mode</a></li><li><a href="15-usb-network.html">USB Network Mode</a></li><li><a href="16-battery-and-power.html">Battery and Power</a></li><li><a href="17-settings.html">Settings</a></li><li><a href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></li><li><a href="18-satellite.html">Satellite Tracking</a></li><li><a href="19-moving-from-stock-dm32.html">Moving from Stock DM-32UV Firmware</a></li><li><a href="20-troubleshooting.html">Troubleshooting</a></li><li><a href="21-faq.html">FAQ</a></li><li><a href="22-glossary.html">Glossary</a></li><li><a href="23-radios.html">Radio Reference</a></li><li><a href="24-m17.html">M17</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><div class="callout small">This is the upstream RadioFoundry manual (MIT), shown unchanged and in English. Everything here applies to QRV Radio too; the QRV additions (M17 on the DM-1701, voice prompts, scan of all zones and channels, band presets, the caller card) are described in the <a href="../manual/index.html">QRV manual</a>.</div><h1>FM</h1>
+<p>FM works on every radio. The <a href="23-radios.html">Radio reference</a> says which radios have FM verified. Radios that can't send touch tones or detect tones are listed there too.</p>
+<h2 id="quick-settings-on-an-fm-channel">Quick settings on an FM channel</h2>
+<p>Press <strong>*</strong> on Home. The tiles are laid out like the keypad. A number key acts on its tile directly.</p>
+<img src="../../assets/screens/en/quick_fm.png" width="225" alt="quick_fm">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Key</th>
+<th>Tile</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Power</td>
+<td>Steps through the radio's lowest level, its default (or second level when the default is lowest or highest) and its highest (<a href="16-battery-and-power.html#transmit-power">power levels</a>)</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Squelch</td>
+<td>Opens the squelch editor</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Tone</td>
+<td>Opens the tone editor</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>Mode</td>
+<td>Shows FM. Press it to listen and talk in DMR on the same frequencies, for now</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>Monitor</td>
+<td>Latches the squelch open, or closes it again. In the VFO this tile is TX freq (<a href="07-channels-zones-vfo.html#split-repeater-offset">Split</a>)</td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>VOX</td>
+<td>Voice-operated transmit on or off</td>
+</tr>
+<tr>
+<td><strong>7</strong></td>
+<td>Dual</td>
+<td>Dual watch on or off</td>
+</tr>
+<tr>
+<td><strong>8</strong></td>
+<td>Width</td>
+<td>Bandwidth 12.5 or 25 kHz (also in the VFO)</td>
+</tr>
+<tr>
+<td><strong>9</strong></td>
+<td>Bright</td>
+<td>Opens the brightness editor</td>
+</tr>
+<tr>
+<td><strong>0</strong></td>
+<td></td>
+<td>Opens Settings</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Up</strong> and <strong>Down</strong> move between the tiles. <strong>OK</strong> acts on the focused one. Press <strong>*</strong> or <strong>Back</strong> to close. Every
+change is temporary. Hold <strong>OK</strong> to save it to the channel.</p>
+<p>On radios with a <strong>Power level</strong> key, that key also steps the power on Home, one level per press through all of the
+radio's levels.</p>
+<h2 id="squelch">Squelch</h2>
+<ol>
+<li><strong>*</strong>, <strong>2</strong>. The squelch editor opens.</li>
+<li>Press <strong>Up</strong> or <strong>Down</strong>, or a number key from <strong>0</strong> to <strong>9</strong>. The change is live, so you hear it.</li>
+<li>Press <strong>OK</strong>, <strong>*</strong> or <strong>Back</strong> to close.</li>
+</ol>
+<p>The squelch level shows on Home as &quot;SQ&quot; and a number. The radio-wide default is in <strong>Settings &gt; Talk &amp; listen &gt;
+Default squelch</strong> (5 unless changed).</p>
+<img src="../../assets/screens/en/quick_fm_squelch.png" width="225" alt="quick_fm_squelch">
+<h2 id="monitor">Monitor</h2>
+<ul>
+<li>Hold <strong>Monitor</strong> to open the squelch while you hold it. The status line shows RX and MON, and the LED is green.</li>
+<li><strong>*</strong>, <strong>5</strong> latches the monitor on until you turn it off with <strong>*</strong>, <strong>5</strong> again.</li>
+<li>For a latch on one key, set a key to <strong>Monitor toggle</strong> in <a href="17-settings.html">Settings &gt; Keys</a>, on its press or its long
+press (a long press of <strong>SK1</strong>, say). It does what <strong>*</strong>, <strong>5</strong> does. The <strong>Monitor</strong> key itself is unchanged.</li>
+</ul>
+<h2 id="tones-ctcss-and-dcs">Tones (CTCSS and DCS)</h2>
+<ol>
+<li><strong>*</strong>, <strong>3</strong>. The tone editor opens on the transmit tone. The radio shows &quot;Up/Dn tone  # TX/RX&quot;.</li>
+<li>Press <strong>Up</strong> or <strong>Down</strong> to step through the CTCSS tones and DCS codes. The change is live.</li>
+<li>Press <strong>#</strong> to choose which tone you edit: both receive and transmit, transmit only, or receive only. The editor
+starts on both when they are the same.</li>
+<li>Press <strong>OK</strong> or <strong>*</strong> to close.</li>
+</ol>
+<p>With a DCS code, the radio stays on the air for 0.3 s after you release PTT and sends the DCS turn-off tone, with the microphone off.
+Radios set to the same code close their squelch on it, so they don't hear a noise burst at the end.</p>
+<p>Home shows the tone as a chip, for example &quot;T100.0&quot;.</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Chip</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T</td>
+<td>A transmit tone that differs from the receive tone</td>
+</tr>
+<tr>
+<td>R</td>
+<td>A receive tone without a transmit tone</td>
+</tr>
+<tr>
+<td>No tone</td>
+<td>No tone</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bandwidth">Bandwidth</h2>
+<p><strong>*</strong>, <strong>8</strong> switches between 12.5 and 25 kHz. Home shows &quot;12.5k&quot; or &quot;25k&quot;.</p>
+<h2 id="to-vfo">To VFO</h2>
+<p><strong>*</strong>, <strong>4</strong> copies the channel to the VFO and opens it (&quot;Copied to VFO&quot;). A channel has no temporary mode change. To
+try a frequency as DMR, copy it to the VFO and switch the VFO's mode there (<a href="07-channels-zones-vfo.html#copy-a-channel-to-the-vfo">the VFO</a>).</p>
+<h2 id="vox">VOX</h2>
+<p><strong>*</strong>, <strong>6</strong> turns VOX on for FM channels (&quot;VOX on: speak to transmit&quot;). The radio transmits when you speak and
+stops 1.5 s after you stop. Received audio never keys it, and <strong>PTT</strong> works as usual. The sensitivity has no menu
+item yet. Which radios have VOX is in the <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/feature-matrix.md">feature matrix</a>.</p>
+<h2 id="busy-channel-lockout-roger-beep-tone-burst">Busy channel lockout, roger beep, tone burst</h2>
+<p>The radio core has busy channel lockout and a roger beep; developers set them over the debug link. The 1750 Hz tone
+burst for repeater access has a side key (<strong>Tone burst</strong>, <a href="17-settings.html">Settings</a>) and a per-channel setting: with
+<strong>Tone burst</strong> on in a channel's settings (<a href="07-channels-zones-vfo.html#editing-a-channel">Editing a channel</a>), every PTT
+on it starts with 1 s of 1750 Hz, then the microphone.</p>
+<h2 id="transmit-timeout">Transmit timeout</h2>
+<p>The radio stops transmitting after the transmit timeout and shows &quot;TX time-out reached&quot;. A channel's own timeout from
+the codeplug wins. When it is 0, <strong>Settings &gt; Talk &amp; listen &gt; TX timeout</strong> applies (3 minutes unless changed). A
+warning beep sounds 10 s before the timeout.</p>
+<h2 id="touch-tones-dtmf">Touch tones (DTMF)</h2>
+<p>Hold <strong>PTT</strong> on an FM channel and press <strong>0</strong> to <strong>9</strong>, <strong>*</strong> or <strong>#</strong>: the radio sends that key's touch tone for as
+long as you hold the key, and at least 0.1 s for a quick tap. The microphone is muted while a tone plays. Keys pressed
+quickly one after another each send their own tone with a short pause between them. The second line of the transmit
+screen shows &quot;DTMF&quot; and the last digits sent.</p>
+<ul>
+<li>A radio with extra keypad keys can send A to D (<a href="23-radios.html">Radio reference</a>).</li>
+<li>Locked keys send nothing.</li>
+<li>On a DMR channel the keys do nothing while you transmit.</li>
+<li>During a 1750 Hz burst or the roger beep the keys do nothing.</li>
+<li>When the radio transmits on its own (an APRS beacon), or refuses to transmit (&quot;NO TX&quot;), the keys work as usual.</li>
+</ul>
+<p>Stored DTMF codes and touch tone decoding are not built yet.</p>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#quick-settings-on-an-fm-channel">Quick settings on an FM channel</a></li><li class="l2"><a href="#squelch">Squelch</a></li><li class="l2"><a href="#monitor">Monitor</a></li><li class="l2"><a href="#tones-ctcss-and-dcs">Tones (CTCSS and DCS)</a></li><li class="l2"><a href="#bandwidth">Bandwidth</a></li><li class="l2"><a href="#to-vfo">To VFO</a></li><li class="l2"><a href="#vox">VOX</a></li><li class="l2"><a href="#busy-channel-lockout-roger-beep-tone-burst">Busy channel lockout, roger beep, tone burst</a></li><li class="l2"><a href="#transmit-timeout">Transmit timeout</a></li><li class="l2"><a href="#touch-tones-dtmf">Touch tones (DTMF)</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio is an unofficial, community-made custom edition of RadioFoundry. It is not endorsed by Baofeng, RadioFoundry or any manufacturer. Flashing firmware can void your warranty; you use it at your own risk. Transmit only where your amateur radio license (or other authorization) allows it.</p>
+    <p>QRV Radio by PU2TQF and contributors. Built on <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) by The RadioFoundry Authors. No cookies, no tracking, no external fonts.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../en/community.html">Community</a> · <a href="../../en/downloads.html">Downloads</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

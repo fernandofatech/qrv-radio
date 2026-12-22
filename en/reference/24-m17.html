@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" data-prefix="../../" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M17 | QRV Radio</title>
+<meta name="description" content="The upstream RadioFoundry user manual, the complete reference QRV Radio inherits.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="M17 | QRV Radio">
+<meta property="og:description" content="The upstream RadioFoundry user manual, the complete reference QRV Radio inherits.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/reference/24-m17.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/reference/24-m17.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/reference/24-m17.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/reference/24-m17.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/reference/24-m17.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/reference/24-m17.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../en/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../../en/index.html">Home</a><a href="../../en/instalar.html">Installer</a><a href="../../en/codeplug.html">Codeplug</a><a href="../../en/manual/index.html">Manual</a><a href="../../en/screens.html">Screens</a><a href="../../en/simulator.html">Simulator</a><a href="../../en/shortcuts.html">Shortcuts</a>
+      <details class="dd"><summary>More</summary><div class="ddm"><a href="../../en/install.html">Manual install</a><a href="../../en/architecture.html">Architecture</a><a href="../../en/compare.html">Comparison</a><a href="../../en/limitations.html">Limitations</a><a href="../../en/downloads.html">Downloads</a><a href="../../en/videos.html">Videos</a><a href="../../en/community.html">Community</a><a href="../../en/reference/index.html" aria-current="page">Full reference (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Search" title="Search (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Language">English</summary><div class="ddm"><a href="../../en/reference/24-m17.html" hreflang="en" lang="en" aria-current="true">English</a><a href="../../pt/reference/24-m17.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/reference/24-m17.html" hreflang="es" lang="es">Español</a><a href="../../fr/reference/24-m17.html" hreflang="fr" lang="fr">Français</a><a href="../../it/reference/24-m17.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/reference/24-m17.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Light or dark theme" title="Light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Search">
+    <input type="search" placeholder="Search the manual, e.g. M17, scan, hotspot" aria-label="Search" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter opens, arrows move, Esc closes. Press / anywhere to search.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Chapters"><h2><a href="index.html">Full reference (upstream)</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-installing.html">Installing</a></li><li><a href="03-first-boot.html">First Boot</a></li><li><a href="04-programming.html">Programming the Radio</a></li><li><a href="05-keys-and-navigation.html">Keys and Navigation</a></li><li><a href="06-home-screen.html">The Home Screen</a></li><li><a href="07-channels-zones-vfo.html">Channels, Zones and the VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">Messages, Call Alert and Radio Check</a></li><li><a href="11-emergency.html">Emergency</a></li><li><a href="12-scan.html">Scan and Dual Watch</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">Hotspot Mode</a></li><li><a href="15-usb-network.html">USB Network Mode</a></li><li><a href="16-battery-and-power.html">Battery and Power</a></li><li><a href="17-settings.html">Settings</a></li><li><a href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></li><li><a href="18-satellite.html">Satellite Tracking</a></li><li><a href="19-moving-from-stock-dm32.html">Moving from Stock DM-32UV Firmware</a></li><li><a href="20-troubleshooting.html">Troubleshooting</a></li><li><a href="21-faq.html">FAQ</a></li><li><a href="22-glossary.html">Glossary</a></li><li><a href="23-radios.html">Radio Reference</a></li><li><a href="24-m17.html" aria-current="page">M17</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><div class="callout small">This is the upstream RadioFoundry manual (MIT), shown unchanged and in English. Everything here applies to QRV Radio too; the QRV additions (M17 on the DM-1701, voice prompts, scan of all zones and channels, band presets, the caller card) are described in the <a href="../manual/index.html">QRV manual</a>.</div><h1>M17</h1>
+<p>M17 is a digital mode for direct calls and calls through a gateway. Check the <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/feature-matrix.md">feature matrix</a>
+for build availability and radio testing status. M17 is off in the default builds: build with <code>CONFIG_M17=y</code>
+(see <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/build-config.md">build configuration</a>) or pick it in a custom build of the web installer.</p>
+<h2 id="set-your-callsign">Set your callsign</h2>
+<ol>
+<li>From Home, press <strong>OK</strong>, <strong>7</strong> (Settings), then <strong>0</strong> (My radio).</li>
+<li>Move to <strong>M17 callsign</strong> and press <strong>OK</strong>.</li>
+<li>Enter up to nine characters from A–Z, 0–9, <code>-</code>, <code>/</code>, and <code>.</code>, then press <strong>OK</strong> to save. Lowercase letters
+become uppercase. Spaces are invalid in your own callsign.</li>
+</ol>
+<p>In letter mode, a tap on <strong>0</strong> tries a space and shows a warning. Repeated taps leave the callsign as entered.
+Hold <strong>0</strong> or switch to <strong>123</strong> mode to enter a zero.</p>
+<p>Save an empty entry to use the radio name. The radio skips leading spaces, takes the name up to the first space
+or hyphen, and uses that part in uppercase if it is valid. <strong>My radio</strong> shows the resulting callsign.</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>When you press PTT</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M17: set your callsign</strong></td>
+<td>Voice and packet transmissions require a valid callsign. Set one under <strong>My radio</strong>.</td>
+</tr>
+<tr>
+<td><strong>No memory for voice</strong></td>
+<td>The active M17 session could not reserve codec memory.</td>
+</tr>
+<tr>
+<td><strong>M17: receive only</strong></td>
+<td>The radio's M17 hardware path can receive only.</td>
+</tr>
+<tr>
+<td><strong>This channel is RX only</strong></td>
+<td>The stored channel is set to receive only.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="select-m17-in-the-vfo">Select M17 in the VFO</h2>
+<ol>
+<li>From Home, press <strong>OK</strong>, <strong>4</strong> (Zones), select the <strong>VFO</strong> row, and press <strong>OK</strong>.</li>
+<li>Enter the receive frequency.</li>
+<li>Press <strong>*</strong> to open Quick settings. Press <strong>4</strong> (Mode) until the mode is <strong>M17</strong>, then press <strong>Back</strong> to return
+Home. The cycle includes M17 when the build and radio support it.</li>
+</ol>
+<p>Home shows <strong>M17</strong> in the status strip. The VFO shows the frequency, and a stored channel shows its name. The talk
+line shows the configured <strong>CAN</strong>. When the channel allows transmit, an arrow points to the destination PTT will
+call. <strong>All</strong> means broadcast. The power line also shows the configured CAN where there is room. See
+<a href="07-channels-zones-vfo.html#the-vfo">The VFO</a>.</p>
+<img src="../../assets/screens/en/m17_home.png" width="225" alt="m17_home">
+<h2 id="quick-settings-on-the-m17-vfo">Quick settings on the M17 VFO</h2>
+<p>Press <strong>*</strong> to open Quick settings. In <strong>CAN</strong> or <strong>CAN squelch</strong>, use <strong>Up</strong> and <strong>Down</strong> to choose.
+Press <strong>OK</strong> to apply or <strong>Back</strong> to cancel.</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Key</th>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>2</strong></td>
+<td><strong>CAN</strong></td>
+<td>Sets the transmitted CAN from 0 to 15.</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><strong>CAN squelch</strong></td>
+<td><strong>On</strong> accepts only the configured CAN. <strong>Off</strong> accepts every CAN.</td>
+</tr>
+<tr>
+<td><strong>8</strong></td>
+<td><strong>Talk to</strong></td>
+<td>Chooses a temporary <a href="#change-who-you-talk-to-temporarily">destination</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>CAN and CAN squelch stay set when you change frequency. Restart restores CAN 0 and CAN squelch <strong>Off</strong>.</p>
+<h2 id="edit-a-stored-channel">Edit a stored channel</h2>
+<ol>
+<li>From Home, press <strong>OK</strong>, <strong>5</strong> (Channels), select a channel, and press <strong>OK</strong>.</li>
+<li>Move to <strong>Mode</strong> and press <strong>OK</strong> until it shows <strong>M17</strong>.</li>
+<li>Set <strong>CAN</strong>, <strong>CAN squelch</strong>, and <strong>Talk to</strong> as needed.</li>
+<li>Hold <strong>OK</strong> on the channel page or choose <strong>Save</strong>.</li>
+</ol>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Field</th>
+<th>How to set it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CAN</strong></td>
+<td>Press <strong>OK</strong>, enter a channel access number from 0 to 15, and press <strong>OK</strong>. A new M17 channel and the VFO start at 0.</td>
+</tr>
+<tr>
+<td><strong>CAN squelch</strong></td>
+<td>Press <strong>OK</strong> to toggle it. New stored M17 channels start <strong>On</strong>. The VFO defaults to <strong>Off</strong>.</td>
+</tr>
+<tr>
+<td><strong>Talk to</strong></td>
+<td>Press <strong>OK</strong> and pick <code>ALL</code>, <code>ECHO</code>, <code>INFO</code>, <code>UNLINK</code> or one of your M17 contacts, or choose <strong>Type a callsign…</strong>, enter a callsign or reflector address and press <strong>OK</strong>. Use up to nine characters from the callsign alphabet, plus spaces inside the address as in <code>M17-M17 A</code>. Blank or <code>ALL</code> calls everyone.</td>
+</tr>
+</tbody>
+</table></div>
+<img src="../../assets/screens/en/m17_channel.png" width="225" alt="m17_channel">
+<p>You can also set these fields in the <a href="04-programming.html#m17">Codeplug Editor</a>.</p>
+<h2 id="change-who-you-talk-to-temporarily">Change who you talk to temporarily</h2>
+<ol>
+<li>On an M17 channel or VFO, press <strong>*</strong>, <strong>8</strong> (Talk to).</li>
+<li>The list opens on the destination the radio is using now, marked with a dot. Use <strong>Up</strong> or <strong>Down</strong> to select <strong>Default</strong>, <strong>ALL</strong>, <strong>ECHO</strong>, <strong>INFO</strong>, <strong>UNLINK</strong>, one of your M17 contacts, or <strong>Type a callsign…</strong>. Digits narrow the list by name or callsign. Press <strong>OK</strong>.</li>
+<li>For <strong>Type a callsign…</strong>, edit the current destination and press <strong>OK</strong> to apply it. Broadcast opens an empty field.
+Save a blank field or enter <code>ALL</code> to call everyone. <strong>Not an M17 address</strong> leaves the editor open for correction.
+<strong>Back</strong> deletes a character or cancels when the field is empty. Hold <strong>Back</strong> where supported to cancel and go Home.</li>
+<li>Press <strong>Back</strong> from Quick settings to see the destination on Home.</li>
+</ol>
+<img src="../../assets/screens/en/m17_talk_to.png" width="225" alt="m17_talk_to">
+<img src="../../assets/screens/en/m17_talk_to_other.png" width="225" alt="m17_talk_to_other">
+<p><strong>Default</strong> shows and restores the programmed channel destination or the VFO's base destination. The temporary
+choice lasts until you choose <strong>Default</strong>, change the selected channel or VFO frequency, leave M17, select a
+different dual-watch pane, or restart. To change the programmed channel destination, use the channel editor.</p>
+<h2 id="m17-contacts">M17 contacts</h2>
+<p>An M17 contact is a name and a callsign in your contact list, next to your DMR contacts. Pick one in <strong>Talk to</strong> to
+call that station, and the radio shows its name where it would show the callsign.</p>
+<ul>
+<li><strong>Make one on the radio.</strong> In Quick settings <strong>Talk to</strong>, type a callsign and choose it; open <strong>Talk to</strong> again and
+choose <strong>Save as contact</strong>. Or open <strong>Contacts</strong>, <strong>New contact</strong>, step <strong>Type</strong> to <strong>M17</strong>, then set the name and the <strong>Callsign</strong>.
+<strong>Type</strong> offers M17 only on a radio that runs it.</li>
+<li><strong>Use one.</strong> In <strong>Contacts</strong> or <strong>Find</strong>, press <strong>OK</strong> on an M17 contact on an M17 channel or VFO to call it. On any
+other channel the radio says &quot;M17 contact: M17 channels only&quot;. In <strong>Talk to</strong>, the contacts sit after <strong>UNLINK</strong>;
+digits narrow the list by name or callsign.</li>
+<li><strong>Names.</strong> Home, Quick and <strong>Talk to</strong> show a contact's name for its callsign. A station that calls you shows its
+callsign, with the name before it when both fit the line.</li>
+</ul>
+<img src="../../assets/screens/en/m17_home_name.png" width="225" alt="m17_home_name">
+<img src="../../assets/screens/en/m17_rx_name.png" width="225" alt="m17_rx_name">
+<ul>
+<li><strong>ECHO, INFO and UNLINK</strong> are plain callsigns. A hotspot gateway or reflector that supports them acts on them; the
+radio treats them like any other callsign, and you can save one as a contact under a name you choose.</li>
+<li><strong>What the radio can't do yet.</strong> It can't edit or delete a contact: change or remove it with a codeplug tool that
+writes M17 contacts. A tool that writes the whole contact table without them removes the ones you made on the radio.</li>
+<li><strong>Build.</strong> M17 contacts need <code>CONFIG_M17_CONTACTS</code> (<a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/feature-matrix.md">feature matrix</a>); without it the contacts
+stay in the codeplug and are not listed.</li>
+</ul>
+<h2 id="read-an-incoming-call">Read an incoming call</h2>
+<p>Every M17 voice stream or packet transmission sends the configured CAN in its initial call setup. Home shows the
+incoming call's CAN on the receive line. With <strong>CAN squelch</strong> on, a call on a different CAN stays visible as
+<strong>Other CAN</strong>. The filter mutes its speech and drops its packet data. With squelch off, any CAN passes the filter.</p>
+<p>Home shows the caller, the addressed destination, and the received CAN and status. <strong>All</strong> on the receive line
+means the call was addressed to everyone. If you tune in after the call starts, you may see <strong>…</strong> while the radio
+gathers call setup information from the stream; it takes about a quarter of a second, wherever in the call you tuned
+in. A call to a room shows its name with a leading <code>#</code>, as in <code>#ABC</code>. The CAN and status can appear before the caller and destination.
+The incoming details clear when the call ends or you retune. See <a href="06-home-screen.html#receiving">The Home screen</a>.</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Voice</strong></td>
+<td>The incoming stream carries plain Codec 2 voice. Playback requires a voice-enabled build and codec memory.</td>
+</tr>
+<tr>
+<td><strong>No memory for voice</strong></td>
+<td>The call is visible, but the radio has no codec workspace for playback.</td>
+</tr>
+<tr>
+<td><strong>Voice + data</strong></td>
+<td>The stream declares both voice and data.</td>
+</tr>
+<tr>
+<td><strong>Data</strong></td>
+<td>The call carries data. This status alone gives no indication of a user message.</td>
+</tr>
+<tr>
+<td><strong>Encrypted</strong></td>
+<td>The call declares encryption.</td>
+</tr>
+<tr>
+<td><strong>Other CAN</strong></td>
+<td>The incoming CAN differs from the configured CAN and the filter is on.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Text sent as call setup metadata (META) appears above the key hints. When a relay supplies the original caller's
+callsign, Home shows that caller and names the relay on a <strong>via</strong> line.</p>
+<img src="../../assets/screens/en/m17_rx.png" width="225" alt="m17_rx">
+<img src="../../assets/screens/en/m17_rx_meta.png" width="225" alt="m17_rx_meta">
+<img src="../../assets/screens/en/m17_rx_via.png" width="225" alt="m17_rx_via">
+<h2 id="make-a-voice-call">Make a voice call</h2>
+<p>Microphone voice transmit requires a build with <code>CONFIG_M17_VOICE</code> and <code>CONFIG_M17_STATIC_CODEC</code>, plus a
+radio that supports M17 transmit and microphone capture. See <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/build-config.md">build configuration</a> and
+the <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/feature-matrix.md">feature matrix</a>.</p>
+<ol>
+<li>Set your callsign and select a transmit-enabled M17 channel or VFO on the intended frequency.</li>
+<li>Set <strong>CAN</strong> to match the receiving station or gateway. Check the destination on Home and use <strong>Talk to</strong>
+to change it if needed.</li>
+<li>Hold <strong>PTT</strong>, speak into the microphone, and release <strong>PTT</strong> when finished.</li>
+</ol>
+<p>The <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/feature-matrix.md">feature matrix</a> shows the radios where M17 voice transmit has been tested on air,
+through a Pi-Star hotspot (an ECHO call) and on simplex. On those, set <strong>Mic gain</strong> to <strong>5</strong> under Settings &gt; Talk &amp; listen
+(<a href="17-settings.html">Settings</a>), which is also the right step for DMR. Above 5 the radio's limiter
+takes the extra gain, so a louder step adds distortion and no volume.</p>
+<p>The programming cable stops the microphone working, so unplug it before you transmit.</p>
+<h2 id="hear-a-call">Hear a call</h2>
+<p>Plain voice playback requires <code>CONFIG_M17_VOICE</code> and codec memory. Select the matching M17 channel or VFO,
+set <strong>CAN squelch</strong> to accept the caller's CAN, and adjust the speaker volume. Home shows the caller and
+destination. Voice is off in default builds.</p>
+<p>The <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/feature-matrix.md">feature matrix</a> shows the radios where M17 voice receive has been tested on air,
+through a Pi-Star hotspot and on simplex. Known limits, both under investigation:</p>
+<ul>
+<li>Received M17 speech sounds a little robotic, less clear than DMR on the same radio.</li>
+<li>There are occasional short dropouts.</li>
+</ul>
+<p>Other radios have not been checked on air for M17 voice.</p>
+<p>Right after you release <strong>PTT</strong>, a hotspot or repeater may still be sending the end of your own transmission back.
+The radio doesn't play that: a call from your own callsign that was already under way when you unkeyed stays silent
+(Home still shows it). An echo test's reply, which starts as a new call, and every other station play as usual.</p>
+<h2 id="text-messages">Text messages</h2>
+<p>Compose, receive and reply to M17 text in the shared Messages inbox: steps, the destination rules and the result
+banners are in
+<a href="10-messages-and-signaling.html#sending-and-replying-over-m17">Sending and replying over M17</a>. Sending needs
+<code>CONFIG_M17_PACKET</code> built in (<a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/feature-matrix.md">feature matrix</a>) and a channel or VFO that can transmit. M17
+text messages don't exist at all in a build without <code>CONFIG_M17_PACKET</code>: M17 itself, and its stream and BERT
+modes, stay built. A receive-only channel can still receive M17 text; it just can't send a reply.</p>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#set-your-callsign">Set your callsign</a></li><li class="l2"><a href="#select-m17-in-the-vfo">Select M17 in the VFO</a></li><li class="l2"><a href="#quick-settings-on-the-m17-vfo">Quick settings on the M17 VFO</a></li><li class="l2"><a href="#edit-a-stored-channel">Edit a stored channel</a></li><li class="l2"><a href="#change-who-you-talk-to-temporarily">Change who you talk to temporarily</a></li><li class="l2"><a href="#m17-contacts">M17 contacts</a></li><li class="l2"><a href="#read-an-incoming-call">Read an incoming call</a></li><li class="l2"><a href="#make-a-voice-call">Make a voice call</a></li><li class="l2"><a href="#hear-a-call">Hear a call</a></li><li class="l2"><a href="#text-messages">Text messages</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio is an unofficial, community-made custom edition of RadioFoundry. It is not endorsed by Baofeng, RadioFoundry or any manufacturer. Flashing firmware can void your warranty; you use it at your own risk. Transmit only where your amateur radio license (or other authorization) allows it.</p>
+    <p>QRV Radio by PU2TQF and contributors. Built on <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) by The RadioFoundry Authors. No cookies, no tracking, no external fonts.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../en/community.html">Community</a> · <a href="../../en/downloads.html">Downloads</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

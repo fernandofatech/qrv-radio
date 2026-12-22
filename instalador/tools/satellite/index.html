@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satellite TLE Update · QRV Radio</title>
+<meta name="description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QRV Radio">
+<meta property="og:title" content="Satellite TLE Update · QRV Radio">
+<meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:url" content="https://qrv-radio.moretes.com/instalador/tools/satellite/">
+<meta property="og:locale" content="en_US">
+
+<meta name="generator" content="site/build.py a1e1e076">
+<link rel="icon" href="../../static/img/icon.svg?v=f8dc2c3fe6" type="image/svg+xml">
+<link rel="icon" href="../../static/img/icon-32.png?v=f8dc2c3fe6" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=f8dc2c3fe6">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=f8dc2c3fe6">
+<link rel="stylesheet" href="../../static/css/site.css?v=f8dc2c3fe6">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-tools" data-root="../../" data-home="../../" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="/en/index.html"><img src="/assets/img/logo.svg" alt="" width="28" height="28"><span>QRV <b>Radio</b></span></a>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="/instalador/flash/index.html">Install</a><a href="/instalador/codeplug/index.html">Codeplug</a><a href="/instalador/tools/index.html" aria-current="page">Tools</a><a href="/en/manual/index.html">Manual</a><a href="/en/index.html">Back to the site</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Language" title="Language">EN</summary><nav aria-label="Language"><a href="/instalador/tools/satellite/index.html" lang="en" hreflang="en" aria-current="true">English</a><a href="/instalador/pt/tools/satellite/index.html" lang="pt" hreflang="pt">Português</a><a href="/instalador/es/tools/satellite/index.html" lang="es" hreflang="es">Español</a><a href="/instalador/fr/tools/satellite/index.html" lang="fr" hreflang="fr">Français</a><a href="/instalador/it/tools/satellite/index.html" lang="it" hreflang="it">Italiano</a><a href="/instalador/zh/tools/satellite/index.html" lang="zh" hreflang="zh">中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Light / dark" title="Light / dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<!-- SPDX-License-Identifier: MIT -->
+<section class="wrap section page-head">
+	<p class="eyebrow"><a href="../../tools/index.html">Tools</a></p>
+	<h1>Satellite TLE Update</h1>
+	<p class="lead">Choose up to 10 FM satellites from a TLE catalog. Non-FM objects are omitted. Frequencies come from AMSAT&#x27;s live FM table. Push the selection directly to a connected radio or create a bundle.</p>
+</section>
+<section class="wrap section satellite-tle" id="satellite-tle">
+	<div class="tle-source-actions">
+		<button class="btn" type="button" id="tle-amsat">Use AMSAT daily TLE bulletin</button>
+		<label class="btn tle-browse">
+			Browse for TLE file
+			<input type="file" id="satellite-tle-file" accept=".txt,.tle,.3le,text/plain">
+		</label>
+	</div>
+	<label class="tle-provider">
+		<span>TLE source URL</span>
+		<input id="tle-provider" type="url" value="https://www.amsat.org/tle/daily-bulletin.txt" required>
+	</label>
+	<fieldset class="tle-selection">
+		<legend>AMSAT FM satellites</legend>
+		<p class="small muted">Choose up to 10 FM satellites. Non-FM objects from the TLE source are not shown.</p>
+		<label class="tle-search">
+			<span>Filter by name or NORAD ID</span>
+			<input id="satellite-tle-search" type="search" autocomplete="off">
+		</label>
+		<div id="satellite-tle-options" class="tle-profile-list"></div>
+	</fieldset>
+	<div class="tle-submit-actions">
+		<button class="btn" type="button" id="satellite-tle-push" disabled>Push to radio over USB/serial</button>
+		<button class="btn btn-secondary" type="button" id="satellite-tle-build" disabled>Create TLE bundle</button>
+	</div>
+	<p id="satellite-tle-status" class="small muted" role="status" aria-live="polite">Load a TLE bulletin to check availability.</p>
+</section>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>QRV Radio, free firmware (MIT) built on RadioFoundry · <a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="/en/community.html">QRV Radio community</a></p>
+		<p class="build-stamp"><a href="https://github.com/fernandofatech/qrv-radio/releases/tag/v26.12.22">Firmware v26.12.22</a></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=f8dc2c3fe6"></script>
+<script type="application/json" id="i18n">{"tools.title": "Tools", "tools.satellite.title": "Satellite TLE Update", "tools.satellite.text": "Choose up to 10 FM satellites from a TLE catalog. Non-FM objects are omitted. Frequencies come from AMSAT's live FM table. Push the selection directly to a connected radio or create a bundle.", "tools.satellite.card_text": "Select up to 10 FM satellites and push their TLE and frequency data to a radio.", "tools.satellite.amsat": "Use AMSAT daily TLE bulletin", "tools.satellite.browse": "Browse for TLE file", "tools.satellite.provider": "TLE source URL", "tools.satellite.capacity": "Choose up to 10 FM satellites. Non-FM objects from the TLE source are not shown.", "tools.satellite.selection": "AMSAT FM satellites", "tools.satellite.option": "NORAD {id} · RX {rx} MHz · TX {tx} MHz", "tools.satellite.search": "Filter by name or NORAD ID", "tools.satellite.no_matches": "No satellites match this filter.", "tools.satellite.push": "Push to radio over USB/serial", "tools.satellite.build": "Create TLE bundle", "tools.satellite.status.pick": "Load a TLE bulletin to check availability.", "tools.satellite.status.none": "Select at least one satellite.", "tools.satellite.status.ready": "Ready to sync {n} selected satellites.", "tools.satellite.status.limit": "Select no more than 10 satellites.", "tools.satellite.status.fetching": "Fetching the AMSAT daily bulletin…", "tools.satellite.status.fetch_failed": "Could not fetch the AMSAT bulletin: {status}", "tools.satellite.status.api_not_found": "The AMSAT API route was not found. For a local preview, run site/build.py --serve; a plain static server cannot fetch the bulletin.", "tools.satellite.status.too_large": "The TLE source exceeds the 1 MB size limit.", "tools.satellite.status.missing": "The bulletin is missing selected catalog IDs: {ids}.", "tools.satellite.status.invalid": "Selected TLE data is invalid: {error}", "tools.satellite.status.read_failed": "Could not read the TLE bulletin: {error}", "tools.satellite.status.done": "Created {name}.", "tools.satellite.status.push_failed": "Radio sync failed: {error}", "tools.satellite.status.profile_version": "Syncing more than four satellites requires radio satellite protocol version 6 or newer.", "tools.satellite.status.single_band": "This single-band radio cannot use the selected satellite frequency profiles. Use a dual-band radio, or run satellite_tle.py sync to install TLE data without frequency profiles.", "tools.satellite.status.band_error": "The radio's supported bands do not cover the selected satellite frequency profiles.", "tools.satellite.status.radio_connecting": "Choose and connect the radio over USB/serial…", "tools.satellite.status.radio_checking": "Checking the selected radio…", "tools.satellite.status.radio_writing": "Writing the selected TLE records…", "tools.satellite.status.radio_committing": "Committing TLE and frequency data…", "tools.satellite.status.radio_verifying": "Verifying radio readback…", "tools.satellite.status.radio_done": "TLE and frequency profiles synced. The codeplug was not changed.", "tools.satellite.status.radio_not_found": "That port did not respond as a QRV Radio radio. Check the radio and cable, then try again.", "flash.err.no_serial": "This browser cannot communicate with the radio. Use Chrome or Edge."}</script><script type="module" src="../../static/js/tletool.js?v=f8dc2c3fe6"></script>
+</body>
+</html>

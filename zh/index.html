@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-prefix="../" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QRV Radio：宝锋 DM-1701 开源多模固件</title>
+<meta name="description" content="QRV Radio 是 RadioFoundry 的社区版，免费，采用 MIT 许可，适用于宝锋 DM-1701 及其他低价 DMR 电台：M17、带 AES 的 DMR、Fusion、P25、NXDN、FM、语音提示、智能扫描、热点和 APRS。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="QRV Radio：宝锋 DM-1701 开源多模固件">
+<meta property="og:description" content="QRV Radio 是 RadioFoundry 的社区版，免费，采用 MIT 许可，适用于宝锋 DM-1701 及其他低价 DMR 电台：M17、带 AES 的 DMR、Fusion、P25、NXDN、FM、语音提示、智能扫描、热点和 APRS。">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/index.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/index.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/index.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/index.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/index.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/index.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../zh/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="菜单"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="菜单">
+      <a href="../zh/index.html" aria-current="page">首页</a><a href="../zh/instalar.html">安装程序</a><a href="../zh/codeplug.html">码表</a><a href="../zh/manual/index.html">手册</a><a href="../zh/screens.html">画面</a><a href="../zh/simulator.html">模拟器</a><a href="../zh/shortcuts.html">快捷键</a>
+      <details class="dd"><summary>更多</summary><div class="ddm"><a href="../zh/install.html">手动安装</a><a href="../zh/architecture.html">架构</a><a href="../zh/compare.html">对比</a><a href="../zh/limitations.html">局限</a><a href="../zh/downloads.html">下载</a><a href="../zh/videos.html">视频</a><a href="../zh/community.html">社区</a><a href="../zh/reference/index.html">完整参考（上游）</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="搜索" title="搜索 (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="语言">中文</summary><div class="ddm"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../pt/index.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/index.html" hreflang="es" lang="es">Español</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../it/index.html" hreflang="it" lang="it">Italiano</a><a href="../zh/index.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="浅色或深色主题" title="浅色或深色主题"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="搜索">
+    <input type="search" placeholder="搜索手册，例如 M17、扫描、热点" aria-label="搜索" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">回车打开，方向键移动，Esc 关闭。在任何位置按 / 即可搜索。</p>
+  </div>
+</div>
+<div class="layout wide">
+
+<main id="main" class="content">
+<article class="prose home"><section class="hero">
+<div>
+<p class="kicker">魔改版 · 社区固件 · MIT</p>
+<h1>QRV Radio</h1>
+<p>适用于 <strong>宝锋 DM-1701</strong>（Retevis RT84）以及 RadioFoundry 支持的其他电台的开源多模固件。一台手台，跑满硬件能做到的所有开放数字模式：<strong>M17、DMR、Fusion、P25、NXDN 和 FM</strong>，界面还会开口跟你说话。</p>
+<div class="cta">
+<a class="btn primary" href="instalar.html">安装到电台</a>
+<a class="btn accent" href="simulator.html">在浏览器中试用</a>
+<a class="btn" href="downloads.html">下载</a>
+</div>
+<p class="small"><a href="https://radiofoundry.org">RadioFoundry</a> 的非官方定制版。使用风险自负。你发射的一切都须遵守你的业余无线电执照规定。</p>
+</div>
+<div class="radio"><img src="../assets/screens/zh/boot.png" width="450" height="360" alt="QRV Radio 开机画面"></div>
+</section>
+<h2 id="视频教程">视频教程</h2>
+<p>两个竖屏视频，由 PU2TQF 英语解说：完整教程，以及介绍所有模式和版本的附加视频。 <a href="videos.html">全部视频</a></p>
+<div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center"><video controls preload="metadata" playsinline poster="../assets/video/curso-completo-en-capa.png" style="width:100%;max-width:340px;border-radius:12px"><source src="../assets/video/qrv-radio-curso-completo-en.mp4" type="video/mp4"></video><video controls preload="metadata" playsinline poster="../assets/video/bonus-modos-en-capa.png" style="width:100%;max-width:340px;border-radius:12px"><source src="../assets/video/qrv-radio-bonus-modos-en.mp4" type="video/mp4"></video></div>
+<h2 id="qrv-radio-增加了什么">QRV Radio 增加了什么</h2>
+<p>QRV Radio 以 RadioFoundry 为基础。RadioFoundry 是一套净室开发的开源固件，多款电台共用同一个核心。QRV Radio 在此之上加入了 DM-1701 用户想要的功能：开放的数字语音、会说话的电台，以及能快速找到活动信号的扫描。</p>
+<ul class="features">
+<li><b>M17 语音和消息</b>开放、无专利的数字语音，使用 Codec2。直接呼叫、CAN 静噪、目标和反射器（例如 <code>M17-BRA C</code>）、M17 文本消息。</li>
+<li><b>完整的 DMR Tier II</b>组呼和个呼、通话者别名、短信、呼叫提示、电台检查、紧急呼叫、漫游、数字监听、基础加密，以及有密钥信道上的 AES-256。</li>
+<li><b>Fusion、P25 和 NXDN</b>同一台电台上的更多数字模式。Fusion（C4FM DN）已通过 MMDVM 热点完成双向实际通联测试。</li>
+<li><b>语音提示</b>电台朗读菜单、区域、信道和 VFO 频率，语音包存放在 16 MB 数据闪存中。非常适合不看屏幕操作。</li>
+<li><b>来电卡片</b>大号黄色呼号，以及来自机内 RadioID 数据库的姓名、城市、州和国家，还有 DMR ID 和以 dBm 表示的信号强度。</li>
+<li><b>什么都能扫</b>本区域、全部区域、全部信道，或用现成预设扫描一个频段（2 m、70 cm、热点、卫星、海事、探空仪、PMR446）。会保留最近的扫描停留记录。</li>
+<li><b>分析仪</b>以 dBm 和 S 单位显示的信号表，带猎狐提示音；CTCSS/DCS 亚音搜索；以及 VFO 周围 500 kHz 的频谱视图。</li>
+<li><b>热点模式</b>电台通过 USB 变成 Pi-Star 或 MMDVMHost 用的 MMDVM 调制解调器：你的手台就是热点。</li>
+<li><b>APRS 和卫星</b>APRS 信标和收到的台站、DMR 呼叫中的位置，以及根据经 USB 安装的 TLE 预测卫星过境。</li>
+<li><b>六种界面语言</b>英语、葡萄牙语（巴西）、西班牙语、法语、意大利语和中文，信道名称支持中日韩字形。</li>
+<li><b>安全升级</b>stub 方式只写入有改动的扇区，用 CRC 校验，然后在大约 12 到 15 秒内重启，无需组合键。</li>
+<li><b>USB 网络服务</b>电台可作为 USB 网络适配器，提供状态页、基于 TCP 的 KISS 等功能（限包含该功能的版本）。</li>
+<li><b>同一个开放核心</b>RadioFoundry 的全部功能：在电台上编辑电台频率、空中分享区域、双守候、VFO、主题、崩溃日志和主机测试。</li>
+</ul>
+<div class="shots"><figure class="shot"><img src="../assets/screens/zh/home_dmr.png" width="300" height="240" loading="lazy" alt="home dmr"><figcaption>home dmr</figcaption></figure><figure class="shot"><img src="../assets/screens/zh/rx_group.png" width="300" height="240" loading="lazy" alt="rx group"><figcaption>rx group</figcaption></figure><figure class="shot"><img src="../assets/screens/zh/scan_menu.png" width="300" height="240" loading="lazy" alt="scan menu"><figcaption>scan menu</figcaption></figure><figure class="shot"><img src="../assets/screens/zh/m17_home.png" width="300" height="240" loading="lazy" alt="m17 home"><figcaption>m17 home</figcaption></figure></div>
+<h2 id="对比">对比</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th></th>
+<th style="text-align:center">宝锋原厂</th>
+<th style="text-align:center">OpenGD77</th>
+<th style="text-align:center">RadioFoundry</th>
+<th style="text-align:center"><strong>QRV Radio</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DMR 语音和短信</td>
+<td style="text-align:center"><span class="yes">有</span></td>
+<td style="text-align:center"><span class="yes">有</span></td>
+<td style="text-align:center"><span class="yes">有</span></td>
+<td style="text-align:center"><span class="yes">有</span></td>
+</tr>
+<tr>
+<td>DM-1701 上的 M17 语音</td>
+<td style="text-align:center"><span class="no">无</span></td>
+<td style="text-align:center"><span class="no">无</span></td>
+<td style="text-align:center"><span class="part">可选编译</span></td>
+<td style="text-align:center"><span class="yes">有</span></td>
+</tr>
+<tr>
+<td>P25 和 NXDN</td>
+<td style="text-align:center"><span class="no">无</span></td>
+<td style="text-align:center"><span class="no">无</span></td>
+<td style="text-align:center"><span class="yes">有</span></td>
+<td style="text-align:center"><span class="yes">有</span></td>
+</tr>
+<tr>
+<td>本地语言的语音提示</td>
+<td style="text-align:center"><span class="no">无</span></td>
+<td style="text-align:center"><span class="yes">有，语音包</span></td>
+<td style="text-align:center"><span class="no">尚无</span></td>
+<td style="text-align:center"><span class="yes">有</span></td>
+</tr>
+<tr>
+<td>扫描全部区域 / 全部信道 / 频段预设</td>
+<td style="text-align:center"><span class="part">扫描列表</span></td>
+<td style="text-align:center"><span class="part">区域、全部信道</span></td>
+<td style="text-align:center"><span class="part">区域、频段</span></td>
+<td style="text-align:center"><span class="yes">有</span></td>
+</tr>
+<tr>
+<td>热点模式</td>
+<td style="text-align:center"><span class="no">无</span></td>
+<td style="text-align:center"><span class="yes">有</span></td>
+<td style="text-align:center"><span class="yes">有</span></td>
+<td style="text-align:center"><span class="yes">有</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>详细内容和注意事项见<a href="compare.html">完整对比</a>。</p>
+<h2 id="刷机前先试用">刷机前先试用</h2>
+<p><a href="simulator.html">模拟器</a>在浏览器中运行固件真实的界面代码，编译为 WebAssembly。按按键、切换语言、打开菜单，或跳到<a href="screens.html">画面图库</a>中的任意画面。</p>
+<h2 id="提醒">提醒</h2>
+<p>QRV Radio 是由业余无线电爱好者为业余无线电爱好者制作的<strong>魔改定制版</strong>。它不是 RadioFoundry 的官方版本，也不受宝锋支持。在测试过的电台上它工作良好，但安装风险由你自负：先备份电台频率和校准数据，并保留原厂固件文件。引导程序永远不会被擦除，所以电台总能恢复。只在你的执照允许的频率和模式上发射。</p>
+</article>
+</main>
+
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio 是 RadioFoundry 的非官方社区定制版。它未获得宝锋、RadioFoundry 或任何厂家的认可。刷写固件可能使保修失效，使用风险自负。只在你的业余无线电执照（或其他授权）允许的范围内发射。</p>
+    <p>QRV Radio 由 PU2TQF 及贡献者制作。基于 The RadioFoundry Authors 的 <a href="https://radiofoundry.org">RadioFoundry</a>（MIT）。无 Cookie，无跟踪，无外部字体。</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../zh/community.html">社区</a> · <a href="../zh/downloads.html">下载</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

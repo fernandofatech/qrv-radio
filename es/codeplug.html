@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es" data-prefix="../" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de codeplug y herramientas | QRV Radio</title>
+<meta name="description" content="Edita canales, zonas, contactos y la base de ID DMR de la DM-1701 con QRV Radio directamente en el navegador, grábalos en la radio por el cable USB y convierte codeplugs de otros programas.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Editor de codeplug y herramientas | QRV Radio">
+<meta property="og:description" content="Edita canales, zonas, contactos y la base de ID DMR de la DM-1701 con QRV Radio directamente en el navegador, grábalos en la radio por el cable USB y convierte codeplugs de otros programas.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/codeplug.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/codeplug.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/codeplug.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/codeplug.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/codeplug.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/codeplug.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../es/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menú"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menú">
+      <a href="../es/index.html">Inicio</a><a href="../es/instalar.html">Instalador</a><a href="../es/codeplug.html" aria-current="page">Codeplug</a><a href="../es/manual/index.html">Manual</a><a href="../es/screens.html">Pantallas</a><a href="../es/simulator.html">Simulador</a><a href="../es/shortcuts.html">Atajos</a>
+      <details class="dd"><summary>Más</summary><div class="ddm"><a href="../es/install.html">Instalación manual</a><a href="../es/architecture.html">Arquitectura</a><a href="../es/compare.html">Comparación</a><a href="../es/limitations.html">Limitaciones</a><a href="../es/downloads.html">Descargas</a><a href="../es/videos.html">Videos</a><a href="../es/community.html">Comunidad</a><a href="../es/reference/index.html">Referencia completa (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Buscar" title="Buscar (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Idioma">Español</summary><div class="ddm"><a href="../en/codeplug.html" hreflang="en" lang="en">English</a><a href="../pt/codeplug.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/codeplug.html" hreflang="es" lang="es" aria-current="true">Español</a><a href="../fr/codeplug.html" hreflang="fr" lang="fr">Français</a><a href="../it/codeplug.html" hreflang="it" lang="it">Italiano</a><a href="../zh/codeplug.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema claro u oscuro" title="Tema claro u oscuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar">
+    <input type="search" placeholder="Busca en el manual, p. ej. M17, escaneo, hotspot" aria-label="Buscar" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter abre, las flechas mueven, Esc cierra. Pulsa / en cualquier parte para buscar.</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>Editor de codeplug y herramientas</h1>
+<p>Programa los canales de tu DM-1701 con QRV desde el navegador, sin instalar el programa de Baofeng. El editor lee la radio por el cable USB, te deja editarlo todo en una tabla y graba de vuelta solo lo que cambió. Los archivos se quedan en tu ordenador.</p>
+<p><a class="btn primary" href="/instalador/es/codeplug/index.html">Abrir el editor</a> <a class="btn accent" href="/instalador/es/codeplug/index.html#sim-modes">Practicar sin radio</a> <a class="btn" href="/instalador/es/tools/index.html">Herramientas</a></p>
+<h2 id="qué-necesitas">Qué necesitas</h2>
+<ol>
+<li><strong>Chrome, Edge u Opera</strong> en el ordenador (Windows, Mac, Linux o ChromeOS).</li>
+<li><strong>La radio con QRV Radio instalado.</strong> Si todavía no lo tienes, mira <a href="instalar.html">Instalar desde el navegador</a>. El editor habla con la radio por el protocolo de programación del firmware abierto; el firmware original de Baofeng no le responde.</li>
+<li><strong>El cable de programación USB</strong>, conectado directamente al ordenador.</li>
+</ol>
+<p>A diferencia de la instalación, aquí la radio queda <strong>encendida con normalidad</strong>, con la pantalla iluminada. No hace falta el modo de grabación y en Windows no hace falta Zadig.</p>
+<h2 id="practica-primero">Practica primero</h2>
+<p>El enlace <a href="/instalador/es/codeplug/index.html#sim-modes">Practicar sin radio</a> abre el editor con una DM-1701 simulada: <strong>Leer de la radio</strong> y <strong>Escribir en la radio</strong> funcionan de verdad, solo que con una radio de mentira. Una franja azul arriba avisa que es una simulación.</p>
+<h2 id="la-pantalla-del-editor">La pantalla del editor</h2>
+<img src="/assets/screens/codeplug/es/01-editor.webp" alt="Editor de codeplug con la barra de botones, las pestañas y la tabla de canales" loading="lazy">
+<p>En la barra superior:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Botón</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Nuevo</strong></td>
+<td>Empieza un codeplug vacío.</td>
+</tr>
+<tr>
+<td><strong>Abrir archivo</strong></td>
+<td>Abre un codeplug guardado, una copia de seguridad del instalador, una hoja CSV, un YAML de qdmr o una lista de CHIRP.</td>
+</tr>
+<tr>
+<td><strong>Guardar</strong></td>
+<td>Guarda el codeplug en un archivo, en el formato que elijas (mira <a href="#guardar-e-intercambiar-archivos">Guardar e intercambiar archivos</a>).</td>
+</tr>
+<tr>
+<td><strong>Leer de la radio</strong></td>
+<td>Copia el codeplug de la radio al editor.</td>
+</tr>
+<tr>
+<td><strong>Escribir en la radio</strong></td>
+<td>Envía el codeplug del editor a la radio y lo comprueba.</td>
+</tr>
+<tr>
+<td><strong>Deshacer / Rehacer</strong></td>
+<td>Vuelve atrás o repite el último cambio.</td>
+</tr>
+</tbody>
+</table></div>
+<p>En la esquina derecha el editor muestra si hay cambios sin guardar. También guarda un borrador en el propio navegador: si cierras la pestaña sin querer, el trabajo vuelve cuando la abres de nuevo.</p>
+<h2 id="paso-a-paso-leer-editar-y-grabar">Paso a paso: leer, editar y grabar</h2>
+<h3 id="1-leer-de-la-radio">1. Leer de la radio</h3>
+<p>Enciende la radio con el cable conectado al ordenador y haz clic en <strong>Leer de la radio</strong>. El navegador abre una ventana con los puertos: elige el de la radio y haz clic en <strong>Conectar</strong>. El editor identifica el modelo a partir de la propia radio y copia canales, zonas, contactos y ajustes. Tarda pocos segundos.</p>
+<img src="/assets/screens/codeplug/es/02-canais.webp" alt="Tabla de canales leída de la radio, con nombre, modo, frecuencias, potencia, color code y timeslot" loading="lazy">
+<h3 id="2-editar">2. Editar</h3>
+<p>Cada pestaña es una tabla. Haz clic en una celda para editarla, usa <strong>Tab</strong> y <strong>Enter</strong> para moverte, haz clic en el título de la columna para ordenar y usa el campo <strong>Filtrar</strong> para encontrar una fila.</p>
+<ul>
+<li><strong>Añadir</strong>, <strong>Duplicar</strong> y <strong>Eliminar</strong> crean, copian y borran filas.</li>
+<li><strong>Subir</strong>, <strong>Bajar</strong> y <strong>Renumerar</strong> cambian el orden, que es el orden en que los canales aparecen en la radio.</li>
+<li><strong>Edición masiva</strong> cambia la misma columna de varias filas a la vez (por ejemplo, la potencia de todos los canales seleccionados).</li>
+</ul>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Pestaña</th>
+<th>Qué contiene</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Radio</strong></td>
+<td>Indicativo, ID DMR, textos de la pantalla de inicio y ajustes generales</td>
+</tr>
+<tr>
+<td><strong>Canales</strong></td>
+<td>Frecuencias, modo (FM, DMR, P25, NXDN), potencia, tonos, color code, timeslot y contacto de TX</td>
+</tr>
+<tr>
+<td><strong>Zonas</strong></td>
+<td>Grupos de canales que cambias en la radio</td>
+</tr>
+<tr>
+<td><strong>Contactos</strong></td>
+<td>Talkgroups y llamadas privadas DMR</td>
+</tr>
+<tr>
+<td><strong>Listas de grupos RX</strong></td>
+<td>Qué talkgroups escucha cada canal</td>
+</tr>
+<tr>
+<td><strong>Contactos DTMF</strong></td>
+<td>Números para marcación DTMF</td>
+</tr>
+<tr>
+<td><strong>APRS</strong></td>
+<td>Indicativo, SSID, ruta e intervalo del APRS</td>
+</tr>
+<tr>
+<td><strong>Sistemas</strong></td>
+<td>Sistemas troncales y de P25/NXDN</td>
+</tr>
+<tr>
+<td><strong>Base de datos de ID DMR</strong></td>
+<td>Los nombres que aparecen en la pantalla cuando alguien habla</td>
+</tr>
+<tr>
+<td><strong>Problemas</strong></td>
+<td>Todo lo que la radio no aceptaría, con el enlace a la fila correcta</td>
+</tr>
+</tbody>
+</table></div>
+<img src="/assets/screens/codeplug/es/03-zonas.webp" alt="Pestaña de zonas con la lista de canales de cada zona" loading="lazy">
+<h3 id="3-revisar-los-problemas">3. Revisar los problemas</h3>
+<p>Antes de grabar, abre la pestaña <strong>Problemas</strong>. Muestra frecuencias fuera de banda, nombres demasiado largos, canales DMR sin contacto y cosas así. Haz clic en un elemento para ir directo a la fila. El número en la pestaña indica cuántos quedan por resolver.</p>
+<img src="/assets/screens/codeplug/es/04-problemas.webp" alt="Pestaña Problemas con los elementos que la radio no aceptaría" loading="lazy">
+<h3 id="4-grabar-en-la-radio">4. Grabar en la radio</h3>
+<p>Haz clic en <strong>Escribir en la radio</strong>. El editor compara con lo que ya está en la radio y envía <strong>solo los trozos que cambiaron</strong>, comprueba la grabación y pide a la radio que recargue los canales sin reiniciar. Si no cambió nada, te avisa y no graba nada.</p>
+<p>Antes de hacer muchos cambios, guarda una copia de lo que vino de la radio (<strong>Guardar</strong>, <strong>Archivo de codeplug (.bin)</strong>). Así puedes volver al punto de partida en cualquier momento.</p>
+<h2 id="base-de-datos-de-id-dmr">Base de datos de ID DMR</h2>
+<p>En la pestaña <strong>Base de datos de ID DMR</strong> el editor arma la base que usa la radio para mostrar el nombre y el indicativo de quien está hablando, con los datos públicos de RadioID.net. Todo en cuatro pasos en la misma pantalla:</p>
+<ol>
+<li><strong>Usuarios:</strong> descarga el <code>user.csv</code> con el enlace <strong>Descargar user.csv de RadioID.net</strong> y ábrelo con <strong>Abrir user.csv</strong>, o usa <strong>Obtener de RadioID.net</strong> para traer solo algunos estados o un país pequeño.</li>
+<li><strong>Regiones:</strong> elige el país (por ejemplo Brasil) y haz clic en <strong>Añadir región</strong>. Puedes sumar varios.</li>
+<li><strong>Filtros:</strong> si quieres, limita por prefijo de indicativo (PY, PU, PP) o por rango de ID DMR.</li>
+<li><strong>Texto:</strong> elige lo que aparece en la pantalla, por ejemplo <code>{call} {first} {city} {st}</code>, y el largo del texto. La <strong>Vista previa</strong> muestra cómo queda.</li>
+</ol>
+<p>Después haz clic en <strong>Escribir base de datos de ID</strong> para incluir la base en el codeplug, o en <strong>Añadir como contactos</strong> para convertirla en contactos.</p>
+<img src="/assets/screens/codeplug/es/05-ids.webp" alt="Pestaña Base de datos de ID DMR con los pasos Usuarios, Regiones, Filtros y Texto" loading="lazy">
+<p>Si la base no cabe en la memoria, el botón <strong>Recortar para que quepa</strong> quita los ID más altos. Al grabar, solo se envía la parte de la base que la radio todavía no tiene.</p>
+<h2 id="guardar-e-intercambiar-archivos">Guardar e intercambiar archivos</h2>
+<img src="/assets/screens/codeplug/es/06-salvar.webp" alt="Menú Guardar con los formatos de archivo" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Formato</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Archivo de codeplug (.bin)</strong></td>
+<td>La copia exacta del codeplug, para guardarla o abrirla de nuevo en el editor</td>
+</tr>
+<tr>
+<td><strong>Para red USB (codeplug.bin)</strong></td>
+<td>Para enviar el codeplug por la red USB de la radio (TFTP)</td>
+</tr>
+<tr>
+<td><strong>Tabla como CSV</strong> / <strong>Todas las tablas como CSV (.zip)</strong></td>
+<td>Para editar en una hoja de cálculo (Excel, LibreOffice, Hojas de cálculo de Google) y abrirla de vuelta</td>
+</tr>
+<tr>
+<td><strong>YAML de qdmr (.yaml)</strong></td>
+<td>Para usar en qdmr y dmrconf, en los dos sentidos</td>
+</tr>
+<tr>
+<td><strong>Lista de canales de CHIRP (.csv)</strong></td>
+<td>Solo los canales FM, para otras radios que usan CHIRP</td>
+</tr>
+</tbody>
+</table></div>
+<p>Para abrir, usa <strong>Abrir archivo</strong>. El editor reconoce solo el tipo de archivo. Una importación de CSV o CHIRP muestra un informe de lo que entró, lo que cambió y lo que quedó fuera, y <strong>Deshacer</strong> revierte la importación entera.</p>
+<p><strong>Consejo de la hoja de cálculo:</strong> guarda <strong>Todas las tablas como CSV</strong>, edita los canales en la hoja manteniendo la primera fila (los nombres de las columnas) y abre el archivo de vuelta. Las referencias entre tablas son por nombre, así que un canal apunta al contacto &quot;TG 724&quot; por el nombre del contacto.</p>
+<h2 id="herramientas">Herramientas</h2>
+<img src="/assets/screens/codeplug/es/07-ferramentas.webp" alt="Página de herramientas con Actualizar TLE de satélites, Conversión de codeplug, Base de datos de contactos y Editor de codeplug" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Actualizar TLE de satélites</strong></td>
+<td>Elige hasta 10 satélites FM y envía los datos de órbita (TLE) y las frecuencias a la radio por USB, para la pantalla de satélites de QRV.</td>
+</tr>
+<tr>
+<td><strong>Conversión de codeplug</strong></td>
+<td>Identifica un archivo de codeplug (copia de seguridad del instalador, archivo del CPS de TYT, binario de qdmr y otros) y muestra a qué formatos se puede convertir.</td>
+</tr>
+<tr>
+<td><strong>Base de datos de contactos</strong></td>
+<td>Próximamente: base de ID DMR filtrada por país o red.</td>
+</tr>
+<tr>
+<td><strong>Editor de codeplug</strong></td>
+<td>Atajo al editor descrito arriba.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="actualizar-los-satélites">Actualizar los satélites</h3>
+<img src="/assets/screens/codeplug/es/08-satelites.webp" alt="Actualizar TLE de satélites: lista de los satélites FM de AMSAT para elegir" loading="lazy">
+<ol>
+<li>Haz clic en <strong>Usar el boletín TLE diario de AMSAT</strong> (o en <strong>Buscar archivo TLE</strong> para usar un archivo tuyo).</li>
+<li>Marca hasta 10 satélites en la lista. El campo <strong>Filtrar por nombre o ID NORAD</strong> los encuentra por nombre o por número. Cada uno muestra las frecuencias de RX y TX.</li>
+<li>Con la radio encendida y el cable en el ordenador, haz clic en <strong>Enviar a la radio por USB/serial</strong>. La página graba, confirma y comprueba leyendo de vuelta. <strong>Crear paquete TLE</strong> lo guarda en un archivo, para enviarlo después.</li>
+</ol>
+<p>Los TLE envejecen: actualízalos cada una o dos semanas para que la radio siga acertando los pasos.</p>
+<h2 id="preguntas-frecuentes">Preguntas frecuentes</h2>
+<p><strong>¿Puedo perder los canales?</strong>
+El editor solo graba cuando haces clic en <strong>Escribir en la radio</strong>, y lo comprueba después. Para ir sobre seguro, guarda un <strong>.bin</strong> justo después de leer la radio. La copia de seguridad completa del instalador también guarda el codeplug.</p>
+<p><strong>¿Funciona con la radio con el firmware original?</strong>
+No. El editor usa el protocolo de programación del firmware abierto. Para el firmware original, usa el programa de Baofeng.</p>
+<p><strong>¿El codeplug va a internet?</strong>
+No. Todo se queda en tu ordenador. Lo único que se descarga de internet es la lista pública de RadioID.net, cuando pides armar la base de ID.</p>
+<p><strong>¿Puedo usar el codeplug de otra radio?</strong>
+Usa la <strong>Conversión de codeplug</strong> en las herramientas o abre la hoja CSV. Los canales FM de otras radios entran por la lista de CHIRP.</p>
+</article>
+</main>
+<nav class="toc" aria-label="En esta página"><h2>En esta página</h2><ul><li class="l2"><a href="#qué-necesitas">Qué necesitas</a></li><li class="l2"><a href="#practica-primero">Practica primero</a></li><li class="l2"><a href="#la-pantalla-del-editor">La pantalla del editor</a></li><li class="l2"><a href="#paso-a-paso-leer-editar-y-grabar">Paso a paso: leer, editar y grabar</a></li><li class="l3"><a href="#1-leer-de-la-radio">1. Leer de la radio</a></li><li class="l3"><a href="#2-editar">2. Editar</a></li><li class="l3"><a href="#3-revisar-los-problemas">3. Revisar los problemas</a></li><li class="l3"><a href="#4-grabar-en-la-radio">4. Grabar en la radio</a></li><li class="l2"><a href="#base-de-datos-de-id-dmr">Base de datos de ID DMR</a></li><li class="l2"><a href="#guardar-e-intercambiar-archivos">Guardar e intercambiar archivos</a></li><li class="l2"><a href="#herramientas">Herramientas</a></li><li class="l3"><a href="#actualizar-los-satélites">Actualizar los satélites</a></li><li class="l2"><a href="#preguntas-frecuentes">Preguntas frecuentes</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio es una edición personalizada no oficial de RadioFoundry, hecha por la comunidad. No está respaldada por Baofeng, RadioFoundry ni ningún fabricante. Grabar un firmware puede anular la garantía; lo usas bajo tu propio riesgo. Transmite solo donde tu licencia de radioaficionado (u otra autorización) lo permita.</p>
+    <p>QRV Radio por PU2TQF y colaboradores. Basado en <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) de The RadioFoundry Authors. Sin cookies, sin rastreo, sin fuentes externas.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../es/community.html">Comunidad</a> · <a href="../es/downloads.html">Descargas</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>
