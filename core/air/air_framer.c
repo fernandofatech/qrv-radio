@@ -209,8 +209,11 @@ __attribute__((hot)) static bool sync_match(air_framer_t *fr, const air_sync_t *
 		*errs = errors;
 		return true;
 	}
-	// The symbols whose sign is not the pattern's, left out of the fit on long patterns (upstream #2154)
-	uint64_t wrong = s->nsyms < WRONG_SYMS_MIN ? 0 : ((fr->reg ^ sync_pat(s)) & sync_mask(s));
+	// The symbols whose sign is not the pattern's, left out of the fit on long patterns (upstream #2154). Not on a
+	// start pattern: those carry a preamble (M17's +3/-3 run), and with its odd symbols left out a candidate one step
+	// early still fits a line and locks the frame out of place (m17LendTest)
+	uint64_t wrong = (s->nsyms < WRONG_SYMS_MIN || (s->flags & AIR_SYNC_START_ONLY)) ? 0
+			 : ((fr->reg ^ sync_pat(s)) & sync_mask(s));
 	if (!sync_fit(fr, s, wrong, &lvl, &off))
 		return false;
 	if (track) {
