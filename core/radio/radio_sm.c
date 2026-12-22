@@ -1127,36 +1127,12 @@ static bool satellite_tx_active(const radio_sm_t *sm)
 static void satellite_apply_pending(radio_sm_t *sm, uint32_t now_ms);
 #endif
 
-#if CONFIG_M17
-#if CONFIG_SCAN && CONFIG_DUAL_WATCH
-static bool dual_running(const radio_sm_t *sm);
-static bool dual_here(const radio_sm_t *sm, uint8_t i);
-
-static bool m17_watching(const radio_sm_t *sm)
+// The receive and transmit filter: the stored bandwidth in FM, 12.5 kHz in every digital mode. A DMR channel or VFO
+// can hold 25 kHz (an FM setting kept across a mode change, or a CPS that set it), and the wide filter breaks DMR (#297)
+static radio_bw_t mode_bw(uint8_t mode, uint8_t bw)
 {
-	return sm->m17_dual_scoped && dual_running(sm);
+	return mode == RADIO_MODE_FM && bw == RADIO_BW_25K ? RADIO_BW_25K : RADIO_BW_12K5;
 }
-#endif
-
-static bool m17_selected_loaded(const radio_sm_t *sm)
-{
-#if CONFIG_SCAN && CONFIG_DUAL_WATCH
-	return !m17_watching(sm) || dual_here(sm, sm->dual_sel);
-#else
-	(void)sm;
-	return true;
-#endif
-}
-
-static void m17_clear_selection(radio_sm_t *sm)
-{
-	if (sm->view.m17_selected.generation != 0) {
-		sm->view.m17_selected = (radio_m17_selected_t){ 0 };
-		sm->m17_override = 0;
-		changed(sm);
-	}
-}
-#endif
 
 static void tune(radio_sm_t *sm, uint32_t now_ms)
 {
@@ -1255,7 +1231,7 @@ static void tune(radio_sm_t *sm, uint32_t now_ms)
 #if CONFIG_M17_PACKET
 		bool tuned =
 #endif
-			board.radio->rx(sm->view.ch.rx_hz, air ? RADIO_BW_12K5 : (radio_bw_t)sm->view.ch.bw,
+			board.radio->rx(sm->view.ch.rx_hz, mode_bw(sm->view.ch.mode, sm->view.ch.bw),
 					mode != RADIO_MODE_FM ? &no_tone : &sm->view.ch.rx_tone);
 #if CONFIG_M17_PACKET
 		if (tuned && mode == RADIO_MODE_M17)
@@ -3102,7 +3078,7 @@ static void dmr_ptt_down(radio_sm_t *sm, uint32_t now_ms)
 	if (!sm->dmr_keyed) {
 		static const subtone_t none = { TONE_NONE, 0 };
 		dmr_call_key_listening();
-		if (!key_tx(sm, ch->tx_hz, (radio_bw_t)ch->bw, sm->view.power, &none)) {
+		if (!key_tx(sm, ch->tx_hz, mode_bw(ch->mode, ch->bw), sm->view.power, &none)) {
 			dmr_call_key_refused();
 			deny(sm, board_refusal(ch->tx_hz, sm->view.power));
 			return;
@@ -3254,7 +3230,7 @@ static bool data_send(radio_sm_t *sm, const dmrBurst_t *bursts, int count)
 		static const subtone_t none = { TONE_NONE, 0 };
 		const channel_t *ch = &sm->view.ch;
 		dmr_call_key_listening();
-		if (!key_tx(sm, ch->tx_hz, (radio_bw_t)ch->bw, sm->view.power, &none)) {
+		if (!key_tx(sm, ch->tx_hz, mode_bw(ch->mode, ch->bw), sm->view.power, &none)) {
 			dmr_call_key_refused();
 			return false;
 		}
@@ -3965,7 +3941,7 @@ static void t3_send(radio_sm_t *sm, const t3_act_t *a, uint32_t now_ms)
 	}
 	if (!sm->dmr_keyed) {
 		static const subtone_t none = { TONE_NONE, 0 };
-		if (!key_tx(sm, sm->view.ch.tx_hz, (radio_bw_t)sm->view.ch.bw, sm->view.power, &none)) {
+		if (!key_tx(sm, sm->view.ch.tx_hz, mode_bw(sm->view.ch.mode, sm->view.ch.bw), sm->view.power, &none)) {
 			t3_send_refused(tx_held(sm) ? &radio_t3v.send_inhibit
 				      : tx_limit_allows(sm->view.ch.tx_hz) ? &radio_t3v.send_key : &radio_t3v.send_limit, now_ms);
 			return;
@@ -5285,7 +5261,7 @@ static bool rx2_settings(radio_sm_t *sm, uint8_t i, rx2_tune_t *t)
 	}
 	t->rx_hz = ch.rx_hz;
 	t->mode = ch.mode;
-	t->bw = ch.bw;
+	t->bw = (uint8_t)mode_bw(ch.mode, ch.bw);
 	t->squelch = sm->view.squelch;
 	t->rx_tone = ch.rx_tone;
 #if CONFIG_DMR
@@ -6626,7 +6602,7 @@ static bool roam_probe(radio_sm_t *sm)
 	}
 	if (!sm->dmr_keyed) {
 		static const subtone_t none = { TONE_NONE, 0 };
-		if (!key_tx(sm, ch->tx_hz, (radio_bw_t)ch->bw, sm->view.power, &none)) {
+		if (!key_tx(sm, ch->tx_hz, mode_bw(ch->mode, ch->bw), sm->view.power, &none)) {
 			return false;
 		}
 		sm->dmr_keyed = true;
@@ -8437,7 +8413,7 @@ static void ptt_down(radio_sm_t *sm, uint32_t now_ms)
 	sm->tx_start_ms = now_ms;
 	outputs(sm);
 	const channel_t *ch = &sm->view.ch;
-	if (!key_tx(sm, ch->tx_hz, (radio_bw_t)ch->bw, sm->view.power, &ch->tx_tone)) {
+	if (!key_tx(sm, ch->tx_hz, mode_bw(ch->mode, ch->bw), sm->view.power, &ch->tx_tone)) {
 		deny(sm, board_refusal(ch->tx_hz, sm->view.power));
 		return;
 	}
