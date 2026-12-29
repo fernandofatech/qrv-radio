@@ -559,7 +559,7 @@ static bool lc_in_reception(const hrc6000_dmr_t *e);
 // No tap to say whose LC page 2 holds (the HR_C5000's tick reads give the slot's own): the voice count alone
 static bool tap_none(const hrc6000_dmr_t *e)
 {
-	return hrc_voice_at_ticks(e->dev) || hrc_chip(e->dev)->tap_addr[0] == 0u;
+	return hrc_voice_at_ticks(e->dev) || e->dev->chip->tap_addr[0] == 0u;
 }
 
 // The LC looked for afresh: a new look, or a call cut by a restart

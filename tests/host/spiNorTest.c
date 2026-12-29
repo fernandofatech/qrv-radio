@@ -372,10 +372,10 @@ static void test_unprotect(void)
 		bool ok = spi_nor_erase_sector(&nor, 0) && spi_nor_program(&nor, 0, &b, 1) && spi_nor_read(&nor, 0, &r, 1);
 		CHECK(ok && (r == 0x5A) == cases[i].works);
 	}
-	// A part the table doesn't know: left alone
+	// A family not seen on radios: used, but its protection is left alone
 	chip_create(1u << 20, 0x20, 0x40, 0x14);
 	chip.sr1 = 0x1C;
-	CHECK(spi_nor_probe(&nor) && nor.size == 0 && nor.protect == 0 && chip.sr_writes == 0);
+	CHECK(spi_nor_probe(&nor) && nor.size == (1u << 20) && nor.protect == 0 && chip.sr_writes == 0);
 }
 
 static void test_read_program_erase(void)

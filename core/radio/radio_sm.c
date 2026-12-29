@@ -1127,6 +1127,37 @@ static bool satellite_tx_active(const radio_sm_t *sm)
 static void satellite_apply_pending(radio_sm_t *sm, uint32_t now_ms);
 #endif
 
+#if CONFIG_M17
+#if CONFIG_SCAN && CONFIG_DUAL_WATCH
+static bool dual_running(const radio_sm_t *sm);
+static bool dual_here(const radio_sm_t *sm, uint8_t i);
+
+static bool m17_watching(const radio_sm_t *sm)
+{
+	return sm->m17_dual_scoped && dual_running(sm);
+}
+#endif
+
+static bool m17_selected_loaded(const radio_sm_t *sm)
+{
+#if CONFIG_SCAN && CONFIG_DUAL_WATCH
+	return !m17_watching(sm) || dual_here(sm, sm->dual_sel);
+#else
+	(void)sm;
+	return true;
+#endif
+}
+
+static void m17_clear_selection(radio_sm_t *sm)
+{
+	if (sm->view.m17_selected.generation != 0) {
+		sm->view.m17_selected = (radio_m17_selected_t){ 0 };
+		sm->m17_override = 0;
+		changed(sm);
+	}
+}
+#endif
+
 // The receive and transmit filter: the stored bandwidth in FM, 12.5 kHz in every digital mode. A DMR channel or VFO
 // can hold 25 kHz (an FM setting kept across a mode change, or a CPS that set it), and the wide filter breaks DMR (#297)
 static radio_bw_t mode_bw(uint8_t mode, uint8_t bw)

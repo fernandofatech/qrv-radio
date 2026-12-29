@@ -140,7 +140,9 @@ bool spi_nor_probe(spi_nor_t *nor)
 		// reach only the first 16 MB, and an address above that would wrap to the bottom of the chip
 		nor->size = SPI_NOR_MAX_SIZE;
 	}
-	if (nor->size != 0) {
+	// Only the families seen on radios (Winbond EF 40, GigaDevice C8 40, Puya 85 20, Boya 68 40): their status bits are known
+	bool known = ((id[0] == 0xEF || id[0] == 0xC8 || id[0] == 0x68) && id[1] == 0x40) || (id[0] == 0x85 && id[1] == 0x20);
+	if (nor->size != 0 && known) {
 		unprotect(nor);
 	}
 	return true;
