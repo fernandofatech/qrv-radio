@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-prefix="../" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limitations and backlog | QRV Radio</title>
+<meta name="description" content="Known limitations of QRV Radio on the DM-1701 and the work that is planned.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Limitations and backlog | QRV Radio">
+<meta property="og:description" content="Known limitations of QRV Radio on the DM-1701 and the work that is planned.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/limitations.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/limitations.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/limitations.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/limitations.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/limitations.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/limitations.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../en/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../en/index.html">Home</a><a href="../en/instalar.html">Installer</a><a href="../en/codeplug.html">Codeplug</a><a href="../en/manual/index.html">Manual</a><a href="../en/screens.html">Screens</a><a href="../en/simulator.html">Simulator</a><a href="../en/shortcuts.html">Shortcuts</a>
+      <details class="dd"><summary>More</summary><div class="ddm"><a href="../en/install.html">Manual install</a><a href="../en/architecture.html">Architecture</a><a href="../en/compare.html">Comparison</a><a href="../en/limitations.html" aria-current="page">Limitations</a><a href="../en/downloads.html">Downloads</a><a href="../en/videos.html">Videos</a><a href="../en/community.html">Community</a><a href="../en/reference/index.html">Full reference (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Search" title="Search (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Language">English</summary><div class="ddm"><a href="../en/limitations.html" hreflang="en" lang="en" aria-current="true">English</a><a href="../pt/limitations.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/limitations.html" hreflang="es" lang="es">Español</a><a href="../fr/limitations.html" hreflang="fr" lang="fr">Français</a><a href="../it/limitations.html" hreflang="it" lang="it">Italiano</a><a href="../zh/limitations.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Light or dark theme" title="Light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Search">
+    <input type="search" placeholder="Search the manual, e.g. M17, scan, hotspot" aria-label="Search" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter opens, arrows move, Esc closes. Press / anywhere to search.</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>Limitations and backlog</h1>
+<p>QRV Radio is honest about what does not work yet. If something here matters to you, <a href="community.html">open an issue</a> or send a patch.</p>
+<h2 id="known-limitations">Known limitations</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Area</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P25 and NXDN through a hotspot</td>
+<td>The radio transmits P25 and NXDN (the counters go up), but an MMDVM_HS hotspot does not find the sync. The same report exists upstream: <a href="https://github.com/RadioFoundry/RadioFoundry/issues/1787">RadioFoundry issue #1787</a>. Fusion works both ways through the same hotspot</td>
+</tr>
+<tr>
+<td>Satellite</td>
+<td>The DM-1701 has no GPS from the factory. Without a module, pass predictions need the time set by hand (or from the computer) and a fixed position in Settings &gt; Location. With a soldered-in GPS module (experimental, see <a href="manual/14-aprs-gps-satellite.html">APRS, position and satellites</a>), position and time come from it</td>
+</tr>
+<tr>
+<td>Battery</td>
+<td>M17 voice needs Codec2 in real time at 144 MHz. Since v26.12.14 the clock is variable: 144 MHz only during M17 voice, 72 MHz the rest of the time. The eco image is still there for those who don't use M17</td>
+</tr>
+<tr>
+<td>Bands</td>
+<td>The AT1846S RF chip transmits on 136 to 174 and 400 to 480 MHz, FM and 4FSK only. With <strong>RX past bands</strong> on it also receives 127 to 178, 190 to 282 and 380 to 564 MHz, the same ranges as OpenGD77, with less sensitivity at the edges. No air band AM, no HF, no CW, no broadcast FM: the hardware cannot do it</td>
+</tr>
+<tr>
+<td>Region TX lock</td>
+<td>QRV Radio, the Radioamador edition included, <strong>has no amateur band lock and no region choice</strong>: it transmits across the chip's whole range (136 to 174 and 400 to 480 MHz), as RadioFoundry does. The region lock (Brazil 144-148 and 430-440, ITU R1 144-146 and 430-440, R2 144-148 and 420-450, R3 144-148 and 430-440 MHz) is in the UV-5R Mini and UV-32 Hacked Editions, not here. On the DM-1701 the limit is you: set up channels only on the bands of your licence and operate only within it.</td>
+</tr>
+<tr>
+<td>Fusion</td>
+<td>Fusion DN (narrow) only. Fusion VW (wide, full rate) is not supported. D-Star is not possible on this radio (no flat audio path for GMSK) Fusion is only in the Fusion image: M17 and Fusion do not fit together in the 768 KB of flash.</td>
+</tr>
+<tr>
+<td>Flash space</td>
+<td>The application region is about 96% full with M17. New features may need others to be turned off in custom builds</td>
+</tr>
+<tr>
+<td>Voice prompts</td>
+<td>The pack is Portuguese today. Names not in the pack are spoken word by word, long numbers digit by digit. No prompts while transmitting or while the scan changes channels</td>
+</tr>
+<tr>
+<td>Codec</td>
+<td>DMR voice needs the AMBE+2 codec from your own stock firmware file; it is never distributed. Without it, DMR shows calls with &quot;No codec: voice off&quot;</td>
+</tr>
+<tr>
+<td>Web installer</td>
+<td>The <a href="instalar.html">browser installer</a> writes the QRV Radio images and the voice prompts; the test on a real radio is still to be done</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="not-built-yet-inherited-from-radiofoundry">Not built yet (inherited from RadioFoundry)</h2>
+<ul>
+<li>Stored DTMF codes and DTMF (touch tone) decoding. Sending DTMF while transmitting on FM works.</li>
+<li>&quot;Always skip&quot; in the scan actions (use scan lists in the codeplug, or skip for now with <strong>#</strong>, <strong>1</strong>).</li>
+<li>Speed dial from the number keys on Home.</li>
+<li>DMR caller actions &quot;Position&quot; and &quot;Speak status&quot;.</li>
+<li>Editing a few contact types on the radio (use the Codeplug Editor or qdmr).</li>
+</ul>
+<h2 id="backlog">Backlog</h2>
+<ul>
+<li>A codeplug editor on the site (for now use qdmr or the RadioFoundry Codeplug Editor).</li>
+<li>Voice packs in English, Spanish, French, Italian and Chinese.</li>
+<li>Fix P25 and NXDN sync against MMDVM hotspots (with upstream).</li>
+<li>Merge the Fusion and M17 lines into every image.</li>
+<li>Lower the CPU clock when M17 is idle to win back standby time.</li>
+<li>Release builds for every RadioFoundry radio, not only the DM-1701.</li>
+<li>Videos for every chapter of the manual.</li>
+</ul>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#known-limitations">Known limitations</a></li><li class="l2"><a href="#not-built-yet-inherited-from-radiofoundry">Not built yet (inherited from RadioFoundry)</a></li><li class="l2"><a href="#backlog">Backlog</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio is an unofficial, community-made custom edition of RadioFoundry. It is not endorsed by Baofeng, RadioFoundry or any manufacturer. Flashing firmware can void your warranty; you use it at your own risk. Transmit only where your amateur radio license (or other authorization) allows it.</p>
+    <p>QRV Radio by PU2TQF and contributors. Built on <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) by The RadioFoundry Authors. No cookies, no tracking, no external fonts.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../en/community.html">Community</a> · <a href="../en/downloads.html">Downloads</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-prefix="../" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>快捷键与技巧 | QRV Radio</title>
+<meta name="description" content="宝锋 DM-1701 上 QRV Radio 的按键、长按操作和完整菜单树。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="快捷键与技巧 | QRV Radio">
+<meta property="og:description" content="宝锋 DM-1701 上 QRV Radio 的按键、长按操作和完整菜单树。">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/shortcuts.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/shortcuts.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/shortcuts.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/shortcuts.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/shortcuts.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/shortcuts.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../zh/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="菜单"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="菜单">
+      <a href="../zh/index.html">首页</a><a href="../zh/instalar.html">安装程序</a><a href="../zh/codeplug.html">码表</a><a href="../zh/manual/index.html">手册</a><a href="../zh/screens.html">画面</a><a href="../zh/simulator.html">模拟器</a><a href="../zh/shortcuts.html" aria-current="page">快捷键</a>
+      <details class="dd"><summary>更多</summary><div class="ddm"><a href="../zh/install.html">手动安装</a><a href="../zh/architecture.html">架构</a><a href="../zh/compare.html">对比</a><a href="../zh/limitations.html">局限</a><a href="../zh/downloads.html">下载</a><a href="../zh/videos.html">视频</a><a href="../zh/community.html">社区</a><a href="../zh/reference/index.html">完整参考（上游）</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="搜索" title="搜索 (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="语言">中文</summary><div class="ddm"><a href="../en/shortcuts.html" hreflang="en" lang="en">English</a><a href="../pt/shortcuts.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/shortcuts.html" hreflang="es" lang="es">Español</a><a href="../fr/shortcuts.html" hreflang="fr" lang="fr">Français</a><a href="../it/shortcuts.html" hreflang="it" lang="it">Italiano</a><a href="../zh/shortcuts.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="浅色或深色主题" title="浅色或深色主题"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="搜索">
+    <input type="search" placeholder="搜索手册，例如 M17、扫描、热点" aria-label="搜索" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">回车打开，方向键移动，Esc 关闭。在任何位置按 / 即可搜索。</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>快捷键与技巧</h1>
+<h2 id="dm-1701-的按键">DM-1701 的按键</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>按键</th>
+<th>短按</th>
+<th>长按</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OK</strong>（绿色，菜单）</td>
+<td>主屏幕：打开菜单。列表：打开或选择</td>
+<td>保存或设为永久（例如“已保存到信道”）</td>
+</tr>
+<tr>
+<td><strong>返回</strong>（红色）</td>
+<td>返回上一级。主屏幕：撤销一项临时更改</td>
+<td>从任何位置回到主屏幕</td>
+</tr>
+<tr>
+<td><strong>上 / 下</strong></td>
+<td>下一个或上一个信道（VFO：一个频率步进）。列表中：移动</td>
+<td>连续重复</td>
+</tr>
+<tr>
+<td><strong>*</strong></td>
+<td>当前操作的快速设置</td>
+<td>锁定或解锁按键</td>
+</tr>
+<tr>
+<td><strong>#</strong></td>
+<td>焦点项目的操作。主屏幕：最近来电者的操作。扫描中：扫描操作</td>
+<td>通话目标选择器（DMR）</td>
+</tr>
+<tr>
+<td><strong>0 到 9</strong></td>
+<td>主屏幕：查找（信道号、频率、名称、ID）。列表：选择行或按字母筛选</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>P1 / P2</strong></td>
+<td>上一区域 / 下一区域</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>SK1</strong>（PTT 上方）</td>
+<td>监听：FM 按住时打开静噪；DMR 数字监听（所有通话组）开或关</td>
+<td>开机时与 PTT 一起按住：引导程序</td>
+</tr>
+<tr>
+<td><strong>SK2</strong>（PTT 下方）</td>
+<td>双守候中切换 A / B</td>
+<td>开或关双守候</td>
+</tr>
+<tr>
+<td><strong>SK3</strong>（最下方）</td>
+<td>下一功率级别（100 mW、500 mW、1 W、2.5 W、5 W）</td>
+<td>1.5 秒：紧急呼叫</td>
+</tr>
+<tr>
+<td><strong>PTT</strong></td>
+<td>通话。扫描中：停止并在扫描停留的信道上通话</td>
+<td></td>
+</tr>
+<tr>
+<td>信道旋钮</td>
+<td>下一个或上一个信道；列表中为下一行</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="值得记住的十个快捷操作">值得记住的十个快捷操作</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>我想要</th>
+<th>我按</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>打开工具</td>
+<td><strong>OK</strong>、<strong>6</strong></td>
+</tr>
+<tr>
+<td>扫描本区域</td>
+<td><strong>OK</strong>、<strong>6</strong>、<strong>1</strong>、<strong>1</strong>（扫描菜单，本区域）。按 <strong>返回</strong> 停止</td>
+</tr>
+<tr>
+<td>扫描全部区域或全部信道</td>
+<td><strong>OK</strong>、<strong>6</strong>、<strong>1</strong>，然后 <strong>2</strong>（全部区域）或 <strong>3</strong>（全部信道）</td>
+</tr>
+<tr>
+<td>扫描现成频段</td>
+<td><strong>OK</strong>、<strong>6</strong>、<strong>1</strong>、<strong>4</strong>（一个频段，VFO），或 工具 &gt; 频段</td>
+</tr>
+<tr>
+<td>查看扫描最近停在了哪里</td>
+<td><strong>OK</strong>、<strong>6</strong>、<strong>1</strong>、<strong>5</strong>（最近停留）</td>
+</tr>
+<tr>
+<td>留在扫描找到的信道上</td>
+<td><strong>#</strong>、<strong>2</strong>（留在此处），或直接按 <strong>PTT</strong></td>
+</tr>
+<tr>
+<td>扫描中跳过烦人的信道</td>
+<td><strong>#</strong>、<strong>1</strong></td>
+</tr>
+<tr>
+<td>在 DMR 信道上收听所有通话组</td>
+<td>按住 <strong>SK1</strong>，或按 <strong>*</strong>、<strong>5</strong> 保持开启</td>
+</tr>
+<tr>
+<td>回复最近的来电者</td>
+<td>来电卡片显示时按 <strong>PTT</strong>，或在主屏幕按 <strong>#</strong></td>
+</tr>
+<tr>
+<td>开启或关闭语音提示</td>
+<td><strong>OK</strong>、<strong>7</strong>、<strong>1</strong>（声音）、语音提示</td>
+</tr>
+<tr>
+<td>查找中继台的 CTCSS 或 DCS 亚音</td>
+<td><strong>OK</strong>、<strong>6</strong>、<strong>上</strong>（分析仪）、<strong>2</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="技巧">技巧</h2>
+<ul>
+<li>主屏幕上数值前的圆点表示它只是暂时更改，没有保存到信道中。长按 <strong>OK</strong> 保留。</li>
+<li>每个菜单行旁边的黄色数字就是直接打开它的按键。</li>
+<li>在主屏幕输入数字可以按名称查找信道、频率（“438250”把 VFO 调到 438.250）、联系人或设置。</li>
+<li>长按 <strong>返回</strong>，从任何深度回到主屏幕。</li>
+<li>在长列表中，数字键像手机键盘一样按字母筛选（2 = ABC，3 = DEF...）。</li>
+</ul>
+<h2 id="菜单图">菜单图</h2>
+<pre><code>主屏幕
+|-- *  快速设置
+|      DMR 信道：1 功率  2 时隙  3 色码  4 复制到 VFO  5 数字监听
+|                6 加密  7 双守候  8 通话对象  9 亮度
+|      FM：静噪和亚音；M17 VFO：2 CAN  3 CAN静噪  4 模式  8 通话对象
+|-- #  最近来电者的操作（回复、个呼、呼叫提示、电台检查、存为联系人）
+|-- 长按 #  通话目标选择器
+|-- 0-9  查找
+'-- OK  菜单
+    |-- 1 联系人        通话组和个人联系人，按名称或号码搜索
+    |-- 2 消息          DMR 和 M17 文本消息
+    |-- 3 最近          最近听到的呼叫，可在此回复
+    |-- 4 区域          选择区域或 VFO；编辑、分享、添加、删除区域
+    |-- 5 信道          区域内的信道；编辑信道（模式、频率、功率、亚音、联系人）
+    |-- 6 工具
+    |   |-- 1 扫描      1 本区域  2 全部区域  3 全部信道  4 一个频段（VFO）  5 最近停留
+    |   |-- 2 位置      GPS 或固定位置、网格定位
+    |   |-- 3 热点      经 USB 的 MMDVM 调制解调器模式
+    |   |-- 4 USB 网络  串口或网络适配器
+    |   |-- 5 单频中继
+    |   |-- 6 漫游
+    |   |-- 7 诊断
+    |   |-- 卫星、APRS、收到的区域/信道、频段
+    |   '-- 分析仪      1 信号（S 表、猎狐提示音）  2 亚音搜索  3 频谱
+    '-- 7 设置
+        |-- 1 声音        按键音、提示音音量、通话结束音、语音提示、消息提示音
+        |-- 2 显示        亮度、背光、主题、高亮颜色、语言
+        |-- 3 通话与收听  麦克风增益、发射超时、数字监听、降噪、
+        |                 扫描恢复/保持/优先、遇忙禁发、结束提示音、VOX 灵敏度
+        |-- 4 加密        基础加密密钥类型和密钥
+        |-- 5 位置        位置来源、固定位置、DMR 呼叫中的位置
+        |-- 6 连接        允许热点、ARS、IP 网关
+        |-- 7 省电        自动关机、低电量门限
+        |-- 8 按键        侧键功能、长按时间、主页上下键
+        |-- 9 按键锁      自动锁键、锁定时 PTT
+        |-- 0 我的电台    DMR ID、电台名称、M17呼号
+        '-- 高级          恢复出厂设置、崩溃日志、关于
+</code></pre>
+<p>具体菜单行可能因版本和电台而异。不可用的行显示为灰色；在其上按 <strong>OK</strong> 会说明原因。</p>
+</article>
+</main>
+<nav class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="l2"><a href="#dm-1701-的按键">DM-1701 的按键</a></li><li class="l2"><a href="#值得记住的十个快捷操作">值得记住的十个快捷操作</a></li><li class="l2"><a href="#技巧">技巧</a></li><li class="l2"><a href="#菜单图">菜单图</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio 是 RadioFoundry 的非官方社区定制版。它未获得宝锋、RadioFoundry 或任何厂家的认可。刷写固件可能使保修失效，使用风险自负。只在你的业余无线电执照（或其他授权）允许的范围内发射。</p>
+    <p>QRV Radio 由 PU2TQF 及贡献者制作。基于 The RadioFoundry Authors 的 <a href="https://radiofoundry.org">RadioFoundry</a>（MIT）。无 Cookie，无跟踪，无外部字体。</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../zh/community.html">社区</a> · <a href="../zh/downloads.html">下载</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

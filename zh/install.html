@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-prefix="../" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安装与刷机 | QRV Radio</title>
+<meta name="description" content="如何在宝锋 DM-1701 上安装 QRV Radio：备份、原厂固件文件、rfoundry stub 方式，以及通过 DFU 引导程序恢复。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="安装与刷机 | QRV Radio">
+<meta property="og:description" content="如何在宝锋 DM-1701 上安装 QRV Radio：备份、原厂固件文件、rfoundry stub 方式，以及通过 DFU 引导程序恢复。">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/install.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/install.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/install.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/install.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/install.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/install.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../zh/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="菜单"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="菜单">
+      <a href="../zh/index.html">首页</a><a href="../zh/instalar.html">安装程序</a><a href="../zh/codeplug.html">码表</a><a href="../zh/manual/index.html">手册</a><a href="../zh/screens.html">画面</a><a href="../zh/simulator.html">模拟器</a><a href="../zh/shortcuts.html">快捷键</a>
+      <details class="dd"><summary>更多</summary><div class="ddm"><a href="../zh/install.html" aria-current="page">手动安装</a><a href="../zh/architecture.html">架构</a><a href="../zh/compare.html">对比</a><a href="../zh/limitations.html">局限</a><a href="../zh/downloads.html">下载</a><a href="../zh/videos.html">视频</a><a href="../zh/community.html">社区</a><a href="../zh/reference/index.html">完整参考（上游）</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="搜索" title="搜索 (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="语言">中文</summary><div class="ddm"><a href="../en/install.html" hreflang="en" lang="en">English</a><a href="../pt/install.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/install.html" hreflang="es" lang="es">Español</a><a href="../fr/install.html" hreflang="fr" lang="fr">Français</a><a href="../it/install.html" hreflang="it" lang="it">Italiano</a><a href="../zh/install.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="浅色或深色主题" title="浅色或深色主题"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="搜索">
+    <input type="search" placeholder="搜索手册，例如 M17、扫描、热点" aria-label="搜索" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">回车打开，方向键移动，Esc 关闭。在任何位置按 / 即可搜索。</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>安装与刷机</h1>
+<blockquote>
+<p><strong>请先阅读。</strong> QRV Radio 是非官方固件。按步骤操作时安装是安全的，而且电台的引导程序永远不会被擦除，所以你随时可以回退。尽管如此，风险仍由你自负。先备份，并且绝不要把一台电台的校准数据恢复到另一台电台上。</p>
+</blockquote>
+<h2 id="需要准备">需要准备</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>物品</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>宝锋 DM-1701 或 Retevis RT84</td>
+<td>其他 RadioFoundry 电台也可以；本页使用 DM-1701 的数值</td>
+</tr>
+<tr>
+<td>电台的 USB 写频线</td>
+<td>电台随附的那根</td>
+</tr>
+<tr>
+<td>一台 Windows、macOS 或 Linux 电脑</td>
+<td>命令行方式需要 Python 3.9 或更新版本</td>
+</tr>
+<tr>
+<td>原厂固件文件</td>
+<td>宝锋 <code>DM-1701(CSV)-V02.06.bin</code>（或 noCSV V02.06，或 Radioddity V02.01 到 V02.03）。它提供引导程序密钥和 AMBE+2 语音编解码器</td>
+</tr>
+<tr>
+<td>QRV Radio 镜像</td>
+<td>从<a href="downloads.html">下载</a>获取 <code>qrv-dm1701-*.bin</code>，或自己编译</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>为什么需要原厂文件？</strong> 与 RadioFoundry 一样，QRV Radio 不附带 DMR 语音所用的专有 AMBE+2 编解码器。安装程序会从你自己的原厂固件文件中复制编解码器，并把它写在固件旁边。M17（Codec2）、FM 和其他开放部分不需要任何额外文件。</p>
+<h2 id="第-1-步全部备份">第 1 步：全部备份</h2>
+<ol>
+<li><strong>电台频率。</strong> 用你现在使用的软件读取并保存（宝锋 CPS、qdmr 或 OpenGD77 CPS）。QRV Radio 使用不同的电台频率格式。</li>
+<li><strong>校准数据和数据闪存。</strong> DM-1701 把出厂校准数据保存在 16 MB SPI 闪存中。首次安装前保存一份完整镜像，例如用<a href="instalar.html">浏览器安装程序</a>的 <strong>Back Up</strong> 任务，如果电台运行 OpenGD77，也可以用 OpenGD77 CPS。</li>
+<li>每份备份都标上<strong>电台序列号</strong>。同型号的两台电台校准数据不同。<strong>绝不要把一台电台的校准数据恢复到另一台上。</strong></li>
+</ol>
+<h2 id="第-2-步获取工具">第 2 步：获取工具</h2>
+<p>命令行工具 <code>rfoundry</code> 位于固件仓库的 <code>tools/rfoundry</code> 中（其 README 列出全部选项）。从克隆的仓库中运行：</p>
+<pre><code>git clone https://github.com/fernandofatech/qrv-radio.git
+cd qrv-radio/tools/rfoundry
+python3 -m pip install --user pyusb libusb-package pyserial certifi
+python3 -m rfoundry --help
+</code></pre>
+<p>在 Windows 上，用 Zadig 为引导程序设备 &quot;Digital Radio in USB mode&quot;（0483:DF11）安装一次 WinUSB 驱动。在 Linux 上，rfoundry 会打印所需的 udev 规则；把用户加入 <code>dialout</code> 组以使用串口。macOS 不需要额外操作。</p>
+<h2 id="第-3a-步首次安装电台运行原厂固件或-opengd77">第 3a 步：首次安装（电台运行原厂固件或 OpenGD77）</h2>
+<p>首次安装通过引导程序进行：</p>
+<ol>
+<li>关闭电台并连接写频线。</li>
+<li>按住 <strong>PTT</strong> 和 <strong>SK1</strong>（PTT 上方的侧键），用音量旋钮开机。屏幕保持黑屏：这就是引导程序。</li>
+<li>松开按键并运行：</li>
+</ol>
+<pre><code>python -m rfoundry flash qrv-dm1701.bin --board dm1701 --stock &quot;DM-1701(CSV)-V02.06.bin&quot;
+</code></pre>
+<p>rfoundry 用 SHA-256 校验文件，打印要擦除和写入哪些扇区的计划（加 <code>--dry-run</code> 只查看计划），再确认一次后写入。电台重启进入 QRV Radio。</p>
+<h2 id="第-3b-步升级电台已运行-qrv-radio-或-radiofoundry">第 3b 步：升级（电台已运行 QRV Radio 或 RadioFoundry）</h2>
+<p>不需要组合键。电台开机并连接后：</p>
+<pre><code>python -m rfoundry flash qrv-dm1701.bin --board dm1701 --route stub
+</code></pre>
+<p>stub 方式把一个小型写入程序送到电台的 RAM 中，只写入有改动的扇区，用 CRC 校验后重启。一次典型升级约需 <strong>12 到 15 秒</strong>。电台中已有的编解码器会保留。如果传输中断，电台会自行进入刷机模式：再次运行同一命令即可，或者按第 3a 步使用引导程序。</p>
+<h2 id="网页安装器">网页安装器</h2>
+<p><a href="instalar.html">浏览器安装程序</a>（Chrome、Edge 或 Opera）是最简单的方法：它会<strong>备份</strong>、写入本次发布的任意 <strong>QRV Radio</strong> 版本、写入<strong>语音提示</strong>，也能<strong>恢复原厂固件</strong>。上面的命令行方式仍适用于喜欢命令行或使用自建固件的人。</p>
+<h2 id="安装之后">安装之后</h2>
+<ul>
+<li>播放开机动画后进入主屏幕。在 <strong>设置 &gt; 显示 &gt; 语言</strong> 中设置语言。</li>
+<li>载入电台频率：RadioFoundry Codeplug Editor、qdmr，或仓库中的 YAML 工具。</li>
+<li>在 <strong>设置 &gt; 我的电台</strong>（按键 0）中设置你的 DMR ID 和 <strong>M17呼号</strong>。</li>
+<li>可选：把语音包和 DMR ID 数据库写入数据闪存（见<a href="manual/11-voice-prompts.html">语音提示</a>和<a href="manual/16-programming.html">编程</a>）。</li>
+</ul>
+<h2 id="恢复">恢复</h2>
+<p>引导程序位于任何安装都不会擦除的闪存扇区中。无论发生什么，下面的方法总是有效：</p>
+<ol>
+<li>关闭电台。按住 <strong>PTT + SK1</strong> 开机。黑屏 = 引导程序。</li>
+<li>刷入一个已知可用的镜像：之前的 QRV Radio 版本、上游 RadioFoundry 版本或原厂固件。</li>
+</ol>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>问题</th>
+<th>解决方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设置一团糟（屏幕、声音、按键）</td>
+<td><strong>OK</strong>、<strong>7</strong>、高级、<strong>恢复出厂设置</strong>。只重置设置；信道、区域和联系人保留</td>
+</tr>
+<tr>
+<td>电台频率损坏</td>
+<td>通过写频线重新写入电台频率备份</td>
+</tr>
+<tr>
+<td>DMR 显示呼叫但没有声音（“无编解码器：语音关闭”）</td>
+<td>用 <code>--stock</code> 重新刷机，以写入编解码器</td>
+</tr>
+<tr>
+<td>刷机后电台一直黑屏</td>
+<td>进入引导程序重新刷机</td>
+</tr>
+<tr>
+<td>从 OpenGD77 转过来后写入被拒绝（&quot;prepare sector&quot;）</td>
+<td>设置区被标记为其他固件所有：运行 <code>tools/rfoundry_debug.py storage claim --out DIR</code>（DIR 放在任何 git 仓库之外），它会保存一份副本并释放该区域</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="恢复原厂固件">恢复原厂固件</h2>
+<p>进入引导程序，用宝锋的升级工具或网页安装器的 <strong>Restore</strong> 刷入厂家文件（<code>DM-1701(CSV)-V02.06.bin</code>）。然后用宝锋 CPS 写入你原来的电台频率：原厂固件无法读取 QRV Radio 的电台频率。</p>
+</article>
+</main>
+<nav class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="l2"><a href="#需要准备">需要准备</a></li><li class="l2"><a href="#第-1-步全部备份">第 1 步：全部备份</a></li><li class="l2"><a href="#第-2-步获取工具">第 2 步：获取工具</a></li><li class="l2"><a href="#第-3a-步首次安装电台运行原厂固件或-opengd77">第 3a 步：首次安装（电台运行原厂固件或 OpenGD77）</a></li><li class="l2"><a href="#第-3b-步升级电台已运行-qrv-radio-或-radiofoundry">第 3b 步：升级（电台已运行 QRV Radio 或 RadioFoundry）</a></li><li class="l2"><a href="#网页安装器">网页安装器</a></li><li class="l2"><a href="#安装之后">安装之后</a></li><li class="l2"><a href="#恢复">恢复</a></li><li class="l2"><a href="#恢复原厂固件">恢复原厂固件</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio 是 RadioFoundry 的非官方社区定制版。它未获得宝锋、RadioFoundry 或任何厂家的认可。刷写固件可能使保修失效，使用风险自负。只在你的业余无线电执照（或其他授权）允许的范围内发射。</p>
+    <p>QRV Radio 由 PU2TQF 及贡献者制作。基于 The RadioFoundry Authors 的 <a href="https://radiofoundry.org">RadioFoundry</a>（MIT）。无 Cookie，无跟踪，无外部字体。</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../zh/community.html">社区</a> · <a href="../zh/downloads.html">下载</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

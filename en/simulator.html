@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-prefix="../" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulator | QRV Radio</title>
+<meta name="description" content="Try QRV Radio in your browser: the firmware&#x27;s real UI code compiled to WebAssembly, with a DM-1701 keypad.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Simulator | QRV Radio">
+<meta property="og:description" content="Try QRV Radio in your browser: the firmware&#x27;s real UI code compiled to WebAssembly, with a DM-1701 keypad.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/simulator.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/simulator.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/simulator.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/simulator.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/simulator.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/simulator.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../en/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../en/index.html">Home</a><a href="../en/instalar.html">Installer</a><a href="../en/codeplug.html">Codeplug</a><a href="../en/manual/index.html">Manual</a><a href="../en/screens.html">Screens</a><a href="../en/simulator.html" aria-current="page">Simulator</a><a href="../en/shortcuts.html">Shortcuts</a>
+      <details class="dd"><summary>More</summary><div class="ddm"><a href="../en/install.html">Manual install</a><a href="../en/architecture.html">Architecture</a><a href="../en/compare.html">Comparison</a><a href="../en/limitations.html">Limitations</a><a href="../en/downloads.html">Downloads</a><a href="../en/videos.html">Videos</a><a href="../en/community.html">Community</a><a href="../en/reference/index.html">Full reference (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Search" title="Search (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Language">English</summary><div class="ddm"><a href="../en/simulator.html" hreflang="en" lang="en" aria-current="true">English</a><a href="../pt/simulator.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/simulator.html" hreflang="es" lang="es">Español</a><a href="../fr/simulator.html" hreflang="fr" lang="fr">Français</a><a href="../it/simulator.html" hreflang="it" lang="it">Italiano</a><a href="../zh/simulator.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Light or dark theme" title="Light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Search">
+    <input type="search" placeholder="Search the manual, e.g. M17, scan, hotspot" aria-label="Search" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter opens, arrows move, Esc closes. Press / anywhere to search.</p>
+  </div>
+</div>
+<div class="layout wide">
+
+<main id="main" class="content">
+<article class="prose"><h1>Simulator</h1>
+<p>This is the firmware's real user interface code (<code>core/ui</code>), compiled to WebAssembly together with RadioFoundry's host simulator. The radio around it is simulated: a codeplug with three zones, contacts, calls and messages you can trigger from the scene list. Nothing is transmitted and nothing leaves your browser.</p>
+<div class="sim">
+  <div class="dm" aria-label="DM-1701">
+    <div class="sidek">
+      <button data-k="sk1" title="SK1 (M)">SK1</button>
+      <button data-k="ptt" class="ptt" title="PTT (Space)">PTT</button>
+      <button data-k="sk2" title="SK2 (A)">SK2</button>
+      <button data-k="sk3" title="SK3 (S)">SK3</button>
+    </div>
+    <div class="brandline">QRV RADIO</div>
+    <div class="lcd"><canvas width="150" height="120" tabindex="0" aria-label="screen"></canvas></div>
+    <div class="row">
+      <button data-k="p1" class="pk" title="P1 (Q)">P1</button>
+      <button data-k="up" title="Up">&#9650;</button>
+      <button data-k="p2" class="pk" title="P2 (W)">P2</button>
+    </div>
+    <div class="row">
+      <button data-k="ok" class="ok" title="OK / Menu (Enter)">OK<small>MENU</small></button>
+      <button data-k="down" title="Down">&#9660;</button>
+      <button data-k="back" class="bk" title="Back (Esc)">&#8617;<small>BACK</small></button>
+    </div>
+    <div class="keys">
+      <button data-k="1">1</button><button data-k="2">2<small>ABC</small></button><button data-k="3">3<small>DEF</small></button>
+      <button data-k="4">4<small>GHI</small></button><button data-k="5">5<small>JKL</small></button><button data-k="6">6<small>MNO</small></button>
+      <button data-k="7">7<small>PQRS</small></button><button data-k="8">8<small>TUV</small></button><button data-k="9">9<small>WXYZ</small></button>
+      <button data-k="star">*</button><button data-k="0">0</button><button data-k="hash">#</button>
+    </div>
+  </div>
+  <div class="simpanel">
+    <div class="ctl">
+      <label>Radio language <select class="sim-lang">
+        <option value="en">English</option><option value="pt">Português</option><option value="es">Español</option>
+        <option value="fr">Français</option><option value="it">Italiano</option><option value="zh">中文</option></select></label>
+      <button class="act sim-reset" type="button">Restart</button>
+    </div>
+    <div class="ctl"><label>Jump to a scene <select class="sim-scene"><option value="">...</option></select></label></div>
+    <p class="simstatus" aria-live="polite">Loading the simulator...</p>
+    <div class="sim-help"><h3>Keyboard</h3><p><kbd>&uarr;</kbd> <kbd>&darr;</kbd> arrows, <kbd>Enter</kbd> OK, <kbd>Esc</kbd> Back, <kbd>0</kbd> to <kbd>9</kbd>, <kbd>*</kbd> <kbd>#</kbd>, <kbd>Space</kbd> PTT (hold), <kbd>Q</kbd> P1, <kbd>W</kbd> P2, <kbd>M</kbd> SK1 monitor (hold), <kbd>A</kbd> SK2, <kbd>S</kbd> SK3. Hold any key for 0.6 s for its long press.</p></div>
+  </div>
+</div>
+
+<h2 id="what-to-try">What to try</h2>
+<ul>
+<li>Press <strong>OK</strong> for the menu, then <strong>6</strong> for Tools and <strong>1</strong> for the new Scan menu.</li>
+<li>Press <strong>*</strong> for quick settings, <strong>#</strong> for actions, digits for Find.</li>
+<li>Hold <strong>Back</strong> to go home, hold <strong>*</strong> to lock the keys.</li>
+<li>Pick &quot;rx group&quot; in the scene list to see the caller card, or &quot;m17 home&quot; for the M17 VFO.</li>
+<li>Change the radio language: the same build carries all six.</li>
+</ul>
+<p>The simulator shows the visible area of the DM-1701 screen (150 x 120 pixels after the lens). Sound, voice prompts and RF are not simulated.</p>
+</article>
+</main>
+
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio is an unofficial, community-made custom edition of RadioFoundry. It is not endorsed by Baofeng, RadioFoundry or any manufacturer. Flashing firmware can void your warranty; you use it at your own risk. Transmit only where your amateur radio license (or other authorization) allows it.</p>
+    <p>QRV Radio by PU2TQF and contributors. Built on <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) by The RadioFoundry Authors. No cookies, no tracking, no external fonts.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../en/community.html">Community</a> · <a href="../en/downloads.html">Downloads</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+<script>window.QRV_SIM_LANG="en";</script><script src="../assets/wasm/qrvsim.js" defer></script><script src="../assets/js/sim.js" defer></script>
+</body>
+</html>

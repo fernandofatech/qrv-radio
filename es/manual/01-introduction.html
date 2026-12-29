@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" data-prefix="../../" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducción | QRV Radio</title>
+<meta name="description" content="Qué es QRV Radio, en qué radios funciona y cómo está organizado este manual.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Introducción | QRV Radio">
+<meta property="og:description" content="Qué es QRV Radio, en qué radios funciona y cómo está organizado este manual.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/manual/01-introduction.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/manual/01-introduction.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/manual/01-introduction.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/manual/01-introduction.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/manual/01-introduction.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/manual/01-introduction.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../es/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menú"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menú">
+      <a href="../../es/index.html">Inicio</a><a href="../../es/instalar.html">Instalador</a><a href="../../es/codeplug.html">Codeplug</a><a href="../../es/manual/index.html" aria-current="page">Manual</a><a href="../../es/screens.html">Pantallas</a><a href="../../es/simulator.html">Simulador</a><a href="../../es/shortcuts.html">Atajos</a>
+      <details class="dd"><summary>Más</summary><div class="ddm"><a href="../../es/install.html">Instalación manual</a><a href="../../es/architecture.html">Arquitectura</a><a href="../../es/compare.html">Comparación</a><a href="../../es/limitations.html">Limitaciones</a><a href="../../es/downloads.html">Descargas</a><a href="../../es/videos.html">Videos</a><a href="../../es/community.html">Comunidad</a><a href="../../es/reference/index.html">Referencia completa (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Buscar" title="Buscar (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Idioma">Español</summary><div class="ddm"><a href="../../en/manual/01-introduction.html" hreflang="en" lang="en">English</a><a href="../../pt/manual/01-introduction.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/manual/01-introduction.html" hreflang="es" lang="es" aria-current="true">Español</a><a href="../../fr/manual/01-introduction.html" hreflang="fr" lang="fr">Français</a><a href="../../it/manual/01-introduction.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/manual/01-introduction.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema claro u oscuro" title="Tema claro u oscuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar">
+    <input type="search" placeholder="Busca en el manual, p. ej. M17, escaneo, hotspot" aria-label="Buscar" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter abre, las flechas mueven, Esc cierra. Pulsa / en cualquier parte para buscar.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Capítulos"><h2><a href="index.html">Manual</a></h2><ol class='chapters'><li><a href="01-introduction.html" aria-current="page">Introducción</a></li><li><a href="02-first-steps.html">Primeros pasos</a></li><li><a href="03-keys.html">Teclas y navegación</a></li><li><a href="04-home.html">La pantalla de inicio</a></li><li><a href="05-zones-channels-vfo.html">Zonas, canales y el VFO</a></li><li><a href="06-fm.html">FM</a></li><li><a href="07-dmr.html">DMR</a></li><li><a href="08-m17.html">M17</a></li><li><a href="09-fusion-p25-nxdn.html">Fusion, P25 y NXDN</a></li><li><a href="10-scan.html">Escaneo y doble escucha</a></li><li><a href="10b-analyzer.html">Analizador</a></li><li><a href="11-voice-prompts.html">Avisos de voz</a></li><li><a href="12-messages-emergency.html">Mensajes y emergencia</a></li><li><a href="13-hotspot.html">Modo hotspot</a></li><li><a href="14-aprs-gps-satellite.html">APRS, posición y satélites</a></li><li><a href="15-settings.html">Ajustes</a></li><li><a href="16-programming.html">Programación y datos</a></li><li><a href="17-battery-troubleshooting.html">Batería y solución de problemas</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><h1>Introducción</h1>
+<p>QRV Radio es un firmware abierto para la <strong>Baofeng DM-1701</strong> (que también se vende como Retevis RT84) y las demás radios que soporta RadioFoundry. Reemplaza el firmware de fábrica por uno que habla todos los modos digitales abiertos que el hardware permite: <strong>FM, DMR, M17, Fusion, P25 y NXDN</strong>.</p>
+<p>Es una &quot;edición hackeada&quot; comunitaria de <a href="https://radiofoundry.org">RadioFoundry</a>, el firmware multirradio con licencia MIT escrito desde cero. QRV Radio mantiene el núcleo de RadioFoundry y agrega:</p>
+<ul>
+<li>voz y mensajes <strong>M17</strong>, activados por defecto en la DM-1701;</li>
+<li><strong>avisos de voz</strong> leídos de un paquete de voz guardado en la flash de datos de la radio;</li>
+<li>una <strong>tarjeta del llamante en color</strong> con indicativo, nombre y ciudad;</li>
+<li>un <strong>menú de escaneo</strong> con todas las zonas, todos los canales, bandas predefinidas y paradas recientes;</li>
+<li>una interfaz en portugués de Brasil, además de inglés, español, francés, italiano y chino.</li>
+</ul>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/es/boot.png" width="300" height="240" loading="lazy" alt="boot"><figcaption>boot</figcaption></figure><figure class="shot"><img src="../../assets/screens/es/home_dmr.png" width="300" height="240" loading="lazy" alt="home dmr"><figcaption>home dmr</figcaption></figure></div>
+<h2 id="la-dm-1701-de-un-vistazo">La DM-1701 de un vistazo</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Elemento</th>
+<th>DM-1701</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bandas</td>
+<td>136 a 174 MHz y 400 a 480 MHz</td>
+</tr>
+<tr>
+<td>Modos en QRV Radio</td>
+<td>FM (CTCSS/DCS), DMR Tier II, M17, Fusion DN, P25, NXDN</td>
+</tr>
+<tr>
+<td>Potencia</td>
+<td>100 mW, 500 mW, 1 W, 2,5 W, 5 W (nominal)</td>
+</tr>
+<tr>
+<td>Pantalla</td>
+<td>160 x 128 a color, 160 x 120 visibles (150 x 120 a través del lente)</td>
+</tr>
+<tr>
+<td>Procesador</td>
+<td>STM32F405, 1 MB de flash, 192 KB de RAM</td>
+</tr>
+<tr>
+<td>Flash de datos</td>
+<td>16 MB SPI NOR: calibración, codeplug, paquete de voz, base de datos de ID DMR</td>
+</tr>
+<tr>
+<td>Teclas</td>
+<td>teclado numérico, OK verde, Atrás rojo, flechas, P1, P2, SK1, SK2, SK3, PTT, perilla de canales</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="convenciones-de-este-manual">Convenciones de este manual</h2>
+<ul>
+<li>Las teclas van en <strong>negrita</strong>: <strong>OK</strong>, <strong>Atrás</strong>, <strong>*</strong>, <strong>#</strong>, <strong>PTT</strong>.</li>
+<li>&quot;<strong>OK</strong>, <strong>6</strong>, <strong>1</strong>&quot; significa pulsar esas teclas una después de otra.</li>
+<li>&quot;Mantener&quot; significa dejar la tecla pulsada unos 0,6 s (1,5 s para emergencia).</li>
+<li>Las rutas de menú se escriben así: <strong>Ajustes &gt; Sonido &gt; Avisos de voz</strong>.</li>
+</ul>
+<h2 id="antes-de-empezar">Antes de empezar</h2>
+<p>Lee <a href="../install.html">Instalar y grabar</a>, haz tus respaldos y guarda el archivo del firmware original. Después vuelve a <a href="02-first-steps.html">Primeros pasos</a>.</p>
+<blockquote>
+<p>QRV Radio no es oficial. Transmite solo donde tu licencia lo permita, y úsalo bajo tu propio riesgo.</p>
+</blockquote>
+<nav class="pn"><a class="next" href="02-first-steps.html">Primeros pasos &rarr;</a></nav></article>
+</main>
+<nav class="toc" aria-label="En esta página"><h2>En esta página</h2><ul><li class="l2"><a href="#la-dm-1701-de-un-vistazo">La DM-1701 de un vistazo</a></li><li class="l2"><a href="#convenciones-de-este-manual">Convenciones de este manual</a></li><li class="l2"><a href="#antes-de-empezar">Antes de empezar</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio es una edición personalizada no oficial de RadioFoundry, hecha por la comunidad. No está respaldada por Baofeng, RadioFoundry ni ningún fabricante. Grabar un firmware puede anular la garantía; lo usas bajo tu propio riesgo. Transmite solo donde tu licencia de radioaficionado (u otra autorización) lo permita.</p>
+    <p>QRV Radio por PU2TQF y colaboradores. Basado en <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) de The RadioFoundry Authors. Sin cookies, sin rastreo, sin fuentes externas.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../es/community.html">Comunidad</a> · <a href="../../es/downloads.html">Descargas</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

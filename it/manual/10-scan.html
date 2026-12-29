@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="it" data-prefix="../../" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scansione e doppio ascolto | QRV Radio</title>
+<meta name="description" content="Scansione di questa zona, di tutte le zone, di tutti i canali, di bande pronte e soste recenti; azioni di scansione e doppio ascolto.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Scansione e doppio ascolto | QRV Radio">
+<meta property="og:description" content="Scansione di questa zona, di tutte le zone, di tutti i canali, di bande pronte e soste recenti; azioni di scansione e doppio ascolto.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/manual/10-scan.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/manual/10-scan.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/manual/10-scan.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/manual/10-scan.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/manual/10-scan.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/manual/10-scan.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../it/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../../it/index.html">Home</a><a href="../../it/instalar.html">Installatore</a><a href="../../it/codeplug.html">Codeplug</a><a href="../../it/manual/index.html" aria-current="page">Manuale</a><a href="../../it/screens.html">Schermate</a><a href="../../it/simulator.html">Simulatore</a><a href="../../it/shortcuts.html">Scorciatoie</a>
+      <details class="dd"><summary>Altro</summary><div class="ddm"><a href="../../it/install.html">Installazione manuale</a><a href="../../it/architecture.html">Architettura</a><a href="../../it/compare.html">Confronto</a><a href="../../it/limitations.html">Limiti</a><a href="../../it/downloads.html">Download</a><a href="../../it/videos.html">Video</a><a href="../../it/community.html">Comunità</a><a href="../../it/reference/index.html">Riferimento completo (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Cerca" title="Cerca (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Lingua">Italiano</summary><div class="ddm"><a href="../../en/manual/10-scan.html" hreflang="en" lang="en">English</a><a href="../../pt/manual/10-scan.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/manual/10-scan.html" hreflang="es" lang="es">Español</a><a href="../../fr/manual/10-scan.html" hreflang="fr" lang="fr">Français</a><a href="../../it/manual/10-scan.html" hreflang="it" lang="it" aria-current="true">Italiano</a><a href="../../zh/manual/10-scan.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Cerca">
+    <input type="search" placeholder="Cerca nel manuale, es. M17, scansione, hotspot" aria-label="Cerca" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Invio apre, le frecce spostano, Esc chiude. Premi / ovunque per cercare.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Capitoli"><h2><a href="index.html">Manuale</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduzione</a></li><li><a href="02-first-steps.html">Primi passi</a></li><li><a href="03-keys.html">Tasti e navigazione</a></li><li><a href="04-home.html">La schermata Home</a></li><li><a href="05-zones-channels-vfo.html">Zone, canali e VFO</a></li><li><a href="06-fm.html">FM</a></li><li><a href="07-dmr.html">DMR</a></li><li><a href="08-m17.html">M17</a></li><li><a href="09-fusion-p25-nxdn.html">Fusion, P25 e NXDN</a></li><li><a href="10-scan.html" aria-current="page">Scansione e doppio ascolto</a></li><li><a href="10b-analyzer.html">Analizzatore</a></li><li><a href="11-voice-prompts.html">Voce guida</a></li><li><a href="12-messages-emergency.html">Messaggi ed emergenza</a></li><li><a href="13-hotspot.html">Modo hotspot</a></li><li><a href="14-aprs-gps-satellite.html">APRS, posizione e satelliti</a></li><li><a href="15-settings.html">Impostazioni</a></li><li><a href="16-programming.html">Programmazione e dati</a></li><li><a href="17-battery-troubleshooting.html">Batteria e risoluzione dei problemi</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><h1>Scansione e doppio ascolto</h1>
+<h2 id="il-menu-di-scansione">Il menu di scansione</h2>
+<p><strong>OK</strong>, <strong>6</strong> (Strumenti), <strong>1</strong> (Scansione) apre il menu di scansione:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Tasto</th>
+<th>Scansione</th>
+<th>Cosa fa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Questa zona (nel VFO: questa banda)</td>
+<td>I canali della zona attuale, in ordine</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Tutte le zone</td>
+<td>Tutte le zone, una dopo l'altra, senza ripetere un canale presente in più zone</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Tutti i canali</td>
+<td>Tutti i canali per numero, a gruppi di 80 (&quot;CH 1-80&quot;, &quot;CH 81-160&quot;...), anche i canali che non sono in nessuna zona</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>Una banda (VFO)</td>
+<td>Una banda pronta, percorsa dal VFO</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>Soste recenti</td>
+<td>Le ultime 12 soste, con ora, canale e chi ha parlato (DMR); <strong>OK</strong> porta direttamente al canale</td>
+</tr>
+</tbody>
+</table></div>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/it/scan_menu.png" width="300" height="240" loading="lazy" alt="scan menu"><figcaption>scan menu</figcaption></figure><figure class="shot"><img src="../../assets/screens/it/scan_stops.png" width="300" height="240" loading="lazy" alt="scan stops"><figcaption>scan stops</figcaption></figure><figure class="shot"><img src="../../assets/screens/it/scan_actions.png" width="300" height="240" loading="lazy" alt="scan actions"><figcaption>scan actions</figcaption></figure></div>
+<p>Un tasto laterale impostato su <strong>Scansione</strong> in <strong>Impostazioni &gt; Tasti</strong> avvia e ferma la scansione con una sola pressione.</p>
+<h2 id="come-si-muove-la-scansione">Come si muove la scansione</h2>
+<ul>
+<li>Su ogni canale ascolta per circa 150 ms. Un canale FM ferma la scansione quando si apre lo squelch (con il tono del canale, se presente). Un canale DMR, P25 o NXDN la ferma quando la radio riprodurrebbe una chiamata. Il tempo per canale è regolabile (Tempo per canale).</li>
+<li>Su un segnale la scansione sosta, e riparte dopo la fine del segnale (5 s di default, vedi Impostazioni di scansione).</li>
+<li>Attiva prima il monitor digitale (<strong>*</strong>, <strong>5</strong>) per fermarti su una chiamata verso <strong>qualsiasi</strong> talkgroup.</li>
+<li>Le posizioni vuote e i canali marcati da saltare vengono saltati.</li>
+<li>Mentre una scansione è in corso, <strong>OK</strong>, <strong>6</strong>, <strong>1</strong> la ferma invece di aprire il menu.</li>
+<li><strong>Indietro</strong> si ferma sul canale su cui si trova la scansione. In Tutte le zone la radio resta nella zona di quel canale; in Tutti i canali cerca la prima zona reale che contiene il canale (oppure torna al punto di partenza).</li>
+<li>Un canale saltato durante Tutte le zone resta saltato anche nelle altre zone. La priorità (ritorno al canale di partenza) è disattivata nelle scansioni ampie.</li>
+</ul>
+<h2 id="impostazioni-di-scansione">Impostazioni di scansione</h2>
+<p>In fondo a <strong>OK</strong>, <strong>7</strong>, <strong>Parla e ascolta</strong>:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Impostazione</th>
+<th>Opzioni</th>
+<th>Predefinito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ripresa scansione</td>
+<td>Tempo (riparte dopo il tempo di sosta), Portante (riparte quando finisce il segnale), Stop (resta)</td>
+<td>Portante</td>
+</tr>
+<tr>
+<td>Sosta scansione</td>
+<td>3, 5, 10, 15, 30 s (solo modo Tempo)</td>
+<td>5 s</td>
+</tr>
+<tr>
+<td>Attesa dopo il segnale</td>
+<td>0,5, 1, 2, 3, 5 s</td>
+<td>5 s</td>
+</tr>
+<tr>
+<td>Priorità scansione</td>
+<td>on o off (ritorna al canale di partenza tra un canale e l'altro)</td>
+<td>off</td>
+</tr>
+<tr>
+<td>Tempo per canale</td>
+<td>150, 300 ms, 0,5, 1, 2 s (quanto ascolta ogni canale senza segnale)</td>
+<td>150 ms</td>
+</tr>
+<tr>
+<td>Monitor: solo mio CC</td>
+<td>on o off (il monitor digitale ascolta solo il color code del canale)</td>
+<td>off</td>
+</tr>
+<tr>
+<td>Monitor: solo mio slot</td>
+<td>on o off (il monitor digitale ascolta solo il timeslot del canale)</td>
+<td>off</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="durante-la-scansione">Durante la scansione</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Tasto</th>
+<th>Cosa fa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PTT</strong></td>
+<td>Si ferma sul canale che ha fermato la scansione e parla lì</td>
+</tr>
+<tr>
+<td><strong>#</strong></td>
+<td>Azioni di scansione: <strong>1</strong> salta questo canale per ora, <strong>2</strong> resta qui</td>
+</tr>
+<tr>
+<td><strong>Indietro</strong></td>
+<td>Ferma la scansione</td>
+</tr>
+<tr>
+<td>Cambiare tu canale o zona</td>
+<td>Termina la scansione dove l'hai messa</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bande-preimpostate">Bande preimpostate</h2>
+<p><strong>Strumenti &gt; Bande</strong> (oppure menu di scansione, <strong>4</strong>) percorre una banda pronta con il VFO:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Banda</th>
+<th>Intervallo</th>
+<th>Passo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Radioamatori 2 m</td>
+<td>da 144 a 148 MHz</td>
+<td>12,5 kHz</td>
+</tr>
+<tr>
+<td>Radioamatori 70 cm</td>
+<td>da 430 a 440 MHz</td>
+<td>12,5 kHz</td>
+</tr>
+<tr>
+<td>Hotspot 70 cm</td>
+<td>da 431 a 439 MHz</td>
+<td>12,5 kHz</td>
+</tr>
+<tr>
+<td>Satelliti 2 m</td>
+<td>da 145,8 a 146 MHz</td>
+<td>5 kHz</td>
+</tr>
+<tr>
+<td>Satelliti 70 cm</td>
+<td>da 435 a 438 MHz</td>
+<td>5 kHz</td>
+</tr>
+<tr>
+<td>Satelliti meteo</td>
+<td>da 137 a 138 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>VHF nautico</td>
+<td>da 156 a 162,025 MHz</td>
+<td>25 kHz</td>
+</tr>
+<tr>
+<td>Servizi VHF</td>
+<td>da 148 a 156 e da 162 a 174 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>Radiosonde</td>
+<td>da 400 a 406 MHz</td>
+<td>10 kHz</td>
+</tr>
+<tr>
+<td>Servizi UHF</td>
+<td>da 406 a 430 e da 440 a 480 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>ISM/LPD 433</td>
+<td>433 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>PMR446, FRS/GMRS</td>
+<td>446 / da 462 a 467 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>Tutto VHF, tutto UHF</td>
+<td>da 136 a 174 / da 400 a 480 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>Servizio 380-400</td>
+<td>da 380 a 400 MHz (servizi pubblici e autostrade in Brasile tra 392 e 397)</td>
+<td>12,5 kHz</td>
+</tr>
+<tr>
+<td>VHF 127-136</td>
+<td>da 127 a 136 MHz</td>
+<td>12,5 kHz</td>
+</tr>
+<tr>
+<td>VHF 190-282</td>
+<td>da 190 a 282 MHz</td>
+<td>12,5 kHz</td>
+</tr>
+<tr>
+<td>UHF 480-564</td>
+<td>da 480 a 564 MHz</td>
+<td>12,5 kHz</td>
+</tr>
+<tr>
+<td>VFO: da RX a TX</td>
+<td>la gamma scritta nel VFO: l'inizio in RX, la fine in TX</td>
+<td>12,5 kHz</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le gamme fuori da 136-174 e 400-480 MHz sono solo in ricezione e richiedono <strong>Impostazioni &gt; Avanzate &gt; RX fuori banda</strong> su Sì. Valgono anche per i canali del codeplug, come quelli di servizio che OpenGD77 riceve. La scansione di <strong>Tutti i canali</strong> salta i canali con All Skip; le altre, quelli con Zone Skip. Lo squelch proprio di un canale arriva dal codeplug quando ce l'ha.</p>
+<p>Ascolta solo dove è legale farlo, e trasmetti solo dove la tua licenza lo consente.</p>
+<h2 id="doppio-ascolto">Doppio ascolto</h2>
+<p>Il doppio ascolto ascolta due canali, A e B (qualsiasi canale di qualsiasi zona, oppure il VFO), e tu parli su uno dei due. Tieni premuto <strong>SK2</strong> per attivarlo o disattivarlo; una pressione breve scambia A e B. Avviare una scansione ferma il doppio ascolto.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/it/home_dual.png" width="300" height="240" loading="lazy" alt="home dual"><figcaption>home dual</figcaption></figure><figure class="shot"><img src="../../assets/screens/it/home_dual_rx_b.png" width="300" height="240" loading="lazy" alt="home dual rx b"><figcaption>home dual rx b</figcaption></figure><figure class="shot"><img src="../../assets/screens/it/dual_actions.png" width="300" height="240" loading="lazy" alt="dual actions"><figcaption>dual actions</figcaption></figure></div>
+<nav class="pn"><a class="prev" href="09-fusion-p25-nxdn.html">&larr; Fusion, P25 e NXDN</a><a class="next" href="10b-analyzer.html">Analizzatore &rarr;</a></nav></article>
+</main>
+<nav class="toc" aria-label="In questa pagina"><h2>In questa pagina</h2><ul><li class="l2"><a href="#il-menu-di-scansione">Il menu di scansione</a></li><li class="l2"><a href="#come-si-muove-la-scansione">Come si muove la scansione</a></li><li class="l2"><a href="#impostazioni-di-scansione">Impostazioni di scansione</a></li><li class="l2"><a href="#durante-la-scansione">Durante la scansione</a></li><li class="l2"><a href="#bande-preimpostate">Bande preimpostate</a></li><li class="l2"><a href="#doppio-ascolto">Doppio ascolto</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio è un'edizione personalizzata di RadioFoundry, non ufficiale e fatta dalla comunità. Non è approvata da Baofeng, da RadioFoundry né da alcun produttore. Scrivere un firmware può far decadere la garanzia; lo usi a tuo rischio. Trasmetti solo dove la tua licenza di radioamatore (o altra autorizzazione) lo consente.</p>
+    <p>QRV Radio di PU2TQF e collaboratori. Basato su <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) di The RadioFoundry Authors. Niente cookie, niente tracciamento, niente font esterni.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../it/community.html">Comunità</a> · <a href="../../it/downloads.html">Download</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

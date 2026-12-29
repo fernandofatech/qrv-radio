@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es" data-prefix="../../" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving from Stock DM-32UV Firmware | QRV Radio</title>
+<meta name="description" content="El manual de usuario upstream de RadioFoundry, la referencia completa que hereda QRV Radio.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Moving from Stock DM-32UV Firmware | QRV Radio">
+<meta property="og:description" content="El manual de usuario upstream de RadioFoundry, la referencia completa que hereda QRV Radio.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/reference/19-moving-from-stock-dm32.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/reference/19-moving-from-stock-dm32.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/reference/19-moving-from-stock-dm32.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/reference/19-moving-from-stock-dm32.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/reference/19-moving-from-stock-dm32.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/reference/19-moving-from-stock-dm32.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../es/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menú"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menú">
+      <a href="../../es/index.html">Inicio</a><a href="../../es/instalar.html">Instalador</a><a href="../../es/codeplug.html">Codeplug</a><a href="../../es/manual/index.html">Manual</a><a href="../../es/screens.html">Pantallas</a><a href="../../es/simulator.html">Simulador</a><a href="../../es/shortcuts.html">Atajos</a>
+      <details class="dd"><summary>Más</summary><div class="ddm"><a href="../../es/install.html">Instalación manual</a><a href="../../es/architecture.html">Arquitectura</a><a href="../../es/compare.html">Comparación</a><a href="../../es/limitations.html">Limitaciones</a><a href="../../es/downloads.html">Descargas</a><a href="../../es/videos.html">Videos</a><a href="../../es/community.html">Comunidad</a><a href="../../es/reference/index.html" aria-current="page">Referencia completa (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Buscar" title="Buscar (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Idioma">Español</summary><div class="ddm"><a href="../../en/reference/19-moving-from-stock-dm32.html" hreflang="en" lang="en">English</a><a href="../../pt/reference/19-moving-from-stock-dm32.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/reference/19-moving-from-stock-dm32.html" hreflang="es" lang="es" aria-current="true">Español</a><a href="../../fr/reference/19-moving-from-stock-dm32.html" hreflang="fr" lang="fr">Français</a><a href="../../it/reference/19-moving-from-stock-dm32.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/reference/19-moving-from-stock-dm32.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema claro u oscuro" title="Tema claro u oscuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar">
+    <input type="search" placeholder="Busca en el manual, p. ej. M17, escaneo, hotspot" aria-label="Buscar" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter abre, las flechas mueven, Esc cierra. Pulsa / en cualquier parte para buscar.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Capítulos"><h2><a href="index.html">Referencia completa (upstream)</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-installing.html">Installing</a></li><li><a href="03-first-boot.html">First Boot</a></li><li><a href="04-programming.html">Programming the Radio</a></li><li><a href="05-keys-and-navigation.html">Keys and Navigation</a></li><li><a href="06-home-screen.html">The Home Screen</a></li><li><a href="07-channels-zones-vfo.html">Channels, Zones and the VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">Messages, Call Alert and Radio Check</a></li><li><a href="11-emergency.html">Emergency</a></li><li><a href="12-scan.html">Scan and Dual Watch</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">Hotspot Mode</a></li><li><a href="15-usb-network.html">USB Network Mode</a></li><li><a href="16-battery-and-power.html">Battery and Power</a></li><li><a href="17-settings.html">Settings</a></li><li><a href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></li><li><a href="18-satellite.html">Satellite Tracking</a></li><li><a href="19-moving-from-stock-dm32.html" aria-current="page">Moving from Stock DM-32UV Firmware</a></li><li><a href="20-troubleshooting.html">Troubleshooting</a></li><li><a href="21-faq.html">FAQ</a></li><li><a href="22-glossary.html">Glossary</a></li><li><a href="23-radios.html">Radio Reference</a></li><li><a href="24-m17.html">M17</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><div class="callout small">Este es el manual upstream de RadioFoundry (MIT), sin cambios y en inglés. Todo lo que dice vale también para QRV Radio; lo que agrega QRV (M17 en la DM-1701, avisos de voz, escaneo de todas las zonas y canales, bandas predefinidas, la tarjeta del llamante) está descrito en el <a href="../manual/index.html">manual de QRV</a>.</div><h1>Moving from Stock DM-32UV Firmware</h1>
+<p>This chapter is for a Baofeng DM-32UV running Baofeng's stock firmware. One program, <code>dm32_migrate.py</code>, does the
+whole move over the programming cable:</p>
+<ol>
+<li>It reads your codeplug from the radio: channels, zones, contacts, RX group lists, your DMR ID.</li>
+<li>It flashes RadioFoundry through the radio's own bootloader (update mode).</li>
+<li>It writes the codeplug back, plus the DMR ID (callsign) database.</li>
+</ol>
+<p>The web installer and the Codeplug Editor do the same in two steps (<a href="02-installing.html">Installing</a>). Use this program
+to do all of it in one run. What has been checked on the radio is in the <a href="23-radios.html#baofeng-dm-32uv">Radio reference</a>,
+and <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/testing/dm32-bringup.md">the bring-up checklist</a> lists what is open. Keep Baofeng's firmware file
+(<code>DM32.01.01.049.bin</code>), so you can go back to stock.</p>
+<p>RadioFoundry never touches the bootloader, so update mode always works. It never touches the data flash below 7 MB either.
+The stock codeplug, the factory calibration and the stock contact database live there. Going back to stock gives you your old
+codeplug as it was.</p>
+<h2 id="what-you-need">What you need</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Item</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 3.8 or newer</td>
+<td>macOS, Linux and Windows. Tested on files only</td>
+</tr>
+<tr>
+<td>qdmr 0.15 or newer</td>
+<td>Brings the <code>dmrconf</code> command that reads the stock radio and converts the codeplug. macOS: <code>brew install qdmr</code>. Linux: your distribution's <code>qdmr</code> package. Windows: the installer from dm3mat.darc.de/qdmr</td>
+</tr>
+<tr>
+<td><code>pip install pyserial</code></td>
+<td>For the cable</td>
+</tr>
+<tr>
+<td>The RadioFoundry image</td>
+<td><code>rfoundry_dm32_codec.bin</code> with the codec merged in, from the tester kit or your own build (<a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/testing/dm32-bringup.md">bring-up checklist</a>, step 0). An image without the codec works with <code>--codec-from DM32.01.01.049.bin</code></td>
+</tr>
+<tr>
+<td>The programming cable</td>
+<td>The DM-32's USB-serial cable (CH340, FTDI or CP210x). The radio has no USB of its own: the stock CPS, the bootloader and RadioFoundry all use this cable</td>
+</tr>
+</tbody>
+</table></div>
+<p>A tester kit (<code>dm32_migrate.py package</code>) is one folder with the scripts, their helpers, the image, a <code>README.txt</code>
+and a <code>requirements.txt</code>.</p>
+<h2 id="run-it">Run it</h2>
+<p>Look at every step first. This reads only files and touches nothing:</p>
+<pre><code>python3 dm32_migrate.py all --image rfoundry_dm32_codec.bin --dry-run
+</code></pre>
+<p>Then run it for real. With one USB-serial cable plugged in, the program finds it. Otherwise add
+<code>--port /dev/ttyUSB0</code> (Linux), <code>--port /dev/cu.usbserial-XXXX</code> (macOS) or <code>--port COM5</code> (Windows):</p>
+<pre><code>python3 dm32_migrate.py all --image rfoundry_dm32_codec.bin
+</code></pre>
+<p>The program asks before each step that needs you at the radio:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Step</th>
+<th>You do</th>
+<th>The program does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. Check</td>
+<td>nothing</td>
+<td>Checks dmrconf, pyserial, the cable and the image. If something is missing, it stops before it touches the radio</td>
+</tr>
+<tr>
+<td>1. Backup</td>
+<td>Switch the radio on normally, cable in</td>
+<td>Reads the codeplug (<code>backup-stock.dfu</code>, <code>backup-stock.yaml</code>). Converts it for RadioFoundry and shows what fits and what doesn't (<code>conversion-report.txt</code>)</td>
+</tr>
+<tr>
+<td>2. Flash</td>
+<td>Radio off. Hold <strong>PTT</strong> and <strong>SK1</strong> (the side key just below PTT), switch on. The green LED lights</td>
+<td>Asks once more, then writes RadioFoundry. The radio erases its old firmware first, which takes up to 15 s</td>
+</tr>
+<tr>
+<td>3. Settings area</td>
+<td>Wait for the RadioFoundry Home screen</td>
+<td>Checks the radio runs RadioFoundry. If stock data sits where RadioFoundry keeps its settings, it asks, saves that area to a file, and gives it to RadioFoundry</td>
+</tr>
+<tr>
+<td>3b. Data flash backup</td>
+<td>nothing</td>
+<td>Reads the stock codeplug and calibration area (800 KB, about 2 minutes) into the work directory. <code>--flash-backup full</code> saves all 16 MB (about 30 minutes), <code>none</code> skips it</td>
+</tr>
+<tr>
+<td>4. Codeplug</td>
+<td>nothing</td>
+<td>Saves what was in RadioFoundry's codeplug area, writes the codeplug, waits for the restart, reads it back and compares</td>
+</tr>
+<tr>
+<td>5. ID database</td>
+<td>nothing</td>
+<td>Writes the DMR ID database. A large one takes many minutes over the cable</td>
+</tr>
+</tbody>
+</table></div>
+<p>It keeps everything in <code>~/RadioFoundry-DM32-migration/&lt;date-time&gt;/</code> and never deletes those files. If a step fails, it
+stops and says why. When the failure comes after the flash, it prints the command that continues:</p>
+<pre><code>python3 dm32_migrate.py restore --workdir ~/RadioFoundry-DM32-migration/20261011-101500
+</code></pre>
+<h2 id="your-codeplug-from-a-file">Your codeplug from a file</h2>
+<p><code>--from</code> takes a codeplug saved with qdmr from the stock radio. It can be a <code>.dfu</code> (<code>dmrconf read --radio dm32uv</code>)
+or a <code>.yaml</code>. <code>dm32_migrate.py import --from FILE</code> only converts and checks, with no radio needed. Files from Baofeng's
+own CPS aren't supported here. Read the radio with qdmr and save the codeplug from there.</p>
+<p>The web installer brings these over by itself at the end of an install from the stock firmware. Without qdmr, the <a href="04-programming.html#the-codeplug-editor">Codeplug Editor</a> and the Tools page convert the stock codeplug straight from a
+data flash read: the web installer's backup <code>.zip</code> taken on the stock firmware, or the <code>data-memory.bin</code> or
+<code>original-channels.bin</code> in it. They bring over channels with their TX contact, contacts, RX group lists, zones, your
+DMR ID and the boot text. Power, bandwidth, tones, time slot and color code come with each channel. Squelch, TX
+timeout and scan lists stay at RadioFoundry's defaults, and channels past the first 84 are not read yet
+(<a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/spec/dm32-stock-codeplug.md">the format</a>). qdmr 0.15 doesn't read the stock TX contacts, so this is the way to keep them.</p>
+<h3 id="from-a-web-installer-backup">From a web installer backup</h3>
+<p><code>tools/backup_codeplug.py BACKUP.zip -o DIR</code> gets the stock codeplug out of the same backup offline, through qdmr's
+<code>dmrconf</code> (0.15 or newer), with every channel and the TX contacts dmrconf alone loses put back:</p>
+<ul>
+<li><code>&lt;name&gt;-stock.yaml</code> and <code>.dfu</code>: the stock codeplug as qdmr reads it.</li>
+<li><code>&lt;name&gt;-ported.yaml</code>, <code>.dfu</code> and <code>.bin</code>: it ported to RadioFoundry. Open the YAML in the Codeplug Editor, or write
+the <code>.bin</code> with <code>cps_client.py write</code>.</li>
+<li><code>&lt;name&gt;-rfoundry.yaml</code>: RadioFoundry's own codeplug, when the backup holds one.</li>
+</ul>
+<p>Checked on the owner's radio: the ported codeplug and the one the web installer wrote at the end of an install were the
+same, 24 channels, 5 zones and 21 contacts (the stock codeplug's two empty contacts are left out).</p>
+<h2 id="what-fits">What fits</h2>
+<p>RadioFoundry holds 1024 channels, 68 zones of 80 channels, 1024 contacts and 76 RX group lists, with names of up to 16
+characters. The stock radio holds more. If yours has more, the program lists what would be left out (the last ones).
+It asks before it flashes. To choose yourself, open <code>backup-stock.yaml</code> in qdmr and delete what you don't need. Save
+it, and run again with <code>--from</code> on the saved file.</p>
+<p>The program also tidies the RX group lists: lists that hold only the channel's own talkgroup go (RadioFoundry always hears the
+talkgroup a channel talks to), as do empty, duplicate and unused ones. Every channel keeps its talkgroup.
+<code>--no-cleanup</code> keeps the lists as they are.</p>
+<p><code>conversion-report.txt</code> lists everything that changes: counts before and after, names that get shortened, channels
+outside 136-174 and 400-480 MHz, and the parts of the codeplug RadioFoundry doesn't use. These parts aren't carried over: the
+stock menu, key and display settings, scan lists, roaming, GPS and APRS settings, encryption keys and the stock
+contact database. RadioFoundry
+uses the parts of the codeplug listed in <a href="04-programming.html">Programming the radio</a>.</p>
+<h2 id="the-dmr-id-database">The DMR ID database</h2>
+<p>By default, dmrconf downloads the public DMR user database and picks the IDs nearest yours (internet needed). The
+radio holds about 300,000 records. When the list is longer, the tool keeps the ones nearest your ID.
+<code>--users FILE</code> takes radioid.net's <code>user.csv</code> instead. Options: <code>--db-limit N</code>, <code>--id-prefix</code>, <code>--no-db</code>.</p>
+<h2 id="flashing-only">Flashing only</h2>
+<p><code>serial_loader.py</code> flashes any image without touching the codeplug:</p>
+<pre><code>python3 serial_loader.py --model dm32 rfoundry_dm32_codec.bin   # a raw image (a _BFUV32.bin file needs no --model)
+python3 serial_loader.py --list-ports                       # the cables it sees
+</code></pre>
+<h2 id="going-back-to-stock">Going back to stock</h2>
+<p>Baofeng's firmware file goes through the same bootloader:</p>
+<pre><code>python3 serial_loader.py --stock DM32.01.01.049.bin
+</code></pre>
+<p>The stock codeplug was never overwritten, so the radio comes back with it. If it doesn't, write <code>backup-stock.dfu</code> with
+qdmr (<code>dmrconf write --radio dm32uv</code>). RadioFoundry's own data stays at 7 MB and up. The stock firmware may later reuse that
+space.</p>
+<h2 id="limits-and-notes">Limits and notes</h2>
+<ul>
+<li>If the radio doesn't start after a flash, remove and refit the battery. Update mode still works.</li>
+<li>The program never changes the radio's calibration.</li>
+<li>Linux: add yourself to the <code>dialout</code> group for the cable.</li>
+<li>Windows: install the cable's driver (CH340 or FTDI) first. Untested.</li>
+</ul>
+</article>
+</main>
+<nav class="toc" aria-label="En esta página"><h2>En esta página</h2><ul><li class="l2"><a href="#what-you-need">What you need</a></li><li class="l2"><a href="#run-it">Run it</a></li><li class="l2"><a href="#your-codeplug-from-a-file">Your codeplug from a file</a></li><li class="l3"><a href="#from-a-web-installer-backup">From a web installer backup</a></li><li class="l2"><a href="#what-fits">What fits</a></li><li class="l2"><a href="#the-dmr-id-database">The DMR ID database</a></li><li class="l2"><a href="#flashing-only">Flashing only</a></li><li class="l2"><a href="#going-back-to-stock">Going back to stock</a></li><li class="l2"><a href="#limits-and-notes">Limits and notes</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio es una edición personalizada no oficial de RadioFoundry, hecha por la comunidad. No está respaldada por Baofeng, RadioFoundry ni ningún fabricante. Grabar un firmware puede anular la garantía; lo usas bajo tu propio riesgo. Transmite solo donde tu licencia de radioaficionado (u otra autorización) lo permita.</p>
+    <p>QRV Radio por PU2TQF y colaboradores. Basado en <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) de The RadioFoundry Authors. Sin cookies, sin rastreo, sin fuentes externas.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../es/community.html">Comunidad</a> · <a href="../../es/downloads.html">Descargas</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

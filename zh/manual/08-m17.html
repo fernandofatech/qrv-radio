@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-prefix="../../" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M17 | QRV Radio</title>
+<meta name="description" content="在 DM-1701 上用 QRV Radio 玩 M17：呼号、VFO、CAN、CAN 静噪、目标、反射器、消息和热点。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="M17 | QRV Radio">
+<meta property="og:description" content="在 DM-1701 上用 QRV Radio 玩 M17：呼号、VFO、CAN、CAN 静噪、目标、反射器、消息和热点。">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/manual/08-m17.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/manual/08-m17.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/manual/08-m17.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/manual/08-m17.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/manual/08-m17.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/manual/08-m17.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../zh/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="菜单"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="菜单">
+      <a href="../../zh/index.html">首页</a><a href="../../zh/instalar.html">安装程序</a><a href="../../zh/codeplug.html">码表</a><a href="../../zh/manual/index.html" aria-current="page">手册</a><a href="../../zh/screens.html">画面</a><a href="../../zh/simulator.html">模拟器</a><a href="../../zh/shortcuts.html">快捷键</a>
+      <details class="dd"><summary>更多</summary><div class="ddm"><a href="../../zh/install.html">手动安装</a><a href="../../zh/architecture.html">架构</a><a href="../../zh/compare.html">对比</a><a href="../../zh/limitations.html">局限</a><a href="../../zh/downloads.html">下载</a><a href="../../zh/videos.html">视频</a><a href="../../zh/community.html">社区</a><a href="../../zh/reference/index.html">完整参考（上游）</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="搜索" title="搜索 (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="语言">中文</summary><div class="ddm"><a href="../../en/manual/08-m17.html" hreflang="en" lang="en">English</a><a href="../../pt/manual/08-m17.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/manual/08-m17.html" hreflang="es" lang="es">Español</a><a href="../../fr/manual/08-m17.html" hreflang="fr" lang="fr">Français</a><a href="../../it/manual/08-m17.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/manual/08-m17.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="浅色或深色主题" title="浅色或深色主题"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="搜索">
+    <input type="search" placeholder="搜索手册，例如 M17、扫描、热点" aria-label="搜索" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">回车打开，方向键移动，Esc 关闭。在任何位置按 / 即可搜索。</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="章节"><h2><a href="index.html">手册</a></h2><ol class='chapters'><li><a href="01-introduction.html">简介</a></li><li><a href="02-first-steps.html">上手</a></li><li><a href="03-keys.html">按键与导航</a></li><li><a href="04-home.html">主屏幕</a></li><li><a href="05-zones-channels-vfo.html">区域、信道和 VFO</a></li><li><a href="06-fm.html">FM</a></li><li><a href="07-dmr.html">DMR</a></li><li><a href="08-m17.html" aria-current="page">M17</a></li><li><a href="09-fusion-p25-nxdn.html">Fusion、P25 和 NXDN</a></li><li><a href="10-scan.html">扫描与双守候</a></li><li><a href="10b-analyzer.html">分析仪</a></li><li><a href="11-voice-prompts.html">语音提示</a></li><li><a href="12-messages-emergency.html">消息与紧急呼叫</a></li><li><a href="13-hotspot.html">热点模式</a></li><li><a href="14-aprs-gps-satellite.html">APRS、位置和卫星</a></li><li><a href="15-settings.html">设置</a></li><li><a href="16-programming.html">编程与数据</a></li><li><a href="17-battery-troubleshooting.html">电池与故障排除</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><h1>M17</h1>
+<p>M17 是基于 Codec 2 编解码器的开放、无专利的数字语音模式。刷入 QRV Radio 后，DM-1701 可以与其他 M17 电台直接通联，也可以通过 M17 热点和反射器通联。</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/zh/m17_home.png" width="300" height="240" loading="lazy" alt="m17 home"><figcaption>m17 home</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/m17_rx.png" width="300" height="240" loading="lazy" alt="m17 rx"><figcaption>m17 rx</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/m17_vfo_quick.png" width="300" height="240" loading="lazy" alt="m17 vfo quick"><figcaption>m17 vfo quick</figcaption></figure></div>
+<h2 id="设置呼号">设置呼号</h2>
+<p>M17 使用你的呼号，而不是号码。<strong>OK</strong>、<strong>7</strong>、<strong>0</strong>（我的电台）、<strong>M17呼号</strong>。最多 9 个字符。留空时，电台使用电台名称的第一个词（例如 PU2TQF）。两者都没有时，<strong>PTT</strong> 会被拒绝，并提示“M17: 请先设置呼号”。</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/zh/m17_callsign.png" width="300" height="240" loading="lazy" alt="m17 callsign"><figcaption>m17 callsign</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/m17_tx_denied.png" width="300" height="240" loading="lazy" alt="m17 tx denied"><figcaption>m17 tx denied</figcaption></figure></div>
+<h2 id="在-vfo-中进入-m17">在 VFO 中进入 M17</h2>
+<ol>
+<li><strong>OK</strong>、<strong>4</strong>（区域），选中 <strong>VFO</strong>，<strong>OK</strong>。</li>
+<li>输入频率。</li>
+<li><strong>*</strong>，然后反复按 <strong>4</strong>（模式）直到 <strong>M17</strong>。顶部的标识变为紫色并显示 M17。</li>
+</ol>
+<p>在同一快速设置中：<strong>2</strong> CAN，<strong>3</strong> CAN静噪，<strong>8</strong> 通话对象。</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/zh/m17_vfo_can.png" width="300" height="240" loading="lazy" alt="m17 vfo can"><figcaption>m17 vfo can</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/m17_vfo_can_squelch.png" width="300" height="240" loading="lazy" alt="m17 vfo can squelch"><figcaption>m17 vfo can squelch</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/m17_talk_to.png" width="300" height="240" loading="lazy" alt="m17 talk to"><figcaption>m17 talk to</figcaption></figure></div>
+<h2 id="can">CAN</h2>
+<p>CAN（Channel Access Number，信道接入号，0 到 15）相当于 M17 的“色码”。双方必须使用相同的 CAN。开启 <strong>CAN静噪</strong> 后，电台只对自己的 CAN 开启。默认为 0。</p>
+<h2 id="通话对象目标和反射器">通话对象：目标和反射器</h2>
+<p>留空表示所有人（广播）。使用反射器时，填写其名称和模块，例如 <code>M17-BRA C</code>。已存储的 M17 联系人列在联系人中。</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/zh/m17_contacts.png" width="300" height="240" loading="lazy" alt="m17 contacts"><figcaption>m17 contacts</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/m17_channel_destination.png" width="300" height="240" loading="lazy" alt="m17 channel destination"><figcaption>m17 channel destination</figcaption></figure></div>
+<h2 id="接收">接收</h2>
+<p>接收画面显示呼叫者的呼号、目标、CAN，以及经由网关（&quot;via&quot;）等附加数据。其他 CAN 上的呼叫或加密呼叫会被标出。</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/zh/m17_rx_via.png" width="300" height="240" loading="lazy" alt="m17 rx via"><figcaption>m17 rx via</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/m17_rx_other_can.png" width="300" height="240" loading="lazy" alt="m17 rx other can"><figcaption>m17 rx other can</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/m17_rx_encrypted.png" width="300" height="240" loading="lazy" alt="m17 rx encrypted"><figcaption>m17 rx encrypted</figcaption></figure></div>
+<h2 id="消息">消息</h2>
+<p>M17 文本消息在消息中接收，可以在电台上回复。</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/zh/m17_message_view.png" width="300" height="240" loading="lazy" alt="m17 message view"><figcaption>m17 message view</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/m17_message_reply.png" width="300" height="240" loading="lazy" alt="m17 message reply"><figcaption>m17 message reply</figcaption></figure></div>
+<h2 id="热点">热点</h2>
+<p>把热点（例如开启了 M17 的 Pi-Star 或 WPSD）设为 M17 模式，电台调到它的频率，CAN 设为 0，即可通话。</p>
+<h2 id="电池">电池</h2>
+<p>为了实时编解码语音，M17 版本只在 M17 语音工作时把处理器升到 144 MHz；其余时间保持 72 MHz，与不含 M17 的版本相同（可变时钟，自 v26.12.14 起）。</p>
+<nav class="pn"><a class="prev" href="07-dmr.html">&larr; DMR</a><a class="next" href="09-fusion-p25-nxdn.html">Fusion、P25 和 NXDN &rarr;</a></nav></article>
+</main>
+<nav class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="l2"><a href="#设置呼号">设置呼号</a></li><li class="l2"><a href="#在-vfo-中进入-m17">在 VFO 中进入 M17</a></li><li class="l2"><a href="#can">CAN</a></li><li class="l2"><a href="#通话对象目标和反射器">通话对象：目标和反射器</a></li><li class="l2"><a href="#接收">接收</a></li><li class="l2"><a href="#消息">消息</a></li><li class="l2"><a href="#热点">热点</a></li><li class="l2"><a href="#电池">电池</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio 是 RadioFoundry 的非官方社区定制版。它未获得宝锋、RadioFoundry 或任何厂家的认可。刷写固件可能使保修失效，使用风险自负。只在你的业余无线电执照（或其他授权）允许的范围内发射。</p>
+    <p>QRV Radio 由 PU2TQF 及贡献者制作。基于 The RadioFoundry Authors 的 <a href="https://radiofoundry.org">RadioFoundry</a>（MIT）。无 Cookie，无跟踪，无外部字体。</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../zh/community.html">社区</a> · <a href="../../zh/downloads.html">下载</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-prefix="../../" data-lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction | QRV Radio</title>
+<meta name="description" content="O manual do RadioFoundry, a referência completa que o QRV Radio herda.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Introduction | QRV Radio">
+<meta property="og:description" content="O manual do RadioFoundry, a referência completa que o QRV Radio herda.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/reference/01-introduction.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/reference/01-introduction.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/reference/01-introduction.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/reference/01-introduction.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/reference/01-introduction.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/reference/01-introduction.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../pt/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../../pt/index.html">Início</a><a href="../../pt/instalar.html">Instalador</a><a href="../../pt/codeplug.html">Codeplug</a><a href="../../pt/manual/index.html">Manual</a><a href="../../pt/screens.html">Telas</a><a href="../../pt/simulator.html">Simulador</a><a href="../../pt/shortcuts.html">Atalhos</a>
+      <details class="dd"><summary>Mais</summary><div class="ddm"><a href="../../pt/install.html">Instalação manual</a><a href="../../pt/architecture.html">Arquitetura</a><a href="../../pt/compare.html">Comparação</a><a href="../../pt/limitations.html">Limitações</a><a href="../../pt/downloads.html">Downloads</a><a href="../../pt/videos.html">Vídeos</a><a href="../../pt/community.html">Comunidade</a><a href="../../pt/reference/index.html" aria-current="page">Referência completa (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Buscar" title="Buscar (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Idioma">Português</summary><div class="ddm"><a href="../../en/reference/01-introduction.html" hreflang="en" lang="en">English</a><a href="../../pt/reference/01-introduction.html" hreflang="pt-BR" lang="pt-BR" aria-current="true">Português</a><a href="../../es/reference/01-introduction.html" hreflang="es" lang="es">Español</a><a href="../../fr/reference/01-introduction.html" hreflang="fr" lang="fr">Français</a><a href="../../it/reference/01-introduction.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/reference/01-introduction.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema claro ou escuro" title="Tema claro ou escuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar">
+    <input type="search" placeholder="Busque no manual, ex.: M17, varredura, hotspot" aria-label="Buscar" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter abre, setas andam, Esc fecha. Aperte / em qualquer lugar para buscar.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Capítulos"><h2><a href="index.html">Referência completa (upstream)</a></h2><ol class='chapters'><li><a href="01-introduction.html" aria-current="page">Introduction</a></li><li><a href="02-installing.html">Installing</a></li><li><a href="03-first-boot.html">First Boot</a></li><li><a href="04-programming.html">Programming the Radio</a></li><li><a href="05-keys-and-navigation.html">Keys and Navigation</a></li><li><a href="06-home-screen.html">The Home Screen</a></li><li><a href="07-channels-zones-vfo.html">Channels, Zones and the VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">Messages, Call Alert and Radio Check</a></li><li><a href="11-emergency.html">Emergency</a></li><li><a href="12-scan.html">Scan and Dual Watch</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">Hotspot Mode</a></li><li><a href="15-usb-network.html">USB Network Mode</a></li><li><a href="16-battery-and-power.html">Battery and Power</a></li><li><a href="17-settings.html">Settings</a></li><li><a href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></li><li><a href="18-satellite.html">Satellite Tracking</a></li><li><a href="19-moving-from-stock-dm32.html">Moving from Stock DM-32UV Firmware</a></li><li><a href="20-troubleshooting.html">Troubleshooting</a></li><li><a href="21-faq.html">FAQ</a></li><li><a href="22-glossary.html">Glossary</a></li><li><a href="23-radios.html">Radio Reference</a></li><li><a href="24-m17.html">M17</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><div class="callout small">Este é o manual original do RadioFoundry (MIT), sem alterações e em inglês. Tudo aqui vale também para o QRV Radio; o que o QRV acrescenta (M17 no DM-1701, falas, varredura de todas as zonas e de todos os canais, bandas prontas, a ficha de quem fala) está no <a href="../manual/index.html">manual do QRV</a>.</div><h1>Introduction</h1>
+<p>RadioFoundry is free, MIT-licensed multi-mode firmware for inexpensive digital radios: DMR, P25, NXDN and FM. It
+replaces the radio's stock firmware. One radio-independent core provides the digital voice stacks, the user interface, the codeplug and the host tools. Each radio adds a
+thin board layer underneath.</p>
+<p>This manual describes what RadioFoundry does on every radio. What differs between radios (the keys, power levels,
+battery, power switch, display, missing hardware and test status) is in the <a href="23-radios.html">Radio reference</a>. The
+screenshots are 160 x 120. Other radios show the same screens, laid out for their display.</p>
+<img src="../../assets/screens/pt/home_dmr.png" width="225" alt="home_dmr">
+<h2 id="reading-order">Reading order</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>To</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Put RadioFoundry on a radio</td>
+<td><a href="02-installing.html">Installing</a>, then <a href="03-first-boot.html">First boot</a></td>
+</tr>
+<tr>
+<td>Load channels, zones and contacts</td>
+<td><a href="04-programming.html">Programming the radio</a></td>
+</tr>
+<tr>
+<td>Learn the keys and screens</td>
+<td><a href="05-keys-and-navigation.html">Keys and navigation</a>, <a href="06-home-screen.html">The Home screen</a></td>
+</tr>
+<tr>
+<td>Use a feature</td>
+<td>The chapters from <a href="07-channels-zones-vfo.html">Channels, zones and the VFO</a> to <a href="16-battery-and-power.html">Battery and power</a></td>
+</tr>
+<tr>
+<td>Look up a setting</td>
+<td><a href="17-settings.html">Settings</a></td>
+</tr>
+<tr>
+<td>Come from the stock firmware</td>
+<td><a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/user/README.md#moving-from-the-stock-firmware">The migration chapters</a></td>
+</tr>
+<tr>
+<td>Fix a problem</td>
+<td><a href="20-troubleshooting.html">Troubleshooting</a>, <a href="21-faq.html">FAQ</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/user/README.md">The index</a> lists every chapter.</p>
+<h2 id="radios-and-project-status">Radios and project status</h2>
+<p>The <a href="23-radios.html">Radio reference</a> lists the supported radios, what each one has been checked for, and the radios in
+progress. <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/feature-matrix.md">Feature matrix</a> shows each feature per radio. Only the radios in the releases are
+ready for use.</p>
+<p>RadioFoundry is early software. Each feature is in one of three groups.</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Group</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Verified on the radio</td>
+<td>Tested on a radio, on air against the SDR bench where RF is involved. The <a href="23-radios.html">Radio reference</a> says what is verified on each radio</td>
+</tr>
+<tr>
+<td>Built, host-tested</td>
+<td>Works against simulated chips in the host tests, or is only partly checked on a radio</td>
+</tr>
+<tr>
+<td>Not built yet</td>
+<td>Shown in the menus, dimmed, with a message when selected: voice prompts, typed text messages, speed dial, editing or deleting a stored contact on the radio</td>
+</tr>
+</tbody>
+</table></div>
+<p>Some features aren't on every radio. Either the hardware lacks something, or the radio's board code isn't written yet.
+The <a href="23-radios.html">Radio reference</a> lists them for each radio.</p>
+<h2 id="what-radiofoundry-does">What RadioFoundry does</h2>
+<ul>
+<li>DMR voice: group and private calls, talker alias, basic privacy, positions in calls (ETSI GPS Info).</li>
+<li>DMR data: text messages, call alert, radio check, ARS registration, LRRP location answers.</li>
+<li>DMR emergency: alarm, emergency call with hot mic, alerts when someone else declares an emergency.</li>
+<li>DMR repeater roaming per zone.</li>
+<li>FM: CTCSS and DCS tones, squelch, monitor, 12.5 and 25 kHz bandwidth, VOX, touch tones.</li>
+<li>A VFO for tuning a frequency by hand, in FM or in DMR. Air band AM and FM broadcast receive on radios with the hardware.</li>
+<li>Scan of a zone or of the VFO band, and dual watch on two channels.</li>
+<li>APRS: position, status and messages on FM, positions over DMR, a KISS TNC.</li>
+<li>Hotspot: the radio is an MMDVM modem for MMDVMHost and Pi-Star style hosts, with a single frequency repeater mode
+(MMDVM SFR).</li>
+<li>USB network mode: the radio is a USB network adapter and routes IP over DMR. On that link it serves a status page,
+rig control, KISS over TCP, TFTP codeplug access, SNMP and mDNS. It can also act as a control station for dispatch
+software.</li>
+<li>Programming with the Codeplug Editor in the browser or with qdmr, and a DMR ID database built from RadioID.net.</li>
+</ul>
+<h2 id="the-ambe-codec">The AMBE codec</h2>
+<p>DMR voice needs DVSI's proprietary AMBE+2 vocoder. RadioFoundry never ships it. Each radio runs the codec from its own
+stock firmware. The installer keeps the codec already in your radio, or takes it from the stock firmware file on your
+computer and writes it to the radio (<a href="02-installing.html">Installing</a>). Without the codec the radio works on FM, shows
+DMR calls and handles DMR data. It plays and sends no DMR voice.</p>
+<h2 id="conventions-in-this-manual">Conventions in this manual</h2>
+<p>Keys are named by the job they do. Each radio puts these jobs on its own keys. <a href="23-radios.html#key-roles">Key roles</a> has
+the table for every radio.</p>
+<p>The names are <strong>OK</strong>, <strong>Back</strong>, <strong>Up</strong>, <strong>Down</strong>, <strong>*</strong>, <strong>#</strong>, <strong>0</strong> to <strong>9</strong>, <strong>Monitor</strong>, <strong>Talk target</strong>,
+<strong>Power level</strong>, <strong>Previous zone</strong>, <strong>Next zone</strong> and <strong>PTT</strong>. On a radio without one of these keys, the menus reach
+the job.</p>
+<p>&quot;Hold&quot; means press and keep the key down for at least 0.6 s. This is the long-press time, adjustable in
+<a href="17-settings.html">Settings</a>. &quot;Press&quot; means a short press. Menu paths are written with <code>&gt;</code>. <strong>Settings &gt; Display &gt;
+Brightness</strong> means open Settings, then Display, then Brightness.</p>
+<p>On-screen text is quoted as it appears, for example &quot;Saved to channel&quot;.</p>
+</article>
+</main>
+<nav class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ul><li class="l2"><a href="#reading-order">Reading order</a></li><li class="l2"><a href="#radios-and-project-status">Radios and project status</a></li><li class="l2"><a href="#what-radiofoundry-does">What RadioFoundry does</a></li><li class="l2"><a href="#the-ambe-codec">The AMBE codec</a></li><li class="l2"><a href="#conventions-in-this-manual">Conventions in this manual</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">O QRV Radio é uma edição não oficial do RadioFoundry, feita pela comunidade. Não tem o aval da Baofeng, do RadioFoundry nem de nenhum fabricante. Gravar firmware pode anular a garantia; o uso é por sua conta e risco. Transmita só onde a sua licença de radioamador (ou outra autorização) permite.</p>
+    <p>QRV Radio por PU2TQF e colaboradores. Feito sobre o <a href="https://radiofoundry.org">RadioFoundry</a> (MIT), de The RadioFoundry Authors. Sem cookies, sem rastreamento, sem fontes externas.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../pt/community.html">Comunidade</a> · <a href="../../pt/downloads.html">Downloads</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

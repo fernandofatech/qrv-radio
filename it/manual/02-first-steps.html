@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it" data-prefix="../../" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primi passi | QRV Radio</title>
+<meta name="description" content="Accendere la radio, l&#x27;animazione di avvio, impostare la lingua, il tuo ID DMR e il nominativo M17.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Primi passi | QRV Radio">
+<meta property="og:description" content="Accendere la radio, l&#x27;animazione di avvio, impostare la lingua, il tuo ID DMR e il nominativo M17.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/manual/02-first-steps.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/manual/02-first-steps.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/manual/02-first-steps.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/manual/02-first-steps.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/manual/02-first-steps.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/manual/02-first-steps.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../it/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../../it/index.html">Home</a><a href="../../it/instalar.html">Installatore</a><a href="../../it/codeplug.html">Codeplug</a><a href="../../it/manual/index.html" aria-current="page">Manuale</a><a href="../../it/screens.html">Schermate</a><a href="../../it/simulator.html">Simulatore</a><a href="../../it/shortcuts.html">Scorciatoie</a>
+      <details class="dd"><summary>Altro</summary><div class="ddm"><a href="../../it/install.html">Installazione manuale</a><a href="../../it/architecture.html">Architettura</a><a href="../../it/compare.html">Confronto</a><a href="../../it/limitations.html">Limiti</a><a href="../../it/downloads.html">Download</a><a href="../../it/videos.html">Video</a><a href="../../it/community.html">Comunità</a><a href="../../it/reference/index.html">Riferimento completo (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Cerca" title="Cerca (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Lingua">Italiano</summary><div class="ddm"><a href="../../en/manual/02-first-steps.html" hreflang="en" lang="en">English</a><a href="../../pt/manual/02-first-steps.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/manual/02-first-steps.html" hreflang="es" lang="es">Español</a><a href="../../fr/manual/02-first-steps.html" hreflang="fr" lang="fr">Français</a><a href="../../it/manual/02-first-steps.html" hreflang="it" lang="it" aria-current="true">Italiano</a><a href="../../zh/manual/02-first-steps.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Cerca">
+    <input type="search" placeholder="Cerca nel manuale, es. M17, scansione, hotspot" aria-label="Cerca" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Invio apre, le frecce spostano, Esc chiude. Premi / ovunque per cercare.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Capitoli"><h2><a href="index.html">Manuale</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduzione</a></li><li><a href="02-first-steps.html" aria-current="page">Primi passi</a></li><li><a href="03-keys.html">Tasti e navigazione</a></li><li><a href="04-home.html">La schermata Home</a></li><li><a href="05-zones-channels-vfo.html">Zone, canali e VFO</a></li><li><a href="06-fm.html">FM</a></li><li><a href="07-dmr.html">DMR</a></li><li><a href="08-m17.html">M17</a></li><li><a href="09-fusion-p25-nxdn.html">Fusion, P25 e NXDN</a></li><li><a href="10-scan.html">Scansione e doppio ascolto</a></li><li><a href="10b-analyzer.html">Analizzatore</a></li><li><a href="11-voice-prompts.html">Voce guida</a></li><li><a href="12-messages-emergency.html">Messaggi ed emergenza</a></li><li><a href="13-hotspot.html">Modo hotspot</a></li><li><a href="14-aprs-gps-satellite.html">APRS, posizione e satelliti</a></li><li><a href="15-settings.html">Impostazioni</a></li><li><a href="16-programming.html">Programmazione e dati</a></li><li><a href="17-battery-troubleshooting.html">Batteria e risoluzione dei problemi</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><h1>Primi passi</h1>
+<h2 id="accensione">Accensione</h2>
+<p>Gira la manopola del volume in senso orario oltre lo scatto. QRV Radio riproduce la sua animazione in tre atti, circa 3,6 s con una breve fanfara: un terminale verde che scrive &quot;QRV RADIO // HACKED&quot;, l'edizione, il tuo nominativo, la versione del firmware, i modi (FM, DMR, YSF, P25, NXDN, M17) e i controlli di RF, AMBE e Codec2; uno spettro animato con il logo QRV che glitcha; e infine il tuo nominativo e nome con edizione e versione. Qualsiasi tasto la salta. Poi compare la Home.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/it/boot.png" width="300" height="240" loading="lazy" alt="boot"><figcaption>boot</figcaption></figure><figure class="shot"><img src="../../assets/screens/it/home_dmr.png" width="300" height="240" loading="lazy" alt="home dmr"><figcaption>home dmr</figcaption></figure></div>
+<p>Per spegnere, riporta la manopola allo scatto. La radio finisce quello che sta facendo, salva e si spegne.</p>
+<h2 id="imposta-la-lingua">Imposta la lingua</h2>
+<p><strong>OK</strong>, <strong>7</strong> (Impostazioni), <strong>2</strong> (Schermo), <strong>Lingua/Language</strong>. Scegli English, Português, Español, Français, Italiano o 中文. Il cambio è immediato.</p>
+<h2 id="imposta-la-tua-identità">Imposta la tua identità</h2>
+<p><strong>OK</strong>, <strong>7</strong>, <strong>0</strong> (Mia radio):</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Riga</th>
+<th>Cosa inserire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID DMR</td>
+<td>Il tuo ID DMR di 7 cifre da RadioID.net</td>
+</tr>
+<tr>
+<td>Nome radio</td>
+<td>Di solito nominativo e nome; inviato come talker alias in DMR</td>
+</tr>
+<tr>
+<td>Nominativo M17</td>
+<td>Fino a 9 caratteri (da A a Z, da 0 a 9, <code>-</code>, <code>/</code>, <code>.</code>). Se vuoto, la radio usa la prima parola del nome radio</td>
+</tr>
+</tbody>
+</table></div>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/it/dmr_id.png" width="300" height="240" loading="lazy" alt="dmr id"><figcaption>dmr id</figcaption></figure><figure class="shot"><img src="../../assets/screens/it/m17_callsign.png" width="300" height="240" loading="lazy" alt="m17 callsign"><figcaption>m17 callsign</figcaption></figure></div>
+<h2 id="carica-i-tuoi-canali">Carica i tuoi canali</h2>
+<p>QRV Radio legge il codeplug di RadioFoundry. Per prepararlo usa il Codeplug Editor di RadioFoundry, qdmr o gli strumenti YAML del repository, poi scrivilo via cavo. Vedi <a href="16-programming.html">Programmazione</a>.</p>
+<h2 id="il-tuo-primo-contatto">Il tuo primo contatto</h2>
+<ol>
+<li>Scegli una zona con <strong>P1</strong> / <strong>P2</strong> e un canale con la manopola o con <strong>Su</strong> / <strong>Giù</strong>.</li>
+<li>Controlla la destinazione nella Home (la riga con la freccia).</li>
+<li>Tieni premuto <strong>PTT</strong>, aspetta mezzo secondo il tono di via libera e parla. La barra sotto il timer mostra il tempo rimasto.</li>
+<li>Rilascia <strong>PTT</strong> e ascolta. Quando qualcuno risponde compare la scheda del chiamante.</li>
+</ol>
+<nav class="pn"><a class="prev" href="01-introduction.html">&larr; Introduzione</a><a class="next" href="03-keys.html">Tasti e navigazione &rarr;</a></nav></article>
+</main>
+<nav class="toc" aria-label="In questa pagina"><h2>In questa pagina</h2><ul><li class="l2"><a href="#accensione">Accensione</a></li><li class="l2"><a href="#imposta-la-lingua">Imposta la lingua</a></li><li class="l2"><a href="#imposta-la-tua-identità">Imposta la tua identità</a></li><li class="l2"><a href="#carica-i-tuoi-canali">Carica i tuoi canali</a></li><li class="l2"><a href="#il-tuo-primo-contatto">Il tuo primo contatto</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio è un'edizione personalizzata di RadioFoundry, non ufficiale e fatta dalla comunità. Non è approvata da Baofeng, da RadioFoundry né da alcun produttore. Scrivere un firmware può far decadere la garanzia; lo usi a tuo rischio. Trasmetti solo dove la tua licenza di radioamatore (o altra autorizzazione) lo consente.</p>
+    <p>QRV Radio di PU2TQF e collaboratori. Basato su <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) di The RadioFoundry Authors. Niente cookie, niente tracciamento, niente font esterni.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../it/community.html">Comunità</a> · <a href="../../it/downloads.html">Download</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

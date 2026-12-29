@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-prefix="../" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparison | QRV Radio</title>
+<meta name="description" content="QRV Radio compared with the Baofeng stock firmware, OpenGD77 and upstream RadioFoundry on the DM-1701.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Comparison | QRV Radio">
+<meta property="og:description" content="QRV Radio compared with the Baofeng stock firmware, OpenGD77 and upstream RadioFoundry on the DM-1701.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/compare.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/compare.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/compare.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/compare.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/compare.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/compare.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../en/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../en/index.html">Home</a><a href="../en/instalar.html">Installer</a><a href="../en/codeplug.html">Codeplug</a><a href="../en/manual/index.html">Manual</a><a href="../en/screens.html">Screens</a><a href="../en/simulator.html">Simulator</a><a href="../en/shortcuts.html">Shortcuts</a>
+      <details class="dd"><summary>More</summary><div class="ddm"><a href="../en/install.html">Manual install</a><a href="../en/architecture.html">Architecture</a><a href="../en/compare.html" aria-current="page">Comparison</a><a href="../en/limitations.html">Limitations</a><a href="../en/downloads.html">Downloads</a><a href="../en/videos.html">Videos</a><a href="../en/community.html">Community</a><a href="../en/reference/index.html">Full reference (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Search" title="Search (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Language">English</summary><div class="ddm"><a href="../en/compare.html" hreflang="en" lang="en" aria-current="true">English</a><a href="../pt/compare.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/compare.html" hreflang="es" lang="es">Español</a><a href="../fr/compare.html" hreflang="fr" lang="fr">Français</a><a href="../it/compare.html" hreflang="it" lang="it">Italiano</a><a href="../zh/compare.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Light or dark theme" title="Light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Search">
+    <input type="search" placeholder="Search the manual, e.g. M17, scan, hotspot" aria-label="Search" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter opens, arrows move, Esc closes. Press / anywhere to search.</p>
+  </div>
+</div>
+<div class="layout">
+
+<main id="main" class="content">
+<article class="prose"><h1>Comparison</h1>
+<p>How QRV Radio on a DM-1701 compares with the alternatives. The open projects move fast; check their own documentation for the current state.</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Feature</th>
+<th style="text-align:center">Stock Baofeng</th>
+<th style="text-align:center">OpenGD77</th>
+<th style="text-align:center">RadioFoundry (upstream)</th>
+<th style="text-align:center"><strong>QRV Radio</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>License</td>
+<td style="text-align:center">proprietary</td>
+<td style="text-align:center">open, non-commercial</td>
+<td style="text-align:center">MIT</td>
+<td style="text-align:center">MIT</td>
+</tr>
+<tr>
+<td>FM with CTCSS / DCS</td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>DMR Tier II voice</td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>DMR SMS, call alert, radio check</td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="part">partial</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>DMR basic privacy</td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>DMR AES-256 (keyed channels)</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>M17 voice on the DM-1701</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="part">off by default</span></td>
+<td style="text-align:center"><span class="yes">yes, built in</span></td>
+</tr>
+<tr>
+<td>Fusion (C4FM DN)</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="part">fork builds</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>P25 / NXDN</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>Hotspot mode (MMDVM over USB)</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>Voice prompts</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="no">not yet</span></td>
+<td style="text-align:center"><span class="yes">yes (Portuguese pack, more to come)</span></td>
+</tr>
+<tr>
+<td>Caller card with name and city</td>
+<td style="text-align:center"><span class="part">name</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes, colored, up to 3 lines</span></td>
+</tr>
+<tr>
+<td>Scan: zone</td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>Scan: all zones / all channels</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="part">all channels</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>Scan: band presets in the VFO</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="part">current band</span></td>
+<td style="text-align:center"><span class="yes">yes, 18 presets and a typed range</span></td>
+</tr>
+<tr>
+<td>Recent scan stops</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>Dual watch</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="part">dual watch</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>APRS</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="part">beacon</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>Satellite passes</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes (manual time)</span></td>
+</tr>
+<tr>
+<td>Codeplug editing on the radio</td>
+<td style="text-align:center"><span class="part">limited</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>Zone sharing over the air</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+</tr>
+<tr>
+<td>On-screen languages</td>
+<td style="text-align:center">Chinese, English</td>
+<td style="text-align:center">many (language packs)</td>
+<td style="text-align:center">English, Spanish, Chinese, others optional</td>
+<td style="text-align:center">English, Portuguese, Spanish, French, Italian, Chinese</td>
+</tr>
+<tr>
+<td>Update without key combo</td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="no">no</span></td>
+<td style="text-align:center"><span class="yes">yes</span></td>
+<td style="text-align:center"><span class="yes">yes, about 12 s</span></td>
+</tr>
+<tr>
+<td>Battery life in standby</td>
+<td style="text-align:center">best</td>
+<td style="text-align:center">good</td>
+<td style="text-align:center">good</td>
+<td style="text-align:center">lower with M17 (CPU at 144 MHz)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-short">In short</h2>
+<ul>
+<li><strong>Stock</strong> is the most conservative choice and has the best standby time, but only FM and DMR.</li>
+<li><strong>OpenGD77</strong> is mature, with a big community and voice prompts, but it is DMR and FM only and its license is non-commercial.</li>
+<li><strong>RadioFoundry</strong> is the MIT base QRV Radio is built on: clean-room, multi-radio, with the most digital modes. It is the right choice if you want the official releases and the web installer.</li>
+<li><strong>QRV Radio</strong> is RadioFoundry plus M17 on by default, voice prompts, smarter scanning and the caller card, tuned for the DM-1701. It trades some battery life for M17.</li>
+</ul>
+</article>
+</main>
+
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio is an unofficial, community-made custom edition of RadioFoundry. It is not endorsed by Baofeng, RadioFoundry or any manufacturer. Flashing firmware can void your warranty; you use it at your own risk. Transmit only where your amateur radio license (or other authorization) allows it.</p>
+    <p>QRV Radio by PU2TQF and contributors. Built on <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) by The RadioFoundry Authors. No cookies, no tracking, no external fonts.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../en/community.html">Community</a> · <a href="../en/downloads.html">Downloads</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

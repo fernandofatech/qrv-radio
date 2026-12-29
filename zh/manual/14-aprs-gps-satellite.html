@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-prefix="../../" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APRS、位置和卫星 | QRV Radio</title>
+<meta name="description" content="DM-1701 上的 APRS 信标和台站、位置设置以及卫星过境预测。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="APRS、位置和卫星 | QRV Radio">
+<meta property="og:description" content="DM-1701 上的 APRS 信标和台站、位置设置以及卫星过境预测。">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/manual/14-aprs-gps-satellite.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/manual/14-aprs-gps-satellite.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/manual/14-aprs-gps-satellite.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/manual/14-aprs-gps-satellite.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/manual/14-aprs-gps-satellite.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/manual/14-aprs-gps-satellite.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../zh/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="菜单"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="菜单">
+      <a href="../../zh/index.html">首页</a><a href="../../zh/instalar.html">安装程序</a><a href="../../zh/codeplug.html">码表</a><a href="../../zh/manual/index.html" aria-current="page">手册</a><a href="../../zh/screens.html">画面</a><a href="../../zh/simulator.html">模拟器</a><a href="../../zh/shortcuts.html">快捷键</a>
+      <details class="dd"><summary>更多</summary><div class="ddm"><a href="../../zh/install.html">手动安装</a><a href="../../zh/architecture.html">架构</a><a href="../../zh/compare.html">对比</a><a href="../../zh/limitations.html">局限</a><a href="../../zh/downloads.html">下载</a><a href="../../zh/videos.html">视频</a><a href="../../zh/community.html">社区</a><a href="../../zh/reference/index.html">完整参考（上游）</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="搜索" title="搜索 (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="语言">中文</summary><div class="ddm"><a href="../../en/manual/14-aprs-gps-satellite.html" hreflang="en" lang="en">English</a><a href="../../pt/manual/14-aprs-gps-satellite.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/manual/14-aprs-gps-satellite.html" hreflang="es" lang="es">Español</a><a href="../../fr/manual/14-aprs-gps-satellite.html" hreflang="fr" lang="fr">Français</a><a href="../../it/manual/14-aprs-gps-satellite.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/manual/14-aprs-gps-satellite.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="浅色或深色主题" title="浅色或深色主题"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="搜索">
+    <input type="search" placeholder="搜索手册，例如 M17、扫描、热点" aria-label="搜索" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">回车打开，方向键移动，Esc 关闭。在任何位置按 / 即可搜索。</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="章节"><h2><a href="index.html">手册</a></h2><ol class='chapters'><li><a href="01-introduction.html">简介</a></li><li><a href="02-first-steps.html">上手</a></li><li><a href="03-keys.html">按键与导航</a></li><li><a href="04-home.html">主屏幕</a></li><li><a href="05-zones-channels-vfo.html">区域、信道和 VFO</a></li><li><a href="06-fm.html">FM</a></li><li><a href="07-dmr.html">DMR</a></li><li><a href="08-m17.html">M17</a></li><li><a href="09-fusion-p25-nxdn.html">Fusion、P25 和 NXDN</a></li><li><a href="10-scan.html">扫描与双守候</a></li><li><a href="10b-analyzer.html">分析仪</a></li><li><a href="11-voice-prompts.html">语音提示</a></li><li><a href="12-messages-emergency.html">消息与紧急呼叫</a></li><li><a href="13-hotspot.html">热点模式</a></li><li><a href="14-aprs-gps-satellite.html" aria-current="page">APRS、位置和卫星</a></li><li><a href="15-settings.html">设置</a></li><li><a href="16-programming.html">编程与数据</a></li><li><a href="17-battery-troubleshooting.html">电池与故障排除</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><h1>APRS、位置和卫星</h1>
+<h2 id="位置">位置</h2>
+<p>DM-1701 出厂不带 GPS。没有模块时，在 <strong>设置 &gt; 位置</strong> 中设定固定位置（经纬度或网格定位）。APRS、DMR 位置请求和卫星预报都会用到它。<strong>工具 &gt; 位置</strong> 显示当前位置。</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/zh/position.png" width="300" height="240" loading="lazy" alt="position"><figcaption>position</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/gps_grid.png" width="300" height="240" loading="lazy" alt="gps grid"><figcaption>gps grid</figcaption></figure></div>
+<h3 id="加装-gps-模块实验性">加装 GPS 模块（实验性）</h3>
+<p>DM-1701 主板上已有 GPS 引脚，QRV Radio 已有驱动，但<strong>默认关闭</strong>，因为它占用约 16 KB 闪存，而且很少有人装模块：请下载 <code>radioamador-gps</code> 镜像（自 v26.12.14 起），或用 <code>make BOARD=dm1701 CONFIG_GPS=y CONFIG_GPS_SKY=y</code> 编译。然后焊上一个 3.3 V 的小型 NMEA 模块，例如 ATGM336H 或 GP-02：</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>模块引脚</th>
+<th>主板位置</th>
+<th>STM32 引脚（LQFP100）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TX（NMEA 输出）</td>
+<td>PA10，USART1 RX</td>
+<td>69</td>
+</tr>
+<tr>
+<td>使能（如果模块有）</td>
+<td>PA9</td>
+<td>68</td>
+</tr>
+<tr>
+<td>3.3 V 和 GND</td>
+<td>主板上的 3.3 V 点，例如 SPI 闪存的供电</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>PA9 和 PA10 相邻，位于芯片 51 至 75 脚那一侧。模块的 RX 不接：电台只监听。没有使能脚的模块直接接 3.3 V，PA9 悬空。</p>
+<p>开机时电台会自动寻找模块，以 5 秒为一个窗口（先 9600，再 14400 波特）。一旦收到有效的 NMEA 语句，就改用 GPS：位置、UTC 时间和日期都来自模块，<strong>设置 &gt; 位置 &gt; GPS</strong> 可开关模块。没有模块时一切照旧，开机也不会等待。</p>
+<p>对卫星通联很有用：过境预报和多普勒校正都会使用你的真实位置，便携操作也一样。</p>
+<blockquote>
+<p><strong>注意：</strong> 这需要在电台内部的贴片芯片上进行精细焊接。请先做完整备份（包括校准数据）。驱动与带 GPS 的 MD-UV380 相同，但尚未在 DM-1701 上用模块实测。试过了？请在群里告诉大家或提交 issue，附上照片和模块型号。</p>
+</blockquote>
+<h2 id="aprs">APRS</h2>
+<p>QRV Radio 在 FM 上发送 APRS 信标（AFSK 1200），并解码听到的台站。收到的台站会列出距离和方位；打开某个台站可查看其注释和位置。</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/zh/aprs_station.png" width="300" height="240" loading="lazy" alt="aprs station"><figcaption>aprs station</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/aprs_station_text.png" width="300" height="240" loading="lazy" alt="aprs station text"><figcaption>aprs station text</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/tx_aprs.png" width="300" height="240" loading="lazy" alt="tx aprs"><figcaption>tx aprs</figcaption></figure></div>
+<p>在 APRS 设置中设置你的呼号、SSID、图标、路径和间隔。请遵守你所在地区的 APRS 频率（巴西 145.570 MHz，北美 144.390，欧洲 144.800）。</p>
+<h2 id="卫星">卫星</h2>
+<p>卫星过境预测使用从电脑通过 USB 安装的 TLE 轨道数据：</p>
+<pre><code>python tools/satellite_tle.py sync --source amsat --id 25544,43017
+</code></pre>
+<p>然后 <strong>工具 &gt; 卫星</strong> 会列出接下来的过境，包括时间、仰角和经多普勒修正的频率。</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/zh/satellite_passes.png" width="300" height="240" loading="lazy" alt="satellite passes"><figcaption>satellite passes</figcaption></figure><figure class="shot"><img src="../../assets/screens/zh/satellite.png" width="300" height="240" loading="lazy" alt="satellite"><figcaption>satellite</figcaption></figure></div>
+<blockquote>
+<p>没有 GPS，电台无法精确知道时间。预测过境前先设置时钟（从电脑同步或手动），并保持固定位置为最新。</p>
+</blockquote>
+<nav class="pn"><a class="prev" href="13-hotspot.html">&larr; 热点模式</a><a class="next" href="15-settings.html">设置 &rarr;</a></nav></article>
+</main>
+<nav class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="l2"><a href="#位置">位置</a></li><li class="l3"><a href="#加装-gps-模块实验性">加装 GPS 模块（实验性）</a></li><li class="l2"><a href="#aprs">APRS</a></li><li class="l2"><a href="#卫星">卫星</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio 是 RadioFoundry 的非官方社区定制版。它未获得宝锋、RadioFoundry 或任何厂家的认可。刷写固件可能使保修失效，使用风险自负。只在你的业余无线电执照（或其他授权）允许的范围内发射。</p>
+    <p>QRV Radio 由 PU2TQF 及贡献者制作。基于 The RadioFoundry Authors 的 <a href="https://radiofoundry.org">RadioFoundry</a>（MIT）。无 Cookie，无跟踪，无外部字体。</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../zh/community.html">社区</a> · <a href="../../zh/downloads.html">下载</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

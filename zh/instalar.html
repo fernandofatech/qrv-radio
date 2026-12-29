@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-prefix="../" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在浏览器中安装 | QRV Radio</title>
+<meta name="description" content="QRV Radio 安装程序完整指南：用 Chrome、Edge 或 Opera 为宝锋 DM-1701 安装，逐屏讲解备份、语音提示、恢复以及回到原厂固件。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="在浏览器中安装 | QRV Radio">
+<meta property="og:description" content="QRV Radio 安装程序完整指南：用 Chrome、Edge 或 Opera 为宝锋 DM-1701 安装，逐屏讲解备份、语音提示、恢复以及回到原厂固件。">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/instalar.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/instalar.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/instalar.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/instalar.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/instalar.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/instalar.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../zh/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="菜单"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="菜单">
+      <a href="../zh/index.html">首页</a><a href="../zh/instalar.html" aria-current="page">安装程序</a><a href="../zh/codeplug.html">码表</a><a href="../zh/manual/index.html">手册</a><a href="../zh/screens.html">画面</a><a href="../zh/simulator.html">模拟器</a><a href="../zh/shortcuts.html">快捷键</a>
+      <details class="dd"><summary>更多</summary><div class="ddm"><a href="../zh/install.html">手动安装</a><a href="../zh/architecture.html">架构</a><a href="../zh/compare.html">对比</a><a href="../zh/limitations.html">局限</a><a href="../zh/downloads.html">下载</a><a href="../zh/videos.html">视频</a><a href="../zh/community.html">社区</a><a href="../zh/reference/index.html">完整参考（上游）</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="搜索" title="搜索 (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="语言">中文</summary><div class="ddm"><a href="../en/instalar.html" hreflang="en" lang="en">English</a><a href="../pt/instalar.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/instalar.html" hreflang="es" lang="es">Español</a><a href="../fr/instalar.html" hreflang="fr" lang="fr">Français</a><a href="../it/instalar.html" hreflang="it" lang="it">Italiano</a><a href="../zh/instalar.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="浅色或深色主题" title="浅色或深色主题"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="搜索">
+    <input type="search" placeholder="搜索手册，例如 M17、扫描、热点" aria-label="搜索" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">回车打开，方向键移动，Esc 关闭。在任何位置按 / 即可搜索。</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>在浏览器中安装</h1>
+<p>无需安装任何程序，就能把 QRV Radio 写入你的<strong>宝锋 DM-1701</strong>（或 Retevis RT84）。安装程序来自 RadioFoundry，并针对 QRV 做了调整：它会一步步引导你，完整备份电台，并且可以把一切恢复原样。</p>
+<p><a class="btn primary" href="/instalador/zh/flash/index.html">打开安装程序</a> <a class="btn accent" href="/instalador/zh/flash/index.html#sim=dm1701-stock">没有电台也能练习</a></p>
+<p>本指南按出现顺序展示安装程序的每一个画面。开始前先通读一遍，安装时把它开在旁边对照。</p>
+<h2 id="开始之前">开始之前</h2>
+<h3 id="你需要">你需要</h3>
+<ol>
+<li><strong>一台装有 Chrome、Edge 或 Opera 的电脑</strong>（Windows、Mac、Linux 或 ChromeOS）。Safari 和 Firefox 无法通过 USB 与电台通信。</li>
+<li><strong>电台的 USB 写频线</strong>，最好是原装线，<strong>直接</strong>插在电脑上（不要经过集线器、延长线或扩展坞）。CH340 芯片的线经常出问题；尽量选用 FTDI、CP210x 或 PL2303 的线。</li>
+<li>**充满电的电池。**写入过程中电台不能断电。</li>
+<li>第一次安装时，需要<strong>宝锋原厂固件文件</strong>，例如 <code>DM-1701(CSV)-V02.06.bin</code>。安装程序从中取得更新模式的密钥和 <strong>DMR 语音编解码器</strong>，编解码器属于厂商，QRV 不附带。可用的文件共 27 个，版本为 02.01、02.02、02.03、02.06、06.09、06.24、16.24、16.45、26.45 和 26.57。安装程序会告诉你去哪里下载。</li>
+<li><strong>大约 15 分钟的空闲时间</strong>，电脑接上电源，免得进入睡眠。</li>
+</ol>
+<h3 id="windows只在第一次zadig">Windows：只在第一次（Zadig）</h3>
+<p>在 Windows 上，必须先安装 WinUSB 驱动，浏览器才能看到处于更新模式的电台。Mac、Linux 和 ChromeOS 请跳过这一部分。</p>
+<ol>
+<li>从 <a href="https://zadig.akeo.ie">zadig.akeo.ie</a> 下载 Zadig 并打开。</li>
+<li>让电台进入更新模式：电台关机并插好写频线，按住 <strong>PTT</strong> 和上方侧键（<strong>SK1</strong>），旋转音量旋钮开机。屏幕保持黑屏。松开按键。</li>
+<li>在 Zadig 中打开 <strong>Options</strong> 菜单，勾选 <strong>List All Devices</strong>。</li>
+<li>在列表中选择 <strong>Digital Radio in USB mode</strong>（USB 代码显示为 <code>0483 DF11</code>）。</li>
+<li>在箭头右侧选择 <strong>WinUSB</strong>，点击 <strong>Install Driver</strong>（或 <strong>Replace Driver</strong>）。等待完成后关闭 Zadig，刷新安装程序。</li>
+</ol>
+<h3 id="先练习不用电台">先练习，不用电台</h3>
+<p>练习模式用模拟电台走完全部流程，不用线，也没有风险。本指南的截图就是在练习模式下截取的。</p>
+<ul>
+<li><a href="/instalador/zh/flash/index.html#sim=dm1701-stock">用原厂电台练习</a></li>
+<li><a href="/instalador/zh/flash/index.html#sim=dm1701">用已装 QRV 的电台练习</a></li>
+</ul>
+<h2 id="在原厂电台上安装逐屏讲解">在原厂电台上安装，逐屏讲解</h2>
+<h3 id="1-选择任务">1. 选择任务</h3>
+<p>打开安装程序时会出现一段简短的提示：读完后点击<strong>我知道了</strong>。然后选择<strong>安装</strong>。</p>
+<img src="/assets/screens/instalador/zh/01-tarefas.webp" alt="安装程序首页，列出安装、备份、语音提示、恢复、电台停留在更新模式和故障排除等任务" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>任务</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>安装</strong></td>
+<td>写入 QRV Radio，或为已装 QRV 的电台更换版本。过程中会做备份。</td>
+</tr>
+<tr>
+<td><strong>备份</strong></td>
+<td>只把电台保存到文件，不往电台里写任何东西。</td>
+</tr>
+<tr>
+<td><strong>语音提示</strong></td>
+<td>为已装 QRV 的电台写入葡萄牙语或英语语音提示。</td>
+</tr>
+<tr>
+<td><strong>恢复</strong></td>
+<td>写回备份，或回到宝锋原厂固件。</td>
+</tr>
+<tr>
+<td><strong>电台停留在更新模式</strong></td>
+<td>重启黑屏卡住的电台，不写入任何东西。</td>
+</tr>
+<tr>
+<td><strong>故障排除</strong></td>
+<td>引导你修复中途停止的安装，或工作不正常的电台。</td>
+</tr>
+</tbody>
+</table></div>
+<p>顶部的进度条显示安装的六个阶段：<strong>电台、构建、当前固件、编解码器、安装和校验</strong>。当前阶段显示为橙色，已完成的阶段会打上绿色对勾。每个画面都有<strong>返回</strong>、<strong>重新开始</strong>和<strong>报告问题</strong>。</p>
+<h3 id="2-电台">2. 电台</h3>
+<p>点击 <strong>Baofeng DM-1701</strong>。Retevis RT84 是同一款电台。</p>
+<img src="/assets/screens/instalador/zh/02-radio.webp" alt="选择电台：Baofeng DM-1701、Retevis RT84，兼容" loading="lazy">
+<p>如果电台已经装了 QRV，就正常开机并把写频线接到电脑，然后点击<strong>检测电台</strong>：安装程序会自动读出型号和版本。</p>
+<h3 id="3-构建选择版本">3. 构建：选择版本</h3>
+<p>每张卡片都是一个现成的官方版本镜像。共有四个版本，每个都分带 GPS 和不带 GPS。只有电台装了 GPS 模块才选<strong>带 GPS</strong>。点击卡片，再点击<strong>下一步</strong>。</p>
+<img src="/assets/screens/instalador/zh/03-versao.webp" alt="八张版本卡片：M17、Fusion、Eco 和业余，各有带 GPS 和不带 GPS" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>版本</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M17</strong></td>
+<td>DMR、带语音的 M17、P25 和 NXDN，含商用功能</td>
+</tr>
+<tr>
+<td><strong>Fusion</strong></td>
+<td>DMR、带房间的 Fusion（YSF）、P25 和 NXDN，含商用功能</td>
+</tr>
+<tr>
+<td><strong>Eco</strong></td>
+<td>DMR、P25 和 NXDN；电池更耐用</td>
+</tr>
+<tr>
+<td><strong>业余</strong></td>
+<td>DMR、带语音的 M17 和 Fusion 同时具备，不含商用功能</td>
+</tr>
+</tbody>
+</table></div>
+<p>拿不准就选<strong>业余</strong>。以后可以随时更换版本，次数不限，信道也不会丢。</p>
+<h3 id="4-当前固件">4. 当前固件</h3>
+<p>说明电台现在装的是什么。全新出厂的电台选<strong>原始固件</strong>。</p>
+<img src="/assets/screens/instalador/zh/04-firmware-atual.webp" alt="当前固件：QRV Radio、原始固件、其他开源固件、其他 / 不确定" loading="lazy">
+<ul>
+<li>**QRV Radio：**电台已经装了 QRV。安装程序会读取版本，并在写入前要求备份（见<a href="#%E5%B7%B2%E8%A3%85-qrv-%E7%9A%84%E7%94%B5%E5%8F%B0">已装 QRV 的电台</a>）。</li>
+<li>**原始固件：**宝锋的出厂固件。</li>
+<li>**其他开源固件：**OpenGD77、RadioFoundry 或其他项目。只在需要时才会要求原厂文件。</li>
+<li>**其他 / 不确定：**其他任何情况。需要时会要求原厂文件。</li>
+</ul>
+<h3 id="5-语音编解码器">5. 语音编解码器</h3>
+<p>DMR 语音需要厂商的编解码器，它不属于 QRV，要从你的原厂固件文件中提取。在文件框里选择宝锋的 <code>.bin</code>。安装程序会核对它是否是已知的 27 个文件之一，并显示版本。</p>
+<img src="/assets/screens/instalador/zh/05-codec.webp" alt="语音编解码器：选择原厂固件文件，以及兼容版本列表" loading="lazy">
+<p>没有这个文件也能安装，但电台<strong>只有 FM</strong>：DMR 通话没有声音，直到你用文件重新安装为止。安装程序会事先提醒你。</p>
+<h3 id="6-进入更新模式">6. 进入更新模式</h3>
+<p>画面上会显示电台，按键高亮，并列出步骤：</p>
+<ol>
+<li>电台关机，插上写频线。</li>
+<li>按住 <strong>PTT</strong> 和 <strong>SK1</strong>（PTT 正上方的侧键）。</li>
+<li>两个键都不松开，旋转音量旋钮开机。<strong>屏幕保持黑屏</strong>，这是正常的。</li>
+<li>松开按键。</li>
+<li>点击<strong>连接</strong>，在浏览器弹出的窗口中选择电台。</li>
+</ol>
+<img src="/assets/screens/instalador/zh/06-modo-gravacao.webp" alt="更新模式说明，电台示意图上 PTT 和 SK1 键高亮" loading="lazy">
+<p>出现<strong>已在更新模式下找到电台</strong>后，点击<strong>安装</strong>。</p>
+<h3 id="7-写入">7. 写入</h3>
+<p>进度条显示进度，下方是正在擦除和写入内容的记录。整个过程不到一分钟。</p>
+<img src="/assets/screens/instalador/zh/07-gravando.webp" alt="正在写入：进度条到 58%，下方是已写入扇区的记录" loading="lazy">
+<p>**写入期间不要关闭电台，不要拔线，不要关闭页面，也不要让电脑进入睡眠。**如果中途停止，重新再试即可：电台的更新模式永远不会被擦除，所以总能修好。</p>
+<p>结束时，安装程序会校验写入的内容并重启电台。</p>
+<h3 id="8-校验安装">8. 校验安装</h3>
+<p>等电台重启并亮屏（它会自动进入 QRV），然后点击<strong>校验安装</strong>。</p>
+<img src="/assets/screens/instalador/zh/08-reiniciar.webp" alt="校验安装：等待电台重启并亮屏" loading="lazy">
+<p>安装程序读取写入的版本并确认：<strong>QRV Radio 正在运行，DMR 语音可用。</strong></p>
+<h3 id="9-备份电台">9. 备份电台</h3>
+<p>校验之后紧接着是备份。在原厂电台上，备份特意放在写入<strong>之后</strong>：安装不会动信道和校准数据，而备份会在安装程序改动它们之前，保存原有的信道和校准数据。这一步不能跳过。</p>
+<img src="/assets/screens/instalador/zh/09-backup.webp" alt="备份电台，选项有全部内容、固件和校准、电台频率和校准、仅校准" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>选项</th>
+<th>保存的内容</th>
+<th>大小</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>全部内容</strong>（推荐）</td>
+<td>固件、编解码器、校准、码表以及存储芯片的其余部分，包括原厂固件的资源</td>
+<td>约 5 MB</td>
+</tr>
+<tr>
+<td><strong>固件和校准</strong></td>
+<td>程序存储区（固件和编解码器）以及出厂校准</td>
+<td>约 1 MB</td>
+</tr>
+<tr>
+<td><strong>电台频率和校准</strong></td>
+<td>信道、联系人、区域和设置，以及出厂校准</td>
+<td>约 1 MB</td>
+</tr>
+<tr>
+<td><strong>仅校准</strong></td>
+<td>电台的精细校准数据，别无其他</td>
+<td>1 KB</td>
+</tr>
+</tbody>
+</table></div>
+<p>保持<strong>全部内容</strong>，点击<strong>立即备份</strong>。不到一分钟就能完成。</p>
+<h3 id="10-备份已保存转换信道">10. 备份已保存，转换信道</h3>
+<p>浏览器会下载一个文件，名字类似 <code>DM1701_Backup_2026-12-13.zip</code>。备份之后，安装程序会准备设置区，把原有的信道、区域和联系人转换成 QRV 格式写入电台，然后全部校验一遍。</p>
+<img src="/assets/screens/instalador/zh/10-backup-pronto.webp" alt="备份已保存为 DM1701_Backup_2026-12-13.zip，设置区已准备好" loading="lazy">
+<p>**请保存好这个文件。**几点建议：</p>
+<ul>
+<li>用电台序列号重命名，例如 <code>DM1701_5398368351311_Backup_2026-12-13.zip</code>。<strong>校准数据每台电台都不一样</strong>：绝不要把一台电台的备份恢复到另一台上。</li>
+<li>在电脑以外再存一份（U 盘、云盘，或发邮件给自己）。</li>
+<li>不要打开或修改这个 <code>.zip</code>：安装程序在恢复前会检查其中的内容。</li>
+</ul>
+<p>点击<strong>完成</strong>。大功告成：电台已经装上 QRV。</p>
+<h2 id="已装-qrv-的电台">已装 QRV 的电台</h2>
+<p>要更换版本（例如从 M17 换成业余）或安装新版本，选择<strong>安装</strong>、电台和版本，在<strong>当前固件</strong>中选择 <strong>QRV Radio</strong>。安装程序会读取电台，并在写入<strong>之前</strong>要求备份。</p>
+<img src="/assets/screens/instalador/zh/12-qrv-detectado.webp" alt="检测到已装 QRV 的电台，安装前要求备份" loading="lazy">
+<p>这种情况下不需要宝锋的文件：编解码器已经在电台里，安装程序只做核对。信道、联系人和设置都保持不变。</p>
+<h2 id="写入语音提示">写入语音提示</h2>
+<p>按键时电台会播报信道、频率和菜单。语音提示存放在外部存储中，在固件之后单独写入。</p>
+<img src="/assets/screens/instalador/zh/14-falas.webp" alt="写入语音提示：在 Português 和 English 之间选择" loading="lazy">
+<ol>
+<li>在首页选择<strong>语音提示</strong>和 <strong>DM-1701</strong>。</li>
+<li>选择 <strong>Português</strong> 或 <strong>English</strong>。</li>
+<li>电台<strong>正常开机</strong>（装有 QRV 且屏幕亮着），写频线连着电脑，点击<strong>写入语音提示</strong>。</li>
+</ol>
+<p>只会重写语音区域；信道和联系人保持不变。结束后电台会重启，并用所选语言播报。详见手册：<a href="manual/11-voice-prompts.html">语音提示</a>。</p>
+<h2 id="恢复与回到原厂">恢复与回到原厂</h2>
+<p>在首页选择<strong>恢复</strong>，然后选中你的 <code>.zip</code> 备份文件。</p>
+<img src="/assets/screens/instalador/zh/13-restaurar.webp" alt="恢复：选择 .zip 备份文件" loading="lazy">
+<p>安装程序会显示文件里的信息（电台、日期、电台标识、备份时的固件以及内容），并提供三种方式：</p>
+<img src="/assets/screens/instalador/zh/13b-restaurar-opcoes.webp" alt="恢复选项：完整恢复、仅信道和设置、原始固件" loading="lazy">
+<ul>
+<li>**完整恢复：**按备份时的状态写回固件和编解码器，然后是信道和设置。</li>
+<li>**仅信道和设置：**把信道、联系人和设置恢复原样。固件不变。</li>
+<li>**原始固件：**写回宝锋固件，来自备份中保存的原厂文件（如果备份里没有，会当场要求你提供），同时写入编解码器。原厂信道请之后用宝锋的写频软件恢复。</li>
+</ul>
+<p>之后的步骤相同：进入更新模式（按住 PTT + SK1 开机），点击<strong>连接</strong>，等待完成。即使固件已经损坏，恢复也能进行，因为它使用的是更新模式。</p>
+<h2 id="出现问题时">出现问题时</h2>
+<h3 id="电台黑屏卡住">电台黑屏卡住</h3>
+<p>如果电台停留在更新模式（黑屏，无法正常开机），选择<strong>电台停留在更新模式</strong>。安装程序只会重启电台，不写入任何东西。取下电池几秒钟也能解决。</p>
+<img src="/assets/screens/instalador/zh/15-preso.webp" alt="电台停留在更新模式：重启，不写入任何东西" loading="lazy">
+<h3 id="故障排除">故障排除</h3>
+<p>选择<strong>故障排除</strong>、电台和症状。安装程序会直接带你进入对应的恢复流程。</p>
+<img src="/assets/screens/instalador/zh/16-problemas.webp" alt="故障排除：选择症状" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>症状</th>
+<th>怎么办</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电台无法开机，或一直黑屏</td>
+<td>电台处于更新模式：重新安装，或恢复备份。</td>
+</tr>
+<tr>
+<td>电台能开机，但工作不正常</td>
+<td>重新安装同一版本；如果问题还在，恢复备份。</td>
+</tr>
+<tr>
+<td>安装被中断</td>
+<td>线松了、出错或电脑睡眠：重新安装即可，什么都没丢。</td>
+</tr>
+<tr>
+<td>DMR 语音不工作</td>
+<td>缺少编解码器：用宝锋原厂文件重新安装。</td>
+</tr>
+<tr>
+<td>信道或设置不对</td>
+<td>从备份中恢复<strong>仅信道和设置</strong>。</td>
+</tr>
+<tr>
+<td>想回到之前的固件</td>
+<td>恢复备份或原始固件。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="常见提示">常见提示</h3>
+<ul>
+<li>**浏览器列表里看不到电台：**确认电台处于更新模式（黑屏），换一个 USB 口，去掉集线器和延长线。在 Windows 上重新做一遍 Zadig 步骤。</li>
+<li>**电台中途停止响应：**把写频线在电台上插牢（DM-1701 的接头必须插到底），然后重试。</li>
+<li>**无法识别原厂文件：**请使用列表中的 27 个文件之一；其他型号的文件或修改过的文件会被拒绝。</li>
+<li>**报告问题：**位于每个画面底部，会收集操作过程的记录，方便你发到<a href="https://chat.whatsapp.com/IT51wceyIJd1NWHyiN18g8">社区群组</a>或在 GitHub 上提交 issue。请在刷新页面之前使用，否则记录会丢失。</li>
+</ul>
+<h2 id="安装之后">安装之后</h2>
+<ul>
+<li>电台以版本对应的语言启动 QRV。要更改语言：<strong>OK</strong>、<strong>7</strong>（设置）、<strong>2</strong>（显示）、<strong>语言</strong>。</li>
+<li>在 <strong>OK</strong>、<strong>7</strong>、<strong>0</strong>（我的电台）中设置你的 <strong>DMR ID</strong> 和 <strong>M17 呼号</strong>。</li>
+<li>阅读手册中的<a href="manual/02-first-steps.html">入门</a>。</li>
+<li>用浏览器里的<a href="codeplug.html">码表编辑器</a>编写信道、区域和联系人。</li>
+</ul>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>安装程序会把电台弄坏吗？</strong>
+不会造成永久损坏。电台的更新模式永远不会被擦除，所以任何错误都可以通过重新安装或恢复备份来修复。</p>
+<p><strong>我的信道会丢失吗？</strong>
+不会。第一次安装时，备份会保存原有的码表，安装程序会把信道转换成 QRV 格式。更新时，信道和设置保持不变。</p>
+<p><strong>我的文件会上传到网上吗？</strong>
+不会。备份、原厂文件和固件都留在你的电脑上；QRV 的镜像来自本站。安装程序不会自行发送任何报告。</p>
+<p><strong>每次都需要宝锋的文件吗？</strong>
+只有第一次安装或回到原厂时需要。之后编解码器已经在电台里，也保存在你的备份中。</p>
+<p><strong>需要多长时间？</strong>
+写入不到一分钟，备份也是。加上读取和校验，整个流程大约 5 分钟。</p>
+<p><strong>可以用 Safari 或 Firefox 吗？</strong>
+不可以：它们无法在浏览器中访问 USB。请使用 Chrome、Edge 或 Opera，或者通过命令行进行<a href="install.html">手动安装</a>。</p>
+<p><strong>两台电台可以吗？</strong>
+可以，一次一台。每台电台各做一份备份，文件名里写上序列号。</p>
+<p>命令行方式请看<a href="install.html">手动安装</a>。</p>
+</article>
+</main>
+<nav class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="l2"><a href="#开始之前">开始之前</a></li><li class="l3"><a href="#你需要">你需要</a></li><li class="l3"><a href="#windows只在第一次zadig">Windows：只在第一次（Zadig）</a></li><li class="l3"><a href="#先练习不用电台">先练习，不用电台</a></li><li class="l2"><a href="#在原厂电台上安装逐屏讲解">在原厂电台上安装，逐屏讲解</a></li><li class="l3"><a href="#1-选择任务">1. 选择任务</a></li><li class="l3"><a href="#2-电台">2. 电台</a></li><li class="l3"><a href="#3-构建选择版本">3. 构建：选择版本</a></li><li class="l3"><a href="#4-当前固件">4. 当前固件</a></li><li class="l3"><a href="#5-语音编解码器">5. 语音编解码器</a></li><li class="l3"><a href="#6-进入更新模式">6. 进入更新模式</a></li><li class="l3"><a href="#7-写入">7. 写入</a></li><li class="l3"><a href="#8-校验安装">8. 校验安装</a></li><li class="l3"><a href="#9-备份电台">9. 备份电台</a></li><li class="l3"><a href="#10-备份已保存转换信道">10. 备份已保存，转换信道</a></li><li class="l2"><a href="#已装-qrv-的电台">已装 QRV 的电台</a></li><li class="l2"><a href="#写入语音提示">写入语音提示</a></li><li class="l2"><a href="#恢复与回到原厂">恢复与回到原厂</a></li><li class="l2"><a href="#出现问题时">出现问题时</a></li><li class="l3"><a href="#电台黑屏卡住">电台黑屏卡住</a></li><li class="l3"><a href="#故障排除">故障排除</a></li><li class="l3"><a href="#常见提示">常见提示</a></li><li class="l2"><a href="#安装之后">安装之后</a></li><li class="l2"><a href="#常见问题">常见问题</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio 是 RadioFoundry 的非官方社区定制版。它未获得宝锋、RadioFoundry 或任何厂家的认可。刷写固件可能使保修失效，使用风险自负。只在你的业余无线电执照（或其他授权）允许的范围内发射。</p>
+    <p>QRV Radio 由 PU2TQF 及贡献者制作。基于 The RadioFoundry Authors 的 <a href="https://radiofoundry.org">RadioFoundry</a>（MIT）。无 Cookie，无跟踪，无外部字体。</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../zh/community.html">社区</a> · <a href="../zh/downloads.html">下载</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

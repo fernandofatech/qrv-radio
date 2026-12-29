@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" data-prefix="../../" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan and dual watch | QRV Radio</title>
+<meta name="description" content="Scanning this zone, all zones, all channels, ready-made bands and recent stops; scan actions and dual watch.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Scan and dual watch | QRV Radio">
+<meta property="og:description" content="Scanning this zone, all zones, all channels, ready-made bands and recent stops; scan actions and dual watch.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/manual/10-scan.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/manual/10-scan.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/manual/10-scan.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/manual/10-scan.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/manual/10-scan.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/manual/10-scan.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../en/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../../en/index.html">Home</a><a href="../../en/instalar.html">Installer</a><a href="../../en/codeplug.html">Codeplug</a><a href="../../en/manual/index.html" aria-current="page">Manual</a><a href="../../en/screens.html">Screens</a><a href="../../en/simulator.html">Simulator</a><a href="../../en/shortcuts.html">Shortcuts</a>
+      <details class="dd"><summary>More</summary><div class="ddm"><a href="../../en/install.html">Manual install</a><a href="../../en/architecture.html">Architecture</a><a href="../../en/compare.html">Comparison</a><a href="../../en/limitations.html">Limitations</a><a href="../../en/downloads.html">Downloads</a><a href="../../en/videos.html">Videos</a><a href="../../en/community.html">Community</a><a href="../../en/reference/index.html">Full reference (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Search" title="Search (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Language">English</summary><div class="ddm"><a href="../../en/manual/10-scan.html" hreflang="en" lang="en" aria-current="true">English</a><a href="../../pt/manual/10-scan.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/manual/10-scan.html" hreflang="es" lang="es">Español</a><a href="../../fr/manual/10-scan.html" hreflang="fr" lang="fr">Français</a><a href="../../it/manual/10-scan.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/manual/10-scan.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Light or dark theme" title="Light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Search">
+    <input type="search" placeholder="Search the manual, e.g. M17, scan, hotspot" aria-label="Search" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter opens, arrows move, Esc closes. Press / anywhere to search.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Chapters"><h2><a href="index.html">Manual</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-first-steps.html">First steps</a></li><li><a href="03-keys.html">Keys and navigation</a></li><li><a href="04-home.html">The Home screen</a></li><li><a href="05-zones-channels-vfo.html">Zones, channels and the VFO</a></li><li><a href="06-fm.html">FM</a></li><li><a href="07-dmr.html">DMR</a></li><li><a href="08-m17.html">M17</a></li><li><a href="09-fusion-p25-nxdn.html">Fusion, P25 and NXDN</a></li><li><a href="10-scan.html" aria-current="page">Scan and dual watch</a></li><li><a href="10b-analyzer.html">Analyzer</a></li><li><a href="11-voice-prompts.html">Voice prompts</a></li><li><a href="12-messages-emergency.html">Messages and emergency</a></li><li><a href="13-hotspot.html">Hotspot mode</a></li><li><a href="14-aprs-gps-satellite.html">APRS, position and satellites</a></li><li><a href="15-settings.html">Settings</a></li><li><a href="16-programming.html">Programming and data</a></li><li><a href="17-battery-troubleshooting.html">Battery and troubleshooting</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><h1>Scan and dual watch</h1>
+<h2 id="the-scan-menu">The scan menu</h2>
+<p><strong>OK</strong>, <strong>6</strong> (Tools), <strong>1</strong> (Scan) opens the scan menu:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Key</th>
+<th>Scan</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>This zone (in the VFO: this band)</td>
+<td>The channels of the current zone, in order</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>All zones</td>
+<td>Every zone, one after the other, without repeating a channel that is in more than one zone</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>All channels</td>
+<td>Every channel by number, in groups of 80 (&quot;CH 1-80&quot;, &quot;CH 81-160&quot;...), even channels in no zone</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>A band (VFO)</td>
+<td>A ready-made band, swept by the VFO</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>Recent stops</td>
+<td>The last 12 stops, with time, channel and who talked (DMR); <strong>OK</strong> goes straight to the channel</td>
+</tr>
+</tbody>
+</table></div>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/en/scan_menu.png" width="300" height="240" loading="lazy" alt="scan menu"><figcaption>scan menu</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/scan_stops.png" width="300" height="240" loading="lazy" alt="scan stops"><figcaption>scan stops</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/scan_actions.png" width="300" height="240" loading="lazy" alt="scan actions"><figcaption>scan actions</figcaption></figure></div>
+<p>A side key set to <strong>Scan</strong> in <strong>Settings &gt; Keys</strong> starts and stops the scan in one press.</p>
+<h2 id="how-the-scan-moves">How the scan moves</h2>
+<ul>
+<li>On each channel it listens for about 150 ms. An FM channel stops the scan when the squelch opens (with the channel's tone, if any). A DMR, P25 or NXDN channel stops it when the radio would play a call. The time per channel is adjustable (Scan dwell).</li>
+<li>On a signal the scan holds, and moves on after the signal ends (5 s by default, see Scan settings).</li>
+<li>Turn on the digital monitor first (<strong>*</strong>, <strong>5</strong>) to stop on a call to <strong>any</strong> talkgroup.</li>
+<li>Empty positions and channels marked to skip are skipped.</li>
+<li>While a scan runs, <strong>OK</strong>, <strong>6</strong>, <strong>1</strong> stops it instead of opening the menu.</li>
+<li><strong>Back</strong> stops on the channel the scan is on. In All zones the radio stays in that channel's zone; in All channels it looks for the first real zone that holds the channel (or returns to where you started).</li>
+<li>A channel skipped during All zones stays skipped in the other zones too. Priority (revisiting the start channel) is off in the wide scans.</li>
+</ul>
+<h2 id="scan-settings">Scan settings</h2>
+<p>At the end of <strong>OK</strong>, <strong>7</strong>, <strong>Talk &amp; listen</strong>:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Options</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scan resume</td>
+<td>Time (moves on after the hold time), Carrier (moves on when the signal ends), Stop (stays)</td>
+<td>Carrier</td>
+</tr>
+<tr>
+<td>Scan hold</td>
+<td>3, 5, 10, 15, 30 s (Time mode only)</td>
+<td>5 s</td>
+</tr>
+<tr>
+<td>Scan after signal</td>
+<td>0.5, 1, 2, 3, 5 s</td>
+<td>5 s</td>
+</tr>
+<tr>
+<td>Scan priority</td>
+<td>on or off (revisits the start channel between the others)</td>
+<td>off</td>
+</tr>
+<tr>
+<td>Scan dwell</td>
+<td>150, 300 ms, 0.5, 1, 2 s (how long each channel is heard with no signal)</td>
+<td>150 ms</td>
+</tr>
+<tr>
+<td>Monitor: own CC</td>
+<td>on or off (the digital monitor hears only the channel's color code)</td>
+<td>off</td>
+</tr>
+<tr>
+<td>Monitor: own TS</td>
+<td>on or off (the digital monitor hears only the channel's timeslot)</td>
+<td>off</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="while-scanning">While scanning</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PTT</strong></td>
+<td>Stops on the channel that held the scan and talks there</td>
+</tr>
+<tr>
+<td><strong>#</strong></td>
+<td>Scan actions: <strong>1</strong> skip this channel for now, <strong>2</strong> stay here</td>
+</tr>
+<tr>
+<td><strong>Back</strong></td>
+<td>Stops the scan</td>
+</tr>
+<tr>
+<td>Changing channel or zone yourself</td>
+<td>Ends the scan where you put it</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="band-presets">Band presets</h2>
+<p><strong>Tools &gt; Bands</strong> (or scan menu, <strong>4</strong>) sweeps a ready-made band through the VFO:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Band</th>
+<th>Range</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Amateur 2 m</td>
+<td>144 to 148 MHz</td>
+<td>12.5 kHz</td>
+</tr>
+<tr>
+<td>Amateur 70 cm</td>
+<td>430 to 440 MHz</td>
+<td>12.5 kHz</td>
+</tr>
+<tr>
+<td>Hotspots 70 cm</td>
+<td>431 to 439 MHz</td>
+<td>12.5 kHz</td>
+</tr>
+<tr>
+<td>Satellite 2 m</td>
+<td>145.8 to 146 MHz</td>
+<td>5 kHz</td>
+</tr>
+<tr>
+<td>Satellite 70 cm</td>
+<td>435 to 438 MHz</td>
+<td>5 kHz</td>
+</tr>
+<tr>
+<td>Weather satellite</td>
+<td>137 to 138 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>Marine VHF</td>
+<td>156 to 162.025 MHz</td>
+<td>25 kHz</td>
+</tr>
+<tr>
+<td>VHF service</td>
+<td>148 to 156 and 162 to 174 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>Radiosondes</td>
+<td>400 to 406 MHz</td>
+<td>10 kHz</td>
+</tr>
+<tr>
+<td>UHF service</td>
+<td>406 to 430 and 440 to 480 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>ISM/LPD 433</td>
+<td>433 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>PMR446, FRS/GMRS</td>
+<td>446 / 462 to 467 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>All VHF, all UHF</td>
+<td>136 to 174 / 400 to 480 MHz</td>
+<td></td>
+</tr>
+<tr>
+<td>Service 380-400</td>
+<td>380 to 400 MHz (public safety and highway systems in Brazil sit at 392 to 397)</td>
+<td>12.5 kHz</td>
+</tr>
+<tr>
+<td>VHF 127-136</td>
+<td>127 to 136 MHz</td>
+<td>12.5 kHz</td>
+</tr>
+<tr>
+<td>VHF 190-282</td>
+<td>190 to 282 MHz</td>
+<td>12.5 kHz</td>
+</tr>
+<tr>
+<td>UHF 480-564</td>
+<td>480 to 564 MHz</td>
+<td>12.5 kHz</td>
+</tr>
+<tr>
+<td>VFO RX to TX</td>
+<td>the range you type in the VFO: the low end as RX, the high end as TX</td>
+<td>12.5 kHz</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ranges outside 136 to 174 and 400 to 480 MHz are receive only and need <strong>Settings &gt; Advanced &gt; RX past bands</strong> set to Yes. They work for codeplug channels too, such as the service channels OpenGD77 receives. The <strong>All channels</strong> scan skips channels flagged All Skip; the other scans skip those flagged Zone Skip. A channel's own squelch comes from the codeplug when it has one.</p>
+<p>Listen only where it is legal for you to do so, and transmit only where your license allows.</p>
+<h2 id="dual-watch">Dual watch</h2>
+<p>Dual watch listens on two channels, A and B (any channel of any zone, or the VFO), and you talk on one of them. Hold <strong>SK2</strong> to turn it on or off; a short press switches A and B. Starting a scan stops dual watch.</p>
+<div class="shots"><figure class="shot"><img src="../../assets/screens/en/home_dual.png" width="300" height="240" loading="lazy" alt="home dual"><figcaption>home dual</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/home_dual_rx_b.png" width="300" height="240" loading="lazy" alt="home dual rx b"><figcaption>home dual rx b</figcaption></figure><figure class="shot"><img src="../../assets/screens/en/dual_actions.png" width="300" height="240" loading="lazy" alt="dual actions"><figcaption>dual actions</figcaption></figure></div>
+<nav class="pn"><a class="prev" href="09-fusion-p25-nxdn.html">&larr; Fusion, P25 and NXDN</a><a class="next" href="10b-analyzer.html">Analyzer &rarr;</a></nav></article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#the-scan-menu">The scan menu</a></li><li class="l2"><a href="#how-the-scan-moves">How the scan moves</a></li><li class="l2"><a href="#scan-settings">Scan settings</a></li><li class="l2"><a href="#while-scanning">While scanning</a></li><li class="l2"><a href="#band-presets">Band presets</a></li><li class="l2"><a href="#dual-watch">Dual watch</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio is an unofficial, community-made custom edition of RadioFoundry. It is not endorsed by Baofeng, RadioFoundry or any manufacturer. Flashing firmware can void your warranty; you use it at your own risk. Transmit only where your amateur radio license (or other authorization) allows it.</p>
+    <p>QRV Radio by PU2TQF and contributors. Built on <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) by The RadioFoundry Authors. No cookies, no tracking, no external fonts.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../en/community.html">Community</a> · <a href="../../en/downloads.html">Downloads</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>

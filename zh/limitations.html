@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-prefix="../" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>局限与待办 | QRV Radio</title>
+<meta name="description" content="QRV Radio 在 DM-1701 上的已知局限，以及计划中的工作。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="局限与待办 | QRV Radio">
+<meta property="og:description" content="QRV Radio 在 DM-1701 上的已知局限，以及计划中的工作。">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/limitations.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/limitations.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/limitations.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/limitations.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/limitations.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/limitations.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../zh/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="菜单"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="菜单">
+      <a href="../zh/index.html">首页</a><a href="../zh/instalar.html">安装程序</a><a href="../zh/codeplug.html">码表</a><a href="../zh/manual/index.html">手册</a><a href="../zh/screens.html">画面</a><a href="../zh/simulator.html">模拟器</a><a href="../zh/shortcuts.html">快捷键</a>
+      <details class="dd"><summary>更多</summary><div class="ddm"><a href="../zh/install.html">手动安装</a><a href="../zh/architecture.html">架构</a><a href="../zh/compare.html">对比</a><a href="../zh/limitations.html" aria-current="page">局限</a><a href="../zh/downloads.html">下载</a><a href="../zh/videos.html">视频</a><a href="../zh/community.html">社区</a><a href="../zh/reference/index.html">完整参考（上游）</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="搜索" title="搜索 (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="语言">中文</summary><div class="ddm"><a href="../en/limitations.html" hreflang="en" lang="en">English</a><a href="../pt/limitations.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/limitations.html" hreflang="es" lang="es">Español</a><a href="../fr/limitations.html" hreflang="fr" lang="fr">Français</a><a href="../it/limitations.html" hreflang="it" lang="it">Italiano</a><a href="../zh/limitations.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="浅色或深色主题" title="浅色或深色主题"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="搜索">
+    <input type="search" placeholder="搜索手册，例如 M17、扫描、热点" aria-label="搜索" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">回车打开，方向键移动，Esc 关闭。在任何位置按 / 即可搜索。</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>局限与待办</h1>
+<p>QRV Radio 如实说明哪些功能还不能用。如果其中某项对你很重要，请<a href="community.html">提交 issue</a> 或发送补丁。</p>
+<h2 id="已知局限">已知局限</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>方面</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>经热点使用 P25 和 NXDN</td>
+<td>电台能发射 P25 和 NXDN（计数器会增加），但 MMDVM_HS 热点找不到同步。上游也有同样的报告：<a href="https://github.com/RadioFoundry/RadioFoundry/issues/1787">RadioFoundry issue #1787</a>。Fusion 通过同一个热点可以双向工作</td>
+</tr>
+<tr>
+<td>卫星</td>
+<td>DM-1701 出厂不带 GPS。没有模块时，预测过境需要手动设置时间（或从电脑同步），并在 设置 &gt; 位置 中设置固定位置。焊上 GPS 模块后（实验性，见 <a href="manual/14-aprs-gps-satellite.html">APRS、位置与卫星</a>），位置和时间都来自模块</td>
+</tr>
+<tr>
+<td>电池</td>
+<td>M17 语音需要 Codec2 以 144 MHz 实时运行。自 v26.12.14 起时钟可变：仅在 M17 语音时为 144 MHz，其余时间为 72 MHz。不用 M17 的用户仍可选择 eco 镜像</td>
+</tr>
+<tr>
+<td>频段</td>
+<td>AT1846S 射频芯片在 136 到 174 和 400 到 480 MHz 发射，只支持 FM 和 4FSK。打开 <strong>频段外接收</strong> 后还能接收 127 到 178、190 到 282 和 380 到 564 MHz，与 OpenGD77 相同，边缘灵敏度较低。没有航空波段 AM、没有短波、没有 CW、没有 FM 广播：硬件做不到</td>
+</tr>
+<tr>
+<td>按地区的发射锁</td>
+<td>QRV Radio（包括 Radioamador 版）<strong>没有业余频段发射锁，也没有地区选择</strong>：和 RadioFoundry 一样，它在芯片的整个范围（136 到 174 和 400 到 480 MHz）内发射。按地区的发射锁（巴西 144-148 和 430-440，ITU 1 区 144-146 和 430-440，2 区 144-148 和 420-450，3 区 144-148 和 430-440 MHz）在 UV-5R Mini 和 UV-32 的 Hacked Edition 里，这里没有。在 DM-1701 上由您自己把关：只在执照允许的频段建立信道，只在执照范围内操作。</td>
+</tr>
+<tr>
+<td>Fusion</td>
+<td>只支持 Fusion DN（窄带）。不支持 Fusion VW（宽带，全速率）。这台电台无法支持 D-Star（没有用于 GMSK 的平坦音频通路） Fusion 只在 Fusion 镜像中：M17 和 Fusion 无法同时放进 768 KB 闪存。</td>
+</tr>
+<tr>
+<td>闪存空间</td>
+<td>带 M17 时应用区约已用满 96%。在自定义版本中加入新功能可能需要关闭其他功能</td>
+</tr>
+<tr>
+<td>语音提示</td>
+<td>目前语音包为葡萄牙语。不在语音包中的名称逐词朗读，长数字逐位朗读。发射时以及扫描切换信道时没有语音提示</td>
+</tr>
+<tr>
+<td>编解码器</td>
+<td>DMR 语音需要来自你自己原厂固件文件的 AMBE+2 编解码器；它从不随本项目分发。没有它时，DMR 会显示呼叫并提示“无编解码器：语音关闭”</td>
+</tr>
+<tr>
+<td>网页安装器</td>
+<td><a href="instalar.html">浏览器安装程序</a> 可以写入 QRV Radio 镜像和语音提示；尚未在真实电台上测试</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="尚未实现继承自-radiofoundry">尚未实现（继承自 RadioFoundry）</h2>
+<ul>
+<li>存储 DTMF 码和 DTMF（双音多频）解码。在 FM 发射时发送 DTMF 可以使用。</li>
+<li>扫描操作中的“始终跳过”（请在电台频率中使用扫描列表，或用 <strong>#</strong>、<strong>1</strong> 暂时跳过）。</li>
+<li>主屏幕上用数字键快速拨号。</li>
+<li>DMR 来电操作“位置”和“播报状态”。</li>
+<li>在电台上编辑少数几种联系人类型（请使用 Codeplug Editor 或 qdmr）。</li>
+</ul>
+<h2 id="待办">待办</h2>
+<ul>
+<li>网站上的写频编辑器（目前请使用 qdmr 或 RadioFoundry 的 Codeplug Editor）。</li>
+<li>英语、西班牙语、法语、意大利语和中文语音包。</li>
+<li>修复 P25 和 NXDN 与 MMDVM 热点的同步问题（与上游一起）。</li>
+<li>把 Fusion 和 M17 分支合并到每个镜像中。</li>
+<li>M17 空闲时降低 CPU 时钟，找回待机时间。</li>
+<li>为每款 RadioFoundry 电台发布版本，而不仅是 DM-1701。</li>
+<li>为手册的每一章制作视频。</li>
+</ul>
+</article>
+</main>
+<nav class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="l2"><a href="#已知局限">已知局限</a></li><li class="l2"><a href="#尚未实现继承自-radiofoundry">尚未实现（继承自 RadioFoundry）</a></li><li class="l2"><a href="#待办">待办</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio 是 RadioFoundry 的非官方社区定制版。它未获得宝锋、RadioFoundry 或任何厂家的认可。刷写固件可能使保修失效，使用风险自负。只在你的业余无线电执照（或其他授权）允许的范围内发射。</p>
+    <p>QRV Radio 由 PU2TQF 及贡献者制作。基于 The RadioFoundry Authors 的 <a href="https://radiofoundry.org">RadioFoundry</a>（MIT）。无 Cookie，无跟踪，无外部字体。</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../zh/community.html">社区</a> · <a href="../zh/downloads.html">下载</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

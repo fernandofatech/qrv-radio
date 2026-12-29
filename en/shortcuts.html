@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-prefix="../" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortcuts and tips | QRV Radio</title>
+<meta name="description" content="QRV Radio keys, long presses and the full menu tree on the Baofeng DM-1701.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Shortcuts and tips | QRV Radio">
+<meta property="og:description" content="QRV Radio keys, long presses and the full menu tree on the Baofeng DM-1701.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/shortcuts.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/shortcuts.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/shortcuts.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/shortcuts.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/shortcuts.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/shortcuts.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../en/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../en/index.html">Home</a><a href="../en/instalar.html">Installer</a><a href="../en/codeplug.html">Codeplug</a><a href="../en/manual/index.html">Manual</a><a href="../en/screens.html">Screens</a><a href="../en/simulator.html">Simulator</a><a href="../en/shortcuts.html" aria-current="page">Shortcuts</a>
+      <details class="dd"><summary>More</summary><div class="ddm"><a href="../en/install.html">Manual install</a><a href="../en/architecture.html">Architecture</a><a href="../en/compare.html">Comparison</a><a href="../en/limitations.html">Limitations</a><a href="../en/downloads.html">Downloads</a><a href="../en/videos.html">Videos</a><a href="../en/community.html">Community</a><a href="../en/reference/index.html">Full reference (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Search" title="Search (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Language">English</summary><div class="ddm"><a href="../en/shortcuts.html" hreflang="en" lang="en" aria-current="true">English</a><a href="../pt/shortcuts.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/shortcuts.html" hreflang="es" lang="es">Español</a><a href="../fr/shortcuts.html" hreflang="fr" lang="fr">Français</a><a href="../it/shortcuts.html" hreflang="it" lang="it">Italiano</a><a href="../zh/shortcuts.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Light or dark theme" title="Light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Search">
+    <input type="search" placeholder="Search the manual, e.g. M17, scan, hotspot" aria-label="Search" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter opens, arrows move, Esc closes. Press / anywhere to search.</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>Shortcuts and tips</h1>
+<h2 id="the-dm-1701-keys">The DM-1701 keys</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Key</th>
+<th>Press</th>
+<th>Hold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OK</strong> (green, Menu)</td>
+<td>Home: open the menu. Lists: open or choose</td>
+<td>Save or make permanent (for example &quot;Saved to channel&quot;)</td>
+</tr>
+<tr>
+<td><strong>Back</strong> (red)</td>
+<td>Back one level. Home: undo one temporary change</td>
+<td>Return to Home from anywhere</td>
+</tr>
+<tr>
+<td><strong>Up / Down</strong></td>
+<td>Next or previous channel (VFO: one frequency step). In lists: move</td>
+<td>Repeats</td>
+</tr>
+<tr>
+<td><strong>*</strong></td>
+<td>Quick settings for what you are doing</td>
+<td>Lock or unlock the keys</td>
+</tr>
+<tr>
+<td><strong>#</strong></td>
+<td>Actions for the focused item. Home: actions for the last caller. During a scan: scan actions</td>
+<td>Talk target picker (DMR)</td>
+</tr>
+<tr>
+<td><strong>0 to 9</strong></td>
+<td>Home: Find (channel number, frequency, name, ID). Lists: pick row or filter by letters</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>P1 / P2</strong></td>
+<td>Previous zone / next zone</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>SK1</strong> (above PTT)</td>
+<td>Monitor: FM opens the squelch while held; DMR digital monitor (every talkgroup) on or off</td>
+<td>With PTT at power on: bootloader</td>
+</tr>
+<tr>
+<td><strong>SK2</strong> (below PTT)</td>
+<td>Switch A / B in dual watch</td>
+<td>Dual watch on or off</td>
+</tr>
+<tr>
+<td><strong>SK3</strong> (lowest)</td>
+<td>Next power level (100 mW, 500 mW, 1 W, 2.5 W, 5 W)</td>
+<td>1.5 s: emergency</td>
+</tr>
+<tr>
+<td><strong>PTT</strong></td>
+<td>Talk. During a scan: stop and talk where the scan held</td>
+<td></td>
+</tr>
+<tr>
+<td>Channel knob</td>
+<td>Next or previous channel; in lists, the next row</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ten-shortcuts-worth-learning">Ten shortcuts worth learning</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>I want to</th>
+<th>I press</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open Tools</td>
+<td><strong>OK</strong>, <strong>6</strong></td>
+</tr>
+<tr>
+<td>Scan this zone</td>
+<td><strong>OK</strong>, <strong>6</strong>, <strong>1</strong>, <strong>1</strong> (Scan menu, This zone). Stop with <strong>Back</strong></td>
+</tr>
+<tr>
+<td>Scan every zone or every channel</td>
+<td><strong>OK</strong>, <strong>6</strong>, <strong>1</strong>, then <strong>2</strong> (All zones) or <strong>3</strong> (All channels)</td>
+</tr>
+<tr>
+<td>Scan a ready-made band</td>
+<td><strong>OK</strong>, <strong>6</strong>, <strong>1</strong>, <strong>4</strong> (A band, VFO), or Tools &gt; Bands</td>
+</tr>
+<tr>
+<td>See where the scan stopped recently</td>
+<td><strong>OK</strong>, <strong>6</strong>, <strong>1</strong>, <strong>5</strong> (Recent stops)</td>
+</tr>
+<tr>
+<td>Stay on the channel the scan found</td>
+<td><strong>#</strong>, <strong>2</strong> (Stay here), or just press <strong>PTT</strong></td>
+</tr>
+<tr>
+<td>Skip an annoying channel during a scan</td>
+<td><strong>#</strong>, <strong>1</strong></td>
+</tr>
+<tr>
+<td>Hear every talkgroup on a DMR channel</td>
+<td>Hold <strong>SK1</strong>, or <strong>*</strong>, <strong>5</strong> to keep it on</td>
+</tr>
+<tr>
+<td>Reply to the last caller</td>
+<td><strong>PTT</strong> while the caller card is up, or <strong>#</strong> on Home</td>
+</tr>
+<tr>
+<td>Turn voice prompts on or off</td>
+<td><strong>OK</strong>, <strong>7</strong>, <strong>1</strong> (Sound), Voice prompts</td>
+</tr>
+<tr>
+<td>Find a repeater's CTCSS or DCS tone</td>
+<td><strong>OK</strong>, <strong>6</strong>, <strong>Up</strong> (Analyzer), <strong>2</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tips">Tips</h2>
+<ul>
+<li>A dot before a value on Home means it was changed for now and is not saved in the channel. Hold <strong>OK</strong> to keep it.</li>
+<li>The yellow number next to each menu row is the key that opens it directly.</li>
+<li>Typing digits on Home finds a channel, a frequency (&quot;438250&quot; tunes the VFO to 438.250), a contact or a setting by name.</li>
+<li>Hold <strong>Back</strong> to get home from any depth.</li>
+<li>In long lists, the number keys filter by letters like a phone keypad (2 = ABC, 3 = DEF...).</li>
+</ul>
+<h2 id="menu-map">Menu map</h2>
+<pre><code>Home
+|-- *  Quick settings
+|      DMR channel: 1 Power  2 Slot  3 Color code  4 Copy to VFO  5 Digital monitor
+|                   6 Privacy  7 Dual watch  8 Talk to  9 Brightness
+|      FM: squelch and tones; M17 VFO: 2 CAN  3 CAN squelch  4 Mode  8 Talk to
+|-- #  Actions for the last caller (reply, private call, call alert, radio check, save as contact)
+|-- hold #  Talk target picker
+|-- 0-9  Find
+'-- OK  Menu
+    |-- 1 Contacts        talkgroups and private contacts, search by name or number
+    |-- 2 Messages        DMR and M17 text messages
+    |-- 3 Recent          last calls heard, reply from here
+    |-- 4 Zones           pick a zone, or the VFO; edit, share, add, delete zones
+    |-- 5 Channels        channels of the zone; edit a channel (mode, frequencies, power, tones, contact)
+    |-- 6 Tools
+    |   |-- 1 Scan        1 This zone  2 All zones  3 All channels  4 A band (VFO)  5 Recent stops
+    |   |-- 2 Position    GPS or fixed position, grid locator
+    |   |-- 3 Hotspot     MMDVM modem mode over USB
+    |   |-- 4 USB network serial or network adapter
+    |   |-- 5 Single-freq repeater
+    |   |-- 6 Roaming
+    |   |-- 7 Diagnostics
+    |   |-- Satellite, APRS, Zones/Chs received, Bands
+    |   '-- Analyzer      1 Signal (S meter, fox hunt beep)  2 Tone search  3 Spectrum
+    '-- 7 Settings
+        |-- 1 Sound       key tones, tone volume, call end, voice prompts, message tone
+        |-- 2 Display     brightness, backlight, theme, highlight color, language
+        |-- 3 Talk &amp; listen  mic gain, TX timeout, digital monitor, noise reduction,
+        |                    scan resume/hold/priority, busy lock, roger beep, VOX sensitivity
+        |-- 4 Privacy     basic privacy key type and key
+        |-- 5 Location    position source, fixed position, position in DMR calls
+        |-- 6 Connections hotspot allowed, ARS, IP gateway
+        |-- 7 Power saving  auto power off, low battery level
+        |-- 8 Keys        side key functions, long press time, Up/Down on Home
+        |-- 9 Key lock    auto lock, PTT when locked
+        |-- 0 My radio    DMR ID, radio name, M17 callsign
+        '-- Advanced      restore defaults, crash log, about
+</code></pre>
+<p>The exact rows can vary with the build and the radio. Rows that are not available are dimmed; <strong>OK</strong> on them says why.</p>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#the-dm-1701-keys">The DM-1701 keys</a></li><li class="l2"><a href="#ten-shortcuts-worth-learning">Ten shortcuts worth learning</a></li><li class="l2"><a href="#tips">Tips</a></li><li class="l2"><a href="#menu-map">Menu map</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio is an unofficial, community-made custom edition of RadioFoundry. It is not endorsed by Baofeng, RadioFoundry or any manufacturer. Flashing firmware can void your warranty; you use it at your own risk. Transmit only where your amateur radio license (or other authorization) allows it.</p>
+    <p>QRV Radio by PU2TQF and contributors. Built on <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) by The RadioFoundry Authors. No cookies, no tracking, no external fonts.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../en/community.html">Community</a> · <a href="../en/downloads.html">Downloads</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

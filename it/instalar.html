@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="it" data-prefix="../" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installare dal browser | QRV Radio</title>
+<meta name="description" content="Guida completa all&#x27;installatore di QRV Radio per il Baofeng DM-1701 con Chrome, Edge o Opera, schermata per schermata, con backup, messaggi vocali, ripristino e ritorno al firmware originale.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Installare dal browser | QRV Radio">
+<meta property="og:description" content="Guida completa all&#x27;installatore di QRV Radio per il Baofeng DM-1701 con Chrome, Edge o Opera, schermata per schermata, con backup, messaggi vocali, ripristino e ritorno al firmware originale.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/instalar.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/instalar.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/instalar.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/instalar.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/instalar.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/instalar.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../it/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../it/index.html">Home</a><a href="../it/instalar.html" aria-current="page">Installatore</a><a href="../it/codeplug.html">Codeplug</a><a href="../it/manual/index.html">Manuale</a><a href="../it/screens.html">Schermate</a><a href="../it/simulator.html">Simulatore</a><a href="../it/shortcuts.html">Scorciatoie</a>
+      <details class="dd"><summary>Altro</summary><div class="ddm"><a href="../it/install.html">Installazione manuale</a><a href="../it/architecture.html">Architettura</a><a href="../it/compare.html">Confronto</a><a href="../it/limitations.html">Limiti</a><a href="../it/downloads.html">Download</a><a href="../it/videos.html">Video</a><a href="../it/community.html">Comunità</a><a href="../it/reference/index.html">Riferimento completo (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Cerca" title="Cerca (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Lingua">Italiano</summary><div class="ddm"><a href="../en/instalar.html" hreflang="en" lang="en">English</a><a href="../pt/instalar.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/instalar.html" hreflang="es" lang="es">Español</a><a href="../fr/instalar.html" hreflang="fr" lang="fr">Français</a><a href="../it/instalar.html" hreflang="it" lang="it" aria-current="true">Italiano</a><a href="../zh/instalar.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Cerca">
+    <input type="search" placeholder="Cerca nel manuale, es. M17, scansione, hotspot" aria-label="Cerca" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Invio apre, le frecce spostano, Esc chiude. Premi / ovunque per cercare.</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>Installare dal browser</h1>
+<p>Scrivi QRV Radio sul tuo <strong>Baofeng DM-1701</strong> (o Retevis RT84) senza installare alcun programma. L'installatore è quello di RadioFoundry, adattato a QRV: ti guida passo passo, fa il backup completo della radio e permette di rimettere tutto com'era.</p>
+<p><a class="btn primary" href="/instalador/it/flash/index.html">Apri l'installatore</a> <a class="btn accent" href="/instalador/it/flash/index.html#sim=dm1701-stock">Esercitarsi senza radio</a></p>
+<p>Questa guida mostra ogni schermata dell'installatore nell'ordine in cui compare. Leggila una volta prima di iniziare e tienila aperta accanto durante l'installazione.</p>
+<h2 id="prima-di-iniziare">Prima di iniziare</h2>
+<h3 id="cosa-serve">Cosa serve</h3>
+<ol>
+<li><strong>Un computer con Chrome, Edge o Opera</strong> (Windows, Mac, Linux o ChromeOS). Safari e Firefox non riescono a parlare con la radio via USB.</li>
+<li><strong>Il cavo di programmazione USB della radio</strong>, meglio quello originale, collegato <strong>direttamente</strong> al computer (senza hub, senza prolunghe, senza dock). I cavi con chip CH340 danno spesso problemi; preferisci cavi FTDI, CP210x o PL2303.</li>
+<li><strong>La batteria carica.</strong> La radio non deve spegnersi durante la scrittura.</li>
+<li>Per la prima installazione, <strong>il file del firmware originale Baofeng</strong>, per esempio <code>DM-1701(CSV)-V02.06.bin</code>. L'installatore ne ricava la chiave della modalità aggiornamento e il <strong>codec vocale DMR</strong>, che appartiene al produttore e non è incluso in QRV. Vanno bene 27 file, delle versioni 02.01, 02.02, 02.03, 02.06, 06.09, 06.24, 16.24, 16.45, 26.45 e 26.57. L'installatore stesso indica dove scaricarli.</li>
+<li><strong>Una quindicina di minuti con calma</strong>, con il computer collegato alla corrente perché non vada in sospensione.</li>
+</ol>
+<h3 id="windows-solo-la-prima-volta-zadig">Windows: solo la prima volta (Zadig)</h3>
+<p>Su Windows il browser vede la radio in modalità aggiornamento solo dopo aver installato il driver WinUSB. Su Mac, Linux e ChromeOS salta questa parte.</p>
+<ol>
+<li>Scarica Zadig da <a href="https://zadig.akeo.ie">zadig.akeo.ie</a> e aprilo.</li>
+<li>Metti la radio in modalità aggiornamento: a radio spenta e cavo collegato, tieni premuti il <strong>PTT</strong> e il tasto laterale superiore (<strong>SK1</strong>) e accendi la radio con la manopola del volume. Lo schermo resta spento. Rilascia i tasti.</li>
+<li>In Zadig apri il menu <strong>Options</strong> e spunta <strong>List All Devices</strong>.</li>
+<li>Nell'elenco scegli <strong>Digital Radio in USB mode</strong> (il codice USB compare come <code>0483 DF11</code>).</li>
+<li>A destra della freccia scegli <strong>WinUSB</strong> e fai clic su <strong>Install Driver</strong> (o <strong>Replace Driver</strong>). Attendi la fine, chiudi Zadig e ricarica l'installatore.</li>
+</ol>
+<h3 id="prima-esercitati-senza-radio">Prima esercitati, senza radio</h3>
+<p>La modalità esercitazione fa tutto il percorso con una radio simulata, senza cavo e senza rischi. Le schermate di questa guida vengono da lì.</p>
+<ul>
+<li><a href="/instalador/it/flash/index.html#sim=dm1701-stock">Esercitarsi con una radio di fabbrica</a></li>
+<li><a href="/instalador/it/flash/index.html#sim=dm1701">Esercitarsi con una radio che ha già QRV</a></li>
+</ul>
+<h2 id="installazione-su-una-radio-di-fabbrica-schermata-per-schermata">Installazione su una radio di fabbrica, schermata per schermata</h2>
+<h3 id="1-scegli-loperazione">1. Scegli l'operazione</h3>
+<p>All'apertura dell'installatore compare un breve avviso: leggilo e fai clic su <strong>Ho capito</strong>. Poi scegli <strong>Installa</strong>.</p>
+<img src="/assets/screens/instalador/it/01-tarefas.webp" alt="Schermata iniziale dell'installatore con le operazioni Installa, Backup, Messaggi vocali, Ripristina, Radio bloccata in modalità aggiornamento e Risoluzione dei problemi" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Operazione</th>
+<th>A cosa serve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Installa</strong></td>
+<td>Scrive QRV Radio, o cambia l'edizione di una radio che ha già QRV. Fa il backup lungo il percorso.</td>
+</tr>
+<tr>
+<td><strong>Backup</strong></td>
+<td>Salva soltanto la radio in un file, senza scriverci nulla.</td>
+</tr>
+<tr>
+<td><strong>Messaggi vocali</strong></td>
+<td>Scrive i messaggi vocali in portoghese o inglese su una radio che ha già QRV.</td>
+</tr>
+<tr>
+<td><strong>Ripristina</strong></td>
+<td>Rimette un backup, o torna al firmware originale Baofeng.</td>
+</tr>
+<tr>
+<td><strong>Radio bloccata in modalità aggiornamento</strong></td>
+<td>Riavvia una radio rimasta con lo schermo spento, senza scrivere nulla.</td>
+</tr>
+<tr>
+<td><strong>Risoluzione dei problemi</strong></td>
+<td>Guida per sistemare un'installazione interrotta a metà o una radio che non funziona bene.</td>
+</tr>
+</tbody>
+</table></div>
+<p>La barra in alto mostra le sei fasi dell'installazione: <strong>Radio, Build, Firmware attuale, Codec, Installa e Verifica</strong>. La fase attuale è in arancione e quelle completate ricevono una spunta verde. In ogni schermata ci sono <strong>Indietro</strong>, <strong>Ricomincia</strong> e <strong>Segnala un problema</strong>.</p>
+<h3 id="2-radio">2. Radio</h3>
+<p>Fai clic su <strong>Baofeng DM-1701</strong>. Il Retevis RT84 è la stessa radio.</p>
+<img src="/assets/screens/instalador/it/02-radio.webp" alt="Scelta della radio: Baofeng DM-1701, Retevis RT84, compatibile" loading="lazy">
+<p>Se la radio ha già QRV, accendila normalmente con il cavo collegato al computer e fai clic su <strong>Rileva radio</strong>: l'installatore legge da solo il modello e la versione.</p>
+<h3 id="3-build-scegli-ledizione">3. Build: scegli l'edizione</h3>
+<p>Ogni scheda è un'immagine pronta dell'edizione ufficiale. Le edizioni sono quattro, ognuna con o senza GPS. Scegli <strong>con GPS</strong> solo se la tua radio ha il modulo GPS. Fai clic sulla scheda e poi su <strong>Avanti</strong>.</p>
+<img src="/assets/screens/instalador/it/03-versao.webp" alt="Le otto schede delle edizioni: M17, Fusion, Eco e Radioamatore, ognuna con e senza GPS" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Edizione</th>
+<th>Cosa contiene</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M17</strong></td>
+<td>DMR, M17 con voce, P25 e NXDN, con le funzioni commerciali</td>
+</tr>
+<tr>
+<td><strong>Fusion</strong></td>
+<td>DMR, Fusion (YSF) con stanze, P25 e NXDN, con le funzioni commerciali</td>
+</tr>
+<tr>
+<td><strong>Eco</strong></td>
+<td>DMR, P25 e NXDN; la batteria dura di più</td>
+</tr>
+<tr>
+<td><strong>Radioamatore</strong></td>
+<td>DMR, M17 con voce e Fusion insieme, senza le funzioni commerciali</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nel dubbio, scegli <strong>Radioamatore</strong>. Potrai cambiare edizione in seguito tutte le volte che vuoi, senza perdere i canali.</p>
+<h3 id="4-firmware-attuale">4. Firmware attuale</h3>
+<p>Indica cosa ha oggi la radio. Su una radio nuova, appena uscita dalla scatola, è <strong>Firmware originale</strong>.</p>
+<img src="/assets/screens/instalador/it/04-firmware-atual.webp" alt="Firmware attuale: QRV Radio, Firmware originale, Un altro firmware open, Altro / Non so" loading="lazy">
+<ul>
+<li><strong>QRV Radio:</strong> la radio ha già QRV. L'installatore legge la versione e chiede il backup prima di scrivere (vedi <a href="#radio-che-ha-gi%C3%A0-qrv">Radio che ha già QRV</a>).</li>
+<li><strong>Firmware originale:</strong> il firmware di fabbrica di Baofeng.</li>
+<li><strong>Un altro firmware open:</strong> OpenGD77, RadioFoundry o un altro progetto. Il file originale viene chiesto solo se serve.</li>
+<li><strong>Altro / Non so:</strong> qualsiasi altro caso. Il file originale viene chiesto quando serve.</li>
+</ul>
+<h3 id="5-codec-vocale">5. Codec vocale</h3>
+<p>La voce DMR ha bisogno del codec del produttore, che non fa parte di QRV. Viene ricavato dal tuo file del firmware originale. Scegli il <code>.bin</code> di Baofeng nel campo del file. L'installatore controlla che sia uno dei 27 file conosciuti e mostra la versione.</p>
+<img src="/assets/screens/instalador/it/05-codec.webp" alt="Codec vocale: scelta del file del firmware originale ed elenco delle versioni compatibili" loading="lazy">
+<p>Senza il file si può installare lo stesso, ma la radio resta <strong>solo con FM</strong>: le chiamate DMR restano mute finché non reinstalli con il file. L'installatore ti avvisa prima.</p>
+<h3 id="6-entrare-in-modalità-aggiornamento">6. Entrare in modalità aggiornamento</h3>
+<p>La schermata mostra la radio con i tasti evidenziati e i passi:</p>
+<ol>
+<li>Spegni la radio e collega il cavo di programmazione.</li>
+<li>Tieni premuti il <strong>PTT</strong> e l'<strong>SK1</strong> (il tasto laterale subito sopra il PTT).</li>
+<li>Accendi la radio con la manopola del volume senza rilasciare i due tasti. <strong>Lo schermo resta spento</strong>, è normale.</li>
+<li>Rilascia i tasti.</li>
+<li>Fai clic su <strong>Connetti</strong> e scegli la radio nella finestra del browser.</li>
+</ol>
+<img src="/assets/screens/instalador/it/06-modo-gravacao.webp" alt="Istruzioni della modalità aggiornamento con il disegno della radio e i tasti PTT e SK1 evidenziati" loading="lazy">
+<p>Quando compare <strong>Radio trovata in modalità aggiornamento</strong>, fai clic su <strong>Installa</strong>.</p>
+<h3 id="7-scrittura">7. Scrittura</h3>
+<p>Una barra mostra l'avanzamento e, sotto, il registro di ciò che viene cancellato e scritto. Ci vuole meno di un minuto.</p>
+<img src="/assets/screens/instalador/it/07-gravando.webp" alt="Scrittura in corso: barra al 58 per cento e registro dei settori scritti" loading="lazy">
+<p><strong>Durante la scrittura non spegnere la radio, non staccare il cavo, non chiudere la pagina e non lasciare che il computer vada in sospensione.</strong> Se si ferma a metà, riprova e basta: la modalità aggiornamento della radio non viene mai cancellata, quindi si può sempre sistemare.</p>
+<p>Alla fine l'installatore verifica ciò che ha scritto e riavvia la radio.</p>
+<h3 id="8-verificare-linstallazione">8. Verificare l'installazione</h3>
+<p>Aspetta che la radio si riavvii con lo schermo acceso (parte da sola con QRV) e fai clic su <strong>Verifica l'installazione</strong>.</p>
+<img src="/assets/screens/instalador/it/08-reiniciar.webp" alt="Verifica l'installazione: aspetta che la radio si riavvii con lo schermo acceso" loading="lazy">
+<p>L'installatore legge la versione scritta e conferma: <strong>QRV Radio è in esecuzione e la voce DMR è disponibile.</strong></p>
+<h3 id="9-backup-della-radio">9. Backup della radio</h3>
+<p>Subito dopo la verifica arriva il backup. Su una radio di fabbrica viene <strong>dopo</strong> la scrittura di proposito: l'installazione non tocca i canali né la calibrazione, e il backup conserva i canali e la calibrazione originali prima che l'installatore ci metta mano. Questa fase non si può saltare.</p>
+<img src="/assets/screens/instalador/it/09-backup.webp" alt="Backup della radio con le opzioni Tutto, Firmware e calibrazione, Codeplug e calibrazione, Solo calibrazione" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Opzione</th>
+<th>Cosa conserva</th>
+<th>Dimensione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tutto</strong> (consigliato)</td>
+<td>Firmware, codec, calibrazione, codeplug e il resto del chip di memoria, comprese le risorse del firmware originale</td>
+<td>circa 5 MB</td>
+</tr>
+<tr>
+<td><strong>Firmware e calibrazione</strong></td>
+<td>La memoria di programma (firmware e codec) e la calibrazione di fabbrica</td>
+<td>circa 1 MB</td>
+</tr>
+<tr>
+<td><strong>Codeplug e calibrazione</strong></td>
+<td>Canali, contatti, zone e impostazioni, più la calibrazione di fabbrica</td>
+<td>circa 1 MB</td>
+</tr>
+<tr>
+<td><strong>Solo calibrazione</strong></td>
+<td>I dati di regolazione fine della radio, nient'altro</td>
+<td>1 KB</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lascia <strong>Tutto</strong> e fai clic su <strong>Fai il backup ora</strong>. Ci vuole meno di un minuto.</p>
+<h3 id="10-backup-salvato-e-canali">10. Backup salvato e canali</h3>
+<p>Il browser scarica un file con un nome simile a <code>DM1701_Backup_2026-12-13.zip</code>. Dopo il backup, l'installatore prepara l'area delle impostazioni, converte i canali, le zone e i contatti originali per QRV e li scrive nella radio, verificando poi tutto.</p>
+<img src="/assets/screens/instalador/it/10-backup-pronto.webp" alt="Backup salvato come DM1701_Backup_2026-12-13.zip e area delle impostazioni preparata" loading="lazy">
+<p><strong>Conserva quel file.</strong> Qualche consiglio:</p>
+<ul>
+<li>Rinominalo con il numero di serie della radio, per esempio <code>DM1701_5398368351311_Backup_2026-12-13.zip</code>. La <strong>calibrazione è unica per ogni radio</strong>: non ripristinare mai il backup di una radio su un'altra.</li>
+<li>Fanne una copia fuori dal computer (chiavetta USB, cloud o e-mail a te stesso).</li>
+<li>Non aprire né modificare lo <code>.zip</code>: l'installatore ne controlla il contenuto prima di ripristinare.</li>
+</ul>
+<p>Fai clic su <strong>Fine</strong>. Fatto: la radio ha QRV.</p>
+<h2 id="radio-che-ha-già-qrv">Radio che ha già QRV</h2>
+<p>Per cambiare edizione (per esempio da M17 a Radioamatore) o mettere una versione nuova, scegli <strong>Installa</strong>, la radio e l'edizione, e in <strong>Firmware attuale</strong> scegli <strong>QRV Radio</strong>. L'installatore legge la radio e chiede il backup <strong>prima</strong> di scrivere.</p>
+<img src="/assets/screens/instalador/it/12-qrv-detectado.webp" alt="Radio con QRV rilevata e richiesta di backup prima dell'installazione" loading="lazy">
+<p>In questo caso il file Baofeng non serve: il codec è già nella radio e l'installatore si limita a controllarlo. Canali, contatti e impostazioni restano come sono.</p>
+<h2 id="messaggi-vocali">Messaggi vocali</h2>
+<p>La radio pronuncia il canale, la frequenza e il menu quando premi i tasti. I messaggi vocali stanno nella memoria esterna e si scrivono a parte, dopo il firmware.</p>
+<img src="/assets/screens/instalador/it/14-falas.webp" alt="Scrivere i messaggi vocali: scelta tra Português e English" loading="lazy">
+<ol>
+<li>Nella schermata iniziale scegli <strong>Messaggi vocali</strong> e il <strong>DM-1701</strong>.</li>
+<li>Scegli <strong>Português</strong> o <strong>English</strong>.</li>
+<li>Con la radio <strong>accesa normalmente</strong> (con QRV e lo schermo acceso) e il cavo nel computer, fai clic su <strong>Scrivi i messaggi vocali</strong>.</li>
+</ol>
+<p>Viene riscritta solo l'area dei messaggi vocali; canali e contatti restano come sono. Alla fine la radio si riavvia e parla già nella lingua scelta. Dettagli nel manuale: <a href="manual/11-voice-prompts.html">Messaggi vocali</a>.</p>
+<h2 id="ripristinare-e-tornare-alloriginale">Ripristinare e tornare all'originale</h2>
+<p>Nella schermata iniziale scegli <strong>Ripristina</strong> e seleziona il tuo file di backup <code>.zip</code>.</p>
+<img src="/assets/screens/instalador/it/13-restaurar.webp" alt="Ripristina: scelta del file di backup .zip" loading="lazy">
+<p>L'installatore mostra cosa c'è nel file (radio, data, identificazione della radio, firmware al momento del backup e contenuto) e offre tre strade:</p>
+<img src="/assets/screens/instalador/it/13b-restaurar-opcoes.webp" alt="Opzioni di ripristino: Ripristino completo, Solo canali e impostazioni, Firmware originale" loading="lazy">
+<ul>
+<li><strong>Ripristino completo:</strong> il firmware e il codec com'erano nel backup, e poi i canali e le impostazioni.</li>
+<li><strong>Solo canali e impostazioni:</strong> i canali, i contatti e le impostazioni com'erano. Il firmware non cambia.</li>
+<li><strong>Firmware originale:</strong> il firmware Baofeng, ricavato dal file originale conservato nel backup (o chiesto al momento, se il backup non lo ha), con il codec. Per i canali di fabbrica, usa poi il programma di Baofeng.</li>
+</ul>
+<p>Poi la procedura è la stessa: modalità aggiornamento (PTT + SK1 all'accensione), <strong>Connetti</strong> e attendere la fine. Il ripristino funziona anche con il firmware danneggiato, perché usa la modalità aggiornamento.</p>
+<h2 id="quando-qualcosa-va-storto">Quando qualcosa va storto</h2>
+<h3 id="radio-bloccata-con-lo-schermo-spento">Radio bloccata con lo schermo spento</h3>
+<p>Se la radio è rimasta in modalità aggiornamento (schermo spento, non si accende normalmente), scegli <strong>Radio bloccata in modalità aggiornamento</strong>. L'installatore si limita a riavviare la radio, senza scrivere nulla. Anche togliere la batteria per qualche secondo risolve.</p>
+<img src="/assets/screens/instalador/it/15-preso.webp" alt="Radio bloccata in modalità aggiornamento: riavviare senza scrivere nulla" loading="lazy">
+<h3 id="risoluzione-dei-problemi">Risoluzione dei problemi</h3>
+<p>Scegli <strong>Risoluzione dei problemi</strong>, la radio e il sintomo. L'installatore ti porta direttamente al recupero giusto.</p>
+<img src="/assets/screens/instalador/it/16-problemas.webp" alt="Risoluzione dei problemi: scelta del sintomo" loading="lazy">
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Sintomo</th>
+<th>Cosa fare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La radio non si accende, o lo schermo resta spento</td>
+<td>È in modalità aggiornamento: reinstalla, o ripristina il backup.</td>
+</tr>
+<tr>
+<td>La radio si accende ma non funziona bene</td>
+<td>Reinstalla la stessa edizione; se continua, ripristina il backup.</td>
+</tr>
+<tr>
+<td>L'installazione si è interrotta</td>
+<td>Cavo allentato, errore o computer in sospensione: ripeti l'installazione, non si è perso nulla.</td>
+</tr>
+<tr>
+<td>La voce DMR non funziona</td>
+<td>Mancava il codec: reinstalla con il file originale Baofeng.</td>
+</tr>
+<tr>
+<td>Canali o impostazioni sbagliati</td>
+<td>Ripristina <strong>Solo canali e impostazioni</strong> dal backup.</td>
+</tr>
+<tr>
+<td>Tornare a un firmware precedente</td>
+<td>Ripristina il backup o il firmware originale.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="messaggi-comuni">Messaggi comuni</h3>
+<ul>
+<li><strong>Il browser non mostra la radio nell'elenco:</strong> controlla la modalità aggiornamento (schermo spento), cambia porta USB, togli hub e prolunghe. Su Windows, rifai il passaggio con Zadig.</li>
+<li><strong>La radio ha smesso di rispondere a metà:</strong> inserisci bene il cavo nella radio (il connettore del DM-1701 deve entrare fino in fondo) e riprova.</li>
+<li><strong>File originale non riconosciuto:</strong> usa uno dei 27 file dell'elenco; i file di un altro modello o modificati vengono rifiutati.</li>
+<li><strong>Segnala un problema:</strong> si trova in fondo a ogni schermata e raccoglie il registro di quello che è successo, così puoi mandarlo nel <a href="https://chat.whatsapp.com/IT51wceyIJd1NWHyiN18g8">gruppo della comunità</a> o in una issue su GitHub. Usalo prima di ricaricare la pagina, altrimenti il registro va perso.</li>
+</ul>
+<h2 id="dopo-linstallazione">Dopo l'installazione</h2>
+<ul>
+<li>La radio si accende con QRV nella lingua dell'edizione. Per cambiarla: <strong>OK</strong>, <strong>7</strong> (Impostazioni), <strong>2</strong> (Schermo), <strong>Lingua/Language</strong>.</li>
+<li>Configura il tuo <strong>ID DMR</strong> e il tuo <strong>nominativo M17</strong> in <strong>OK</strong>, <strong>7</strong>, <strong>0</strong> (Mia radio).</li>
+<li>Guarda i <a href="manual/02-first-steps.html">primi passi</a> nel manuale.</li>
+<li>Programma canali, zone e contatti dal browser con l'<a href="codeplug.html">editor del codeplug</a>.</li>
+</ul>
+<h2 id="domande-frequenti">Domande frequenti</h2>
+<p><strong>L'installatore può rovinare la radio?</strong>
+Non in modo permanente. La modalità aggiornamento della radio non viene mai cancellata, quindi qualsiasi errore si sistema reinstallando o ripristinando il backup.</p>
+<p><strong>Perderò i miei canali?</strong>
+No. Alla prima installazione il backup conserva il codeplug originale e l'installatore converte i canali per QRV. Negli aggiornamenti, canali e impostazioni restano come sono.</p>
+<p><strong>I miei file finiscono su internet?</strong>
+No. Il backup, il file originale e il firmware restano sul tuo computer; le immagini di QRV arrivano dal sito stesso. L'installatore non invia nessun rapporto da solo.</p>
+<p><strong>Serve il file Baofeng ogni volta?</strong>
+Solo alla prima installazione, o per tornare all'originale. Dopo, il codec è già nella radio e resta conservato nel tuo backup.</p>
+<p><strong>Quanto tempo ci vuole?</strong>
+La scrittura richiede meno di un minuto, e il backup anche. Con lettura e verifica, l'intero percorso richiede circa 5 minuti.</p>
+<p><strong>Posso usare Safari o Firefox?</strong>
+No: non hanno accesso all'USB dal browser. Usa Chrome, Edge o Opera, oppure l'<a href="install.html">installazione manuale</a> da riga di comando.</p>
+<p><strong>Funziona con due radio?</strong>
+Sì, una alla volta. Fai un backup per ogni radio e conservalo con il numero di serie nel nome.</p>
+<p>Per la via a riga di comando, vedi <a href="install.html">Installazione manuale</a>.</p>
+</article>
+</main>
+<nav class="toc" aria-label="In questa pagina"><h2>In questa pagina</h2><ul><li class="l2"><a href="#prima-di-iniziare">Prima di iniziare</a></li><li class="l3"><a href="#cosa-serve">Cosa serve</a></li><li class="l3"><a href="#windows-solo-la-prima-volta-zadig">Windows: solo la prima volta (Zadig)</a></li><li class="l3"><a href="#prima-esercitati-senza-radio">Prima esercitati, senza radio</a></li><li class="l2"><a href="#installazione-su-una-radio-di-fabbrica-schermata-per-schermata">Installazione su una radio di fabbrica, schermata per schermata</a></li><li class="l3"><a href="#1-scegli-loperazione">1. Scegli l&#x27;operazione</a></li><li class="l3"><a href="#2-radio">2. Radio</a></li><li class="l3"><a href="#3-build-scegli-ledizione">3. Build: scegli l&#x27;edizione</a></li><li class="l3"><a href="#4-firmware-attuale">4. Firmware attuale</a></li><li class="l3"><a href="#5-codec-vocale">5. Codec vocale</a></li><li class="l3"><a href="#6-entrare-in-modalità-aggiornamento">6. Entrare in modalità aggiornamento</a></li><li class="l3"><a href="#7-scrittura">7. Scrittura</a></li><li class="l3"><a href="#8-verificare-linstallazione">8. Verificare l&#x27;installazione</a></li><li class="l3"><a href="#9-backup-della-radio">9. Backup della radio</a></li><li class="l3"><a href="#10-backup-salvato-e-canali">10. Backup salvato e canali</a></li><li class="l2"><a href="#radio-che-ha-già-qrv">Radio che ha già QRV</a></li><li class="l2"><a href="#messaggi-vocali">Messaggi vocali</a></li><li class="l2"><a href="#ripristinare-e-tornare-alloriginale">Ripristinare e tornare all&#x27;originale</a></li><li class="l2"><a href="#quando-qualcosa-va-storto">Quando qualcosa va storto</a></li><li class="l3"><a href="#radio-bloccata-con-lo-schermo-spento">Radio bloccata con lo schermo spento</a></li><li class="l3"><a href="#risoluzione-dei-problemi">Risoluzione dei problemi</a></li><li class="l3"><a href="#messaggi-comuni">Messaggi comuni</a></li><li class="l2"><a href="#dopo-linstallazione">Dopo l&#x27;installazione</a></li><li class="l2"><a href="#domande-frequenti">Domande frequenti</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio è un'edizione personalizzata di RadioFoundry, non ufficiale e fatta dalla comunità. Non è approvata da Baofeng, da RadioFoundry né da alcun produttore. Scrivere un firmware può far decadere la garanzia; lo usi a tuo rischio. Trasmetti solo dove la tua licenza di radioamatore (o altra autorizzazione) lo consente.</p>
+    <p>QRV Radio di PU2TQF e collaboratori. Basato su <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) di The RadioFoundry Authors. Niente cookie, niente tracciamento, niente font esterni.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../it/community.html">Comunità</a> · <a href="../it/downloads.html">Download</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-prefix="../" data-lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telas | QRV Radio</title>
+<meta name="description" content="Todas as telas do QRV Radio no DM-1701, geradas pelo simulador de interface do firmware, em seis idiomas.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Telas | QRV Radio">
+<meta property="og:description" content="Todas as telas do QRV Radio no DM-1701, geradas pelo simulador de interface do firmware, em seis idiomas.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/screens.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/screens.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/screens.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/screens.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/screens.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/screens.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../pt/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menu">
+      <a href="../pt/index.html">Início</a><a href="../pt/instalar.html">Instalador</a><a href="../pt/codeplug.html">Codeplug</a><a href="../pt/manual/index.html">Manual</a><a href="../pt/screens.html" aria-current="page">Telas</a><a href="../pt/simulator.html">Simulador</a><a href="../pt/shortcuts.html">Atalhos</a>
+      <details class="dd"><summary>Mais</summary><div class="ddm"><a href="../pt/install.html">Instalação manual</a><a href="../pt/architecture.html">Arquitetura</a><a href="../pt/compare.html">Comparação</a><a href="../pt/limitations.html">Limitações</a><a href="../pt/downloads.html">Downloads</a><a href="../pt/videos.html">Vídeos</a><a href="../pt/community.html">Comunidade</a><a href="../pt/reference/index.html">Referência completa (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Buscar" title="Buscar (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Idioma">Português</summary><div class="ddm"><a href="../en/screens.html" hreflang="en" lang="en">English</a><a href="../pt/screens.html" hreflang="pt-BR" lang="pt-BR" aria-current="true">Português</a><a href="../es/screens.html" hreflang="es" lang="es">Español</a><a href="../fr/screens.html" hreflang="fr" lang="fr">Français</a><a href="../it/screens.html" hreflang="it" lang="it">Italiano</a><a href="../zh/screens.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema claro ou escuro" title="Tema claro ou escuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar">
+    <input type="search" placeholder="Busque no manual, ex.: M17, varredura, hotspot" aria-label="Buscar" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter abre, setas andam, Esc fecha. Aperte / em qualquer lugar para buscar.</p>
+  </div>
+</div>
+<div class="layout wide">
+
+<main id="main" class="content">
+<article class="prose"><h1>Telas</h1>
+<p>Todas as telas da galeria de interface do firmware, geradas pelo simulador no computador com a geometria do DM-1701 (160 x 120, com 5 pixels escondidos pela lente de cada lado) e ampliadas três vezes. As telas são refeitas a partir do código do firmware cada vez que o site é montado, então batem sempre com o código. Clique numa tela para ampliar; use as setas do teclado para passar.</p>
+
+<div class="chips"><a class="chip" href="#g-boot">Partida e gravação <small>2</small></a><a class="chip" href="#g-home">Tela inicial <small>47</small></a><a class="chip" href="#g-calls">Chamadas e transmissão <small>17</small></a><a class="chip" href="#g-messages">Mensagens <small>5</small></a><a class="chip" href="#g-quick">Ajustes rápidos <small>8</small></a><a class="chip" href="#g-find">Busca, contatos, recentes <small>11</small></a><a class="chip" href="#g-zones">Zonas e canais <small>29</small></a><a class="chip" href="#g-scan">Varredura e escuta dupla <small>6</small></a><a class="chip" href="#g-m17">M17 <small>27</small></a><a class="chip" href="#g-aprs">APRS, GPS, satélite <small>11</small></a><a class="chip" href="#g-tools">Ferramentas e hotspot <small>11</small></a><a class="chip" href="#g-settings">Ajustes <small>17</small></a></div>
+<h2 id="g-boot">Partida e gravação</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/boot.png" data-name="boot"><img src="../assets/screens/pt/boot.png" width="225" height="180" loading="lazy" alt="boot"><span>boot</span></a>
+<a class="gshot" href="../assets/screens/pt/stub_entry.png" data-name="stub_entry"><img src="../assets/screens/pt/stub_entry.png" width="225" height="180" loading="lazy" alt="stub entry"><span>stub entry</span></a>
+</div>
+<h2 id="g-home">Tela inicial</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/home_dmr.png" data-name="home_dmr"><img src="../assets/screens/pt/home_dmr.png" width="225" height="180" loading="lazy" alt="home dmr"><span>home dmr</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dmr_lastheard.png" data-name="home_dmr_lastheard"><img src="../assets/screens/pt/home_dmr_lastheard.png" width="225" height="180" loading="lazy" alt="home dmr lastheard"><span>home dmr lastheard</span></a>
+<a class="gshot" href="../assets/screens/pt/home_reply.png" data-name="home_reply"><img src="../assets/screens/pt/home_reply.png" width="225" height="180" loading="lazy" alt="home reply"><span>home reply</span></a>
+<a class="gshot" href="../assets/screens/pt/home_fm.png" data-name="home_fm"><img src="../assets/screens/pt/home_fm.png" width="225" height="180" loading="lazy" alt="home fm"><span>home fm</span></a>
+<a class="gshot" href="../assets/screens/pt/home_temporary.png" data-name="home_temporary"><img src="../assets/screens/pt/home_temporary.png" width="225" height="180" loading="lazy" alt="home temporary"><span>home temporary</span></a>
+<a class="gshot" href="../assets/screens/pt/home_vfo.png" data-name="home_vfo"><img src="../assets/screens/pt/home_vfo.png" width="225" height="180" loading="lazy" alt="home vfo"><span>home vfo</span></a>
+<a class="gshot" href="../assets/screens/pt/home_vfo_entry.png" data-name="home_vfo_entry"><img src="../assets/screens/pt/home_vfo_entry.png" width="225" height="180" loading="lazy" alt="home vfo entry"><span>home vfo entry</span></a>
+<a class="gshot" href="../assets/screens/pt/home_vfo_dmr.png" data-name="home_vfo_dmr"><img src="../assets/screens/pt/home_vfo_dmr.png" width="225" height="180" loading="lazy" alt="home vfo dmr"><span>home vfo dmr</span></a>
+<a class="gshot" href="../assets/screens/pt/home_large_text.png" data-name="home_large_text"><img src="../assets/screens/pt/home_large_text.png" width="225" height="180" loading="lazy" alt="home large text"><span>home large text</span></a>
+<a class="gshot" href="../assets/screens/pt/home_monitor.png" data-name="home_monitor"><img src="../assets/screens/pt/home_monitor.png" width="225" height="180" loading="lazy" alt="home monitor"><span>home monitor</span></a>
+<a class="gshot" href="../assets/screens/pt/home_plain.png" data-name="home_plain"><img src="../assets/screens/pt/home_plain.png" width="225" height="180" loading="lazy" alt="home plain"><span>home plain</span></a>
+<a class="gshot" href="../assets/screens/pt/home_locked.png" data-name="home_locked"><img src="../assets/screens/pt/home_locked.png" width="225" height="180" loading="lazy" alt="home locked"><span>home locked</span></a>
+<a class="gshot" href="../assets/screens/pt/home_usb_ip.png" data-name="home_usb_ip"><img src="../assets/screens/pt/home_usb_ip.png" width="225" height="180" loading="lazy" alt="home usb ip"><span>home usb ip</span></a>
+<a class="gshot" href="../assets/screens/pt/home_usb_ip_up.png" data-name="home_usb_ip_up"><img src="../assets/screens/pt/home_usb_ip_up.png" width="225" height="180" loading="lazy" alt="home usb ip up"><span>home usb ip up</span></a>
+<a class="gshot" href="../assets/screens/pt/home_copy_to_vfo.png" data-name="home_copy_to_vfo"><img src="../assets/screens/pt/home_copy_to_vfo.png" width="225" height="180" loading="lazy" alt="home copy to vfo"><span>home copy to vfo</span></a>
+<a class="gshot" href="../assets/screens/pt/home_vfo_split_dmr.png" data-name="home_vfo_split_dmr"><img src="../assets/screens/pt/home_vfo_split_dmr.png" width="225" height="180" loading="lazy" alt="home vfo split dmr"><span>home vfo split dmr</span></a>
+<a class="gshot" href="../assets/screens/pt/home_vfo_tx.png" data-name="home_vfo_tx"><img src="../assets/screens/pt/home_vfo_tx.png" width="225" height="180" loading="lazy" alt="home vfo tx"><span>home vfo tx</span></a>
+<a class="gshot" href="../assets/screens/pt/home_vfo_dmr_tx.png" data-name="home_vfo_dmr_tx"><img src="../assets/screens/pt/home_vfo_dmr_tx.png" width="225" height="180" loading="lazy" alt="home vfo dmr tx"><span>home vfo dmr tx</span></a>
+<a class="gshot" href="../assets/screens/pt/home_gps_off.png" data-name="home_gps_off"><img src="../assets/screens/pt/home_gps_off.png" width="225" height="180" loading="lazy" alt="home gps off"><span>home gps off</span></a>
+<a class="gshot" href="../assets/screens/pt/home_gps_search.png" data-name="home_gps_search"><img src="../assets/screens/pt/home_gps_search.png" width="225" height="180" loading="lazy" alt="home gps search"><span>home gps search</span></a>
+<a class="gshot" href="../assets/screens/pt/home_gps_fix.png" data-name="home_gps_fix"><img src="../assets/screens/pt/home_gps_fix.png" width="225" height="180" loading="lazy" alt="home gps fix"><span>home gps fix</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual.png" data-name="home_dual"><img src="../assets/screens/pt/home_dual.png" width="225" height="180" loading="lazy" alt="home dual"><span>home dual</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_aes.png" data-name="home_dual_aes"><img src="../assets/screens/pt/home_dual_aes.png" width="225" height="180" loading="lazy" alt="home dual aes"><span>home dual aes</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_rx_b.png" data-name="home_dual_rx_b"><img src="../assets/screens/pt/home_dual_rx_b.png" width="225" height="180" loading="lazy" alt="home dual rx b"><span>home dual rx b</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_heard.png" data-name="home_dual_heard"><img src="../assets/screens/pt/home_dual_heard.png" width="225" height="180" loading="lazy" alt="home dual heard"><span>home dual heard</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_busy.png" data-name="home_dual_busy"><img src="../assets/screens/pt/home_dual_busy.png" width="225" height="180" loading="lazy" alt="home dual busy"><span>home dual busy</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_on_b.png" data-name="home_dual_on_b"><img src="../assets/screens/pt/home_dual_on_b.png" width="225" height="180" loading="lazy" alt="home dual on b"><span>home dual on b</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_tx.png" data-name="home_dual_tx"><img src="../assets/screens/pt/home_dual_tx.png" width="225" height="180" loading="lazy" alt="home dual tx"><span>home dual tx</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_vfo.png" data-name="home_dual_vfo"><img src="../assets/screens/pt/home_dual_vfo.png" width="225" height="180" loading="lazy" alt="home dual vfo"><span>home dual vfo</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_vfo_entry.png" data-name="home_dual_vfo_entry"><img src="../assets/screens/pt/home_dual_vfo_entry.png" width="225" height="180" loading="lazy" alt="home dual vfo entry"><span>home dual vfo entry</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_vfo_entry_large_text.png" data-name="home_dual_vfo_entry_large_text"><img src="../assets/screens/pt/home_dual_vfo_entry_large_text.png" width="225" height="180" loading="lazy" alt="home dual vfo entry large text"><span>home dual vfo entry large text</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_pill_row3.png" data-name="home_dual_pill_row3"><img src="../assets/screens/pt/home_dual_pill_row3.png" width="225" height="180" loading="lazy" alt="home dual pill row3"><span>home dual pill row3</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_other_zone.png" data-name="home_dual_other_zone"><img src="../assets/screens/pt/home_dual_other_zone.png" width="225" height="180" loading="lazy" alt="home dual other zone"><span>home dual other zone</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_fm.png" data-name="home_dual_fm"><img src="../assets/screens/pt/home_dual_fm.png" width="225" height="180" loading="lazy" alt="home dual fm"><span>home dual fm</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_large_text.png" data-name="home_dual_large_text"><img src="../assets/screens/pt/home_dual_large_text.png" width="225" height="180" loading="lazy" alt="home dual large text"><span>home dual large text</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_two_rx.png" data-name="home_dual_two_rx"><img src="../assets/screens/pt/home_dual_two_rx.png" width="225" height="180" loading="lazy" alt="home dual two rx"><span>home dual two rx</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_tx_b.png" data-name="home_dual_tx_b"><img src="../assets/screens/pt/home_dual_tx_b.png" width="225" height="180" loading="lazy" alt="home dual tx b"><span>home dual tx b</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_two_rx_large_text.png" data-name="home_dual_two_rx_large_text"><img src="../assets/screens/pt/home_dual_two_rx_large_text.png" width="225" height="180" loading="lazy" alt="home dual two rx large text"><span>home dual two rx large text</span></a>
+<a class="gshot" href="../assets/screens/pt/home_dual_talk_back.png" data-name="home_dual_talk_back"><img src="../assets/screens/pt/home_dual_talk_back.png" width="225" height="180" loading="lazy" alt="home dual talk back"><span>home dual talk back</span></a>
+<a class="gshot" href="../assets/screens/pt/incoming-call.png" data-name="incoming-call"><img src="../assets/screens/pt/incoming-call.png" width="225" height="180" loading="lazy" alt="incoming-call"><span>incoming-call</span></a>
+<a class="gshot" href="../assets/screens/pt/volume.png" data-name="volume"><img src="../assets/screens/pt/volume.png" width="225" height="180" loading="lazy" alt="volume"><span>volume</span></a>
+<a class="gshot" href="../assets/screens/pt/volume_bar.png" data-name="volume_bar"><img src="../assets/screens/pt/volume_bar.png" width="225" height="180" loading="lazy" alt="volume bar"><span>volume bar</span></a>
+<a class="gshot" href="../assets/screens/pt/volume_bar_quick.png" data-name="volume_bar_quick"><img src="../assets/screens/pt/volume_bar_quick.png" width="225" height="180" loading="lazy" alt="volume bar quick"><span>volume bar quick</span></a>
+<a class="gshot" href="../assets/screens/pt/volume_bar_call.png" data-name="volume_bar_call"><img src="../assets/screens/pt/volume_bar_call.png" width="225" height="180" loading="lazy" alt="volume bar call"><span>volume bar call</span></a>
+<a class="gshot" href="../assets/screens/pt/volume_bar_ab.png" data-name="volume_bar_ab"><img src="../assets/screens/pt/volume_bar_ab.png" width="225" height="180" loading="lazy" alt="volume bar ab"><span>volume bar ab</span></a>
+<a class="gshot" href="../assets/screens/pt/volume_bar_ab_dual.png" data-name="volume_bar_ab_dual"><img src="../assets/screens/pt/volume_bar_ab_dual.png" width="225" height="180" loading="lazy" alt="volume bar ab dual"><span>volume bar ab dual</span></a>
+<a class="gshot" href="../assets/screens/pt/volume_muted.png" data-name="volume_muted"><img src="../assets/screens/pt/volume_muted.png" width="225" height="180" loading="lazy" alt="volume muted"><span>volume muted</span></a>
+</div>
+<h2 id="g-calls">Chamadas e transmissão</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/rx_group.png" data-name="rx_group"><img src="../assets/screens/pt/rx_group.png" width="225" height="180" loading="lazy" alt="rx group"><span>rx group</span></a>
+<a class="gshot" href="../assets/screens/pt/rx_private.png" data-name="rx_private"><img src="../assets/screens/pt/rx_private.png" width="225" height="180" loading="lazy" alt="rx private"><span>rx private</span></a>
+<a class="gshot" href="../assets/screens/pt/tx.png" data-name="tx"><img src="../assets/screens/pt/tx.png" width="225" height="180" loading="lazy" alt="tx"><span>tx</span></a>
+<a class="gshot" href="../assets/screens/pt/tx_aprs.png" data-name="tx_aprs"><img src="../assets/screens/pt/tx_aprs.png" width="225" height="180" loading="lazy" alt="tx aprs"><span>tx aprs</span></a>
+<a class="gshot" href="../assets/screens/pt/tx_private.png" data-name="tx_private"><img src="../assets/screens/pt/tx_private.png" width="225" height="180" loading="lazy" alt="tx private"><span>tx private</span></a>
+<a class="gshot" href="../assets/screens/pt/tx_dtmf.png" data-name="tx_dtmf"><img src="../assets/screens/pt/tx_dtmf.png" width="225" height="180" loading="lazy" alt="tx dtmf"><span>tx dtmf</span></a>
+<a class="gshot" href="../assets/screens/pt/banner_message.png" data-name="banner_message"><img src="../assets/screens/pt/banner_message.png" width="225" height="180" loading="lazy" alt="banner message"><span>banner message</span></a>
+<a class="gshot" href="../assets/screens/pt/banner_call_alert.png" data-name="banner_call_alert"><img src="../assets/screens/pt/banner_call_alert.png" width="225" height="180" loading="lazy" alt="banner call alert"><span>banner call alert</span></a>
+<a class="gshot" href="../assets/screens/pt/banner_radio_check.png" data-name="banner_radio_check"><img src="../assets/screens/pt/banner_radio_check.png" width="225" height="180" loading="lazy" alt="banner radio check"><span>banner radio check</span></a>
+<a class="gshot" href="../assets/screens/pt/caller_actions.png" data-name="caller_actions"><img src="../assets/screens/pt/caller_actions.png" width="225" height="180" loading="lazy" alt="caller actions"><span>caller actions</span></a>
+<a class="gshot" href="../assets/screens/pt/compose.png" data-name="compose"><img src="../assets/screens/pt/compose.png" width="225" height="180" loading="lazy" alt="compose"><span>compose</span></a>
+<a class="gshot" href="../assets/screens/pt/banner_zone_offer.png" data-name="banner_zone_offer"><img src="../assets/screens/pt/banner_zone_offer.png" width="225" height="180" loading="lazy" alt="banner zone offer"><span>banner zone offer</span></a>
+<a class="gshot" href="../assets/screens/pt/talk_target_picker.png" data-name="talk_target_picker"><img src="../assets/screens/pt/talk_target_picker.png" width="225" height="180" loading="lazy" alt="talk target picker"><span>talk target picker</span></a>
+<a class="gshot" href="../assets/screens/pt/talk_target_picker_vfo.png" data-name="talk_target_picker_vfo"><img src="../assets/screens/pt/talk_target_picker_vfo.png" width="225" height="180" loading="lazy" alt="talk target picker vfo"><span>talk target picker vfo</span></a>
+<a class="gshot" href="../assets/screens/pt/emergency.png" data-name="emergency"><img src="../assets/screens/pt/emergency.png" width="225" height="180" loading="lazy" alt="emergency"><span>emergency</span></a>
+<a class="gshot" href="../assets/screens/pt/banner_overheat.png" data-name="banner_overheat"><img src="../assets/screens/pt/banner_overheat.png" width="225" height="180" loading="lazy" alt="banner overheat"><span>banner overheat</span></a>
+<a class="gshot" href="../assets/screens/pt/overheat.png" data-name="overheat"><img src="../assets/screens/pt/overheat.png" width="225" height="180" loading="lazy" alt="overheat"><span>overheat</span></a>
+</div>
+<h2 id="g-messages">Mensagens</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/message_view.png" data-name="message_view"><img src="../assets/screens/pt/message_view.png" width="225" height="180" loading="lazy" alt="message view"><span>message view</span></a>
+<a class="gshot" href="../assets/screens/pt/message_long.png" data-name="message_long"><img src="../assets/screens/pt/message_long.png" width="225" height="180" loading="lazy" alt="message long"><span>message long</span></a>
+<a class="gshot" href="../assets/screens/pt/message_read.png" data-name="message_read"><img src="../assets/screens/pt/message_read.png" width="225" height="180" loading="lazy" alt="message read"><span>message read</span></a>
+<a class="gshot" href="../assets/screens/pt/messages.png" data-name="messages"><img src="../assets/screens/pt/messages.png" width="225" height="180" loading="lazy" alt="messages"><span>messages</span></a>
+<a class="gshot" href="../assets/screens/pt/messages_empty.png" data-name="messages_empty"><img src="../assets/screens/pt/messages_empty.png" width="225" height="180" loading="lazy" alt="messages empty"><span>messages empty</span></a>
+</div>
+<h2 id="g-quick">Ajustes rápidos</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/quick_dmr.png" data-name="quick_dmr"><img src="../assets/screens/pt/quick_dmr.png" width="225" height="180" loading="lazy" alt="quick dmr"><span>quick dmr</span></a>
+<a class="gshot" href="../assets/screens/pt/quick_fm.png" data-name="quick_fm"><img src="../assets/screens/pt/quick_fm.png" width="225" height="180" loading="lazy" alt="quick fm"><span>quick fm</span></a>
+<a class="gshot" href="../assets/screens/pt/quick_fm_squelch.png" data-name="quick_fm_squelch"><img src="../assets/screens/pt/quick_fm_squelch.png" width="225" height="180" loading="lazy" alt="quick fm squelch"><span>quick fm squelch</span></a>
+<a class="gshot" href="../assets/screens/pt/quick_cc_editor.png" data-name="quick_cc_editor"><img src="../assets/screens/pt/quick_cc_editor.png" width="225" height="180" loading="lazy" alt="quick cc editor"><span>quick cc editor</span></a>
+<a class="gshot" href="../assets/screens/pt/quick_vfo_fm.png" data-name="quick_vfo_fm"><img src="../assets/screens/pt/quick_vfo_fm.png" width="225" height="180" loading="lazy" alt="quick vfo fm"><span>quick vfo fm</span></a>
+<a class="gshot" href="../assets/screens/pt/quick_vfo_split.png" data-name="quick_vfo_split"><img src="../assets/screens/pt/quick_vfo_split.png" width="225" height="180" loading="lazy" alt="quick vfo split"><span>quick vfo split</span></a>
+<a class="gshot" href="../assets/screens/pt/quick_vfo_dmr.png" data-name="quick_vfo_dmr"><img src="../assets/screens/pt/quick_vfo_dmr.png" width="225" height="180" loading="lazy" alt="quick vfo dmr"><span>quick vfo dmr</span></a>
+<a class="gshot" href="../assets/screens/pt/quick_vfo_cc_editor.png" data-name="quick_vfo_cc_editor"><img src="../assets/screens/pt/quick_vfo_cc_editor.png" width="225" height="180" loading="lazy" alt="quick vfo cc editor"><span>quick vfo cc editor</span></a>
+</div>
+<h2 id="g-find">Busca, contatos, recentes</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/find_name.png" data-name="find_name"><img src="../assets/screens/pt/find_name.png" width="225" height="180" loading="lazy" alt="find name"><span>find name</span></a>
+<a class="gshot" href="../assets/screens/pt/find_number.png" data-name="find_number"><img src="../assets/screens/pt/find_number.png" width="225" height="180" loading="lazy" alt="find number"><span>find number</span></a>
+<a class="gshot" href="../assets/screens/pt/find_channel.png" data-name="find_channel"><img src="../assets/screens/pt/find_channel.png" width="225" height="180" loading="lazy" alt="find channel"><span>find channel</span></a>
+<a class="gshot" href="../assets/screens/pt/find_frequency.png" data-name="find_frequency"><img src="../assets/screens/pt/find_frequency.png" width="225" height="180" loading="lazy" alt="find frequency"><span>find frequency</span></a>
+<a class="gshot" href="../assets/screens/pt/find_new_contact.png" data-name="find_new_contact"><img src="../assets/screens/pt/find_new_contact.png" width="225" height="180" loading="lazy" alt="find new contact"><span>find new contact</span></a>
+<a class="gshot" href="../assets/screens/pt/contact_edit.png" data-name="contact_edit"><img src="../assets/screens/pt/contact_edit.png" width="225" height="180" loading="lazy" alt="contact edit"><span>contact edit</span></a>
+<a class="gshot" href="../assets/screens/pt/contact_edit_save.png" data-name="contact_edit_save"><img src="../assets/screens/pt/contact_edit_save.png" width="225" height="180" loading="lazy" alt="contact edit save"><span>contact edit save</span></a>
+<a class="gshot" href="../assets/screens/pt/contacts.png" data-name="contacts"><img src="../assets/screens/pt/contacts.png" width="225" height="180" loading="lazy" alt="contacts"><span>contacts</span></a>
+<a class="gshot" href="../assets/screens/pt/contacts_find.png" data-name="contacts_find"><img src="../assets/screens/pt/contacts_find.png" width="225" height="180" loading="lazy" alt="contacts find"><span>contacts find</span></a>
+<a class="gshot" href="../assets/screens/pt/contact_actions.png" data-name="contact_actions"><img src="../assets/screens/pt/contact_actions.png" width="225" height="180" loading="lazy" alt="contact actions"><span>contact actions</span></a>
+<a class="gshot" href="../assets/screens/pt/recent.png" data-name="recent"><img src="../assets/screens/pt/recent.png" width="225" height="180" loading="lazy" alt="recent"><span>recent</span></a>
+</div>
+<h2 id="g-zones">Zonas e canais</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/zones.png" data-name="zones"><img src="../assets/screens/pt/zones.png" width="225" height="180" loading="lazy" alt="zones"><span>zones</span></a>
+<a class="gshot" href="../assets/screens/pt/channels.png" data-name="channels"><img src="../assets/screens/pt/channels.png" width="225" height="180" loading="lazy" alt="channels"><span>channels</span></a>
+<a class="gshot" href="../assets/screens/pt/channel.png" data-name="channel"><img src="../assets/screens/pt/channel.png" width="225" height="180" loading="lazy" alt="channel"><span>channel</span></a>
+<a class="gshot" href="../assets/screens/pt/channel_power.png" data-name="channel_power"><img src="../assets/screens/pt/channel_power.png" width="225" height="180" loading="lazy" alt="channel power"><span>channel power</span></a>
+<a class="gshot" href="../assets/screens/pt/channel_changed.png" data-name="channel_changed"><img src="../assets/screens/pt/channel_changed.png" width="225" height="180" loading="lazy" alt="channel changed"><span>channel changed</span></a>
+<a class="gshot" href="../assets/screens/pt/channel_rx_entry.png" data-name="channel_rx_entry"><img src="../assets/screens/pt/channel_rx_entry.png" width="225" height="180" loading="lazy" alt="channel rx entry"><span>channel rx entry</span></a>
+<a class="gshot" href="../assets/screens/pt/channel_name.png" data-name="channel_name"><img src="../assets/screens/pt/channel_name.png" width="225" height="180" loading="lazy" alt="channel name"><span>channel name</span></a>
+<a class="gshot" href="../assets/screens/pt/channel_contact.png" data-name="channel_contact"><img src="../assets/screens/pt/channel_contact.png" width="225" height="180" loading="lazy" alt="channel contact"><span>channel contact</span></a>
+<a class="gshot" href="../assets/screens/pt/channel_discard.png" data-name="channel_discard"><img src="../assets/screens/pt/channel_discard.png" width="225" height="180" loading="lazy" alt="channel discard"><span>channel discard</span></a>
+<a class="gshot" href="../assets/screens/pt/codeplug_foreign.png" data-name="codeplug_foreign"><img src="../assets/screens/pt/codeplug_foreign.png" width="225" height="180" loading="lazy" alt="codeplug foreign"><span>codeplug foreign</span></a>
+<a class="gshot" href="../assets/screens/pt/channel_new.png" data-name="channel_new"><img src="../assets/screens/pt/channel_new.png" width="225" height="180" loading="lazy" alt="channel new"><span>channel new</span></a>
+<a class="gshot" href="../assets/screens/pt/channel_tone_entry.png" data-name="channel_tone_entry"><img src="../assets/screens/pt/channel_tone_entry.png" width="225" height="180" loading="lazy" alt="channel tone entry"><span>channel tone entry</span></a>
+<a class="gshot" href="../assets/screens/pt/channel_zones.png" data-name="channel_zones"><img src="../assets/screens/pt/channel_zones.png" width="225" height="180" loading="lazy" alt="channel zones"><span>channel zones</span></a>
+<a class="gshot" href="../assets/screens/pt/zones_new.png" data-name="zones_new"><img src="../assets/screens/pt/zones_new.png" width="225" height="180" loading="lazy" alt="zones new"><span>zones new</span></a>
+<a class="gshot" href="../assets/screens/pt/channel_share.png" data-name="channel_share"><img src="../assets/screens/pt/channel_share.png" width="225" height="180" loading="lazy" alt="channel share"><span>channel share</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_channels.png" data-name="zone_channels"><img src="../assets/screens/pt/zone_channels.png" width="225" height="180" loading="lazy" alt="zone channels"><span>zone channels</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_share_to.png" data-name="zone_share_to"><img src="../assets/screens/pt/zone_share_to.png" width="225" height="180" loading="lazy" alt="zone share to"><span>zone share to</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_share_to_id.png" data-name="zone_share_to_id"><img src="../assets/screens/pt/zone_share_to_id.png" width="225" height="180" loading="lazy" alt="zone share to id"><span>zone share to id</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_share_sending.png" data-name="zone_share_sending"><img src="../assets/screens/pt/zone_share_sending.png" width="225" height="180" loading="lazy" alt="zone share sending"><span>zone share sending</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_offer.png" data-name="zone_offer"><img src="../assets/screens/pt/zone_offer.png" width="225" height="180" loading="lazy" alt="zone offer"><span>zone offer</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_offer_preview.png" data-name="zone_offer_preview"><img src="../assets/screens/pt/zone_offer_preview.png" width="225" height="180" loading="lazy" alt="zone offer preview"><span>zone offer preview</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_offer_ch.png" data-name="zone_offer_ch"><img src="../assets/screens/pt/zone_offer_ch.png" width="225" height="180" loading="lazy" alt="zone offer ch"><span>zone offer ch</span></a>
+<a class="gshot" href="../assets/screens/pt/tools_zone_offer.png" data-name="tools_zone_offer"><img src="../assets/screens/pt/tools_zone_offer.png" width="225" height="180" loading="lazy" alt="tools zone offer"><span>tools zone offer</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_offer_channel.png" data-name="zone_offer_channel"><img src="../assets/screens/pt/zone_offer_channel.png" width="225" height="180" loading="lazy" alt="zone offer channel"><span>zone offer channel</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_imported.png" data-name="zone_imported"><img src="../assets/screens/pt/zone_imported.png" width="225" height="180" loading="lazy" alt="zone imported"><span>zone imported</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_actions.png" data-name="zone_actions"><img src="../assets/screens/pt/zone_actions.png" width="225" height="180" loading="lazy" alt="zone actions"><span>zone actions</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_add.png" data-name="zone_add"><img src="../assets/screens/pt/zone_add.png" width="225" height="180" loading="lazy" alt="zone add"><span>zone add</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_options.png" data-name="zone_options"><img src="../assets/screens/pt/zone_options.png" width="225" height="180" loading="lazy" alt="zone options"><span>zone options</span></a>
+<a class="gshot" href="../assets/screens/pt/zone_delete.png" data-name="zone_delete"><img src="../assets/screens/pt/zone_delete.png" width="225" height="180" loading="lazy" alt="zone delete"><span>zone delete</span></a>
+</div>
+<h2 id="g-scan">Varredura e escuta dupla</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/scan_menu.png" data-name="scan_menu"><img src="../assets/screens/pt/scan_menu.png" width="225" height="180" loading="lazy" alt="scan menu"><span>scan menu</span></a>
+<a class="gshot" href="../assets/screens/pt/scan_actions.png" data-name="scan_actions"><img src="../assets/screens/pt/scan_actions.png" width="225" height="180" loading="lazy" alt="scan actions"><span>scan actions</span></a>
+<a class="gshot" href="../assets/screens/pt/scan_stops.png" data-name="scan_stops"><img src="../assets/screens/pt/scan_stops.png" width="225" height="180" loading="lazy" alt="scan stops"><span>scan stops</span></a>
+<a class="gshot" href="../assets/screens/pt/dual_pick.png" data-name="dual_pick"><img src="../assets/screens/pt/dual_pick.png" width="225" height="180" loading="lazy" alt="dual pick"><span>dual pick</span></a>
+<a class="gshot" href="../assets/screens/pt/dual_zones.png" data-name="dual_zones"><img src="../assets/screens/pt/dual_zones.png" width="225" height="180" loading="lazy" alt="dual zones"><span>dual zones</span></a>
+<a class="gshot" href="../assets/screens/pt/dual_actions.png" data-name="dual_actions"><img src="../assets/screens/pt/dual_actions.png" width="225" height="180" loading="lazy" alt="dual actions"><span>dual actions</span></a>
+</div>
+<h2 id="g-m17">M17</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/m17_callsign.png" data-name="m17_callsign"><img src="../assets/screens/pt/m17_callsign.png" width="225" height="180" loading="lazy" alt="m17 callsign"><span>m17 callsign</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_callsign_fallback.png" data-name="m17_callsign_fallback"><img src="../assets/screens/pt/m17_callsign_fallback.png" width="225" height="180" loading="lazy" alt="m17 callsign fallback"><span>m17 callsign fallback</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_channel.png" data-name="m17_channel"><img src="../assets/screens/pt/m17_channel.png" width="225" height="180" loading="lazy" alt="m17 channel"><span>m17 channel</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_contacts.png" data-name="m17_contacts"><img src="../assets/screens/pt/m17_contacts.png" width="225" height="180" loading="lazy" alt="m17 contacts"><span>m17 contacts</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_contact_edit.png" data-name="m17_contact_edit"><img src="../assets/screens/pt/m17_contact_edit.png" width="225" height="180" loading="lazy" alt="m17 contact edit"><span>m17 contact edit</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_talk_to_save.png" data-name="m17_talk_to_save"><img src="../assets/screens/pt/m17_talk_to_save.png" width="225" height="180" loading="lazy" alt="m17 talk to save"><span>m17 talk to save</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_channel_talk_to.png" data-name="m17_channel_talk_to"><img src="../assets/screens/pt/m17_channel_talk_to.png" width="225" height="180" loading="lazy" alt="m17 channel talk to"><span>m17 channel talk to</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_channel_destination.png" data-name="m17_channel_destination"><img src="../assets/screens/pt/m17_channel_destination.png" width="225" height="180" loading="lazy" alt="m17 channel destination"><span>m17 channel destination</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_home.png" data-name="m17_home"><img src="../assets/screens/pt/m17_home.png" width="225" height="180" loading="lazy" alt="m17 home"><span>m17 home</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_home_name.png" data-name="m17_home_name"><img src="../assets/screens/pt/m17_home_name.png" width="225" height="180" loading="lazy" alt="m17 home name"><span>m17 home name</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_vfo_quick.png" data-name="m17_vfo_quick"><img src="../assets/screens/pt/m17_vfo_quick.png" width="225" height="180" loading="lazy" alt="m17 vfo quick"><span>m17 vfo quick</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_vfo_can.png" data-name="m17_vfo_can"><img src="../assets/screens/pt/m17_vfo_can.png" width="225" height="180" loading="lazy" alt="m17 vfo can"><span>m17 vfo can</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_vfo_can_squelch.png" data-name="m17_vfo_can_squelch"><img src="../assets/screens/pt/m17_vfo_can_squelch.png" width="225" height="180" loading="lazy" alt="m17 vfo can squelch"><span>m17 vfo can squelch</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_talk_to.png" data-name="m17_talk_to"><img src="../assets/screens/pt/m17_talk_to.png" width="225" height="180" loading="lazy" alt="m17 talk to"><span>m17 talk to</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_rx.png" data-name="m17_rx"><img src="../assets/screens/pt/m17_rx.png" width="225" height="180" loading="lazy" alt="m17 rx"><span>m17 rx</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_rx_name.png" data-name="m17_rx_name"><img src="../assets/screens/pt/m17_rx_name.png" width="225" height="180" loading="lazy" alt="m17 rx name"><span>m17 rx name</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_rx_late.png" data-name="m17_rx_late"><img src="../assets/screens/pt/m17_rx_late.png" width="225" height="180" loading="lazy" alt="m17 rx late"><span>m17 rx late</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_rx_other_can.png" data-name="m17_rx_other_can"><img src="../assets/screens/pt/m17_rx_other_can.png" width="225" height="180" loading="lazy" alt="m17 rx other can"><span>m17 rx other can</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_rx_encrypted.png" data-name="m17_rx_encrypted"><img src="../assets/screens/pt/m17_rx_encrypted.png" width="225" height="180" loading="lazy" alt="m17 rx encrypted"><span>m17 rx encrypted</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_rx_meta.png" data-name="m17_rx_meta"><img src="../assets/screens/pt/m17_rx_meta.png" width="225" height="180" loading="lazy" alt="m17 rx meta"><span>m17 rx meta</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_rx_via.png" data-name="m17_rx_via"><img src="../assets/screens/pt/m17_rx_via.png" width="225" height="180" loading="lazy" alt="m17 rx via"><span>m17 rx via</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_talk_to_other.png" data-name="m17_talk_to_other"><img src="../assets/screens/pt/m17_talk_to_other.png" width="225" height="180" loading="lazy" alt="m17 talk to other"><span>m17 talk to other</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_tx_denied.png" data-name="m17_tx_denied"><img src="../assets/screens/pt/m17_tx_denied.png" width="225" height="180" loading="lazy" alt="m17 tx denied"><span>m17 tx denied</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_message_view.png" data-name="m17_message_view"><img src="../assets/screens/pt/m17_message_view.png" width="225" height="180" loading="lazy" alt="m17 message view"><span>m17 message view</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_message_to.png" data-name="m17_message_to"><img src="../assets/screens/pt/m17_message_to.png" width="225" height="180" loading="lazy" alt="m17 message to"><span>m17 message to</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_message_talk_to.png" data-name="m17_message_talk_to"><img src="../assets/screens/pt/m17_message_talk_to.png" width="225" height="180" loading="lazy" alt="m17 message talk to"><span>m17 message talk to</span></a>
+<a class="gshot" href="../assets/screens/pt/m17_message_reply.png" data-name="m17_message_reply"><img src="../assets/screens/pt/m17_message_reply.png" width="225" height="180" loading="lazy" alt="m17 message reply"><span>m17 message reply</span></a>
+</div>
+<h2 id="g-aprs">APRS, GPS, satélite</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/aprs_station.png" data-name="aprs_station"><img src="../assets/screens/pt/aprs_station.png" width="225" height="180" loading="lazy" alt="aprs station"><span>aprs station</span></a>
+<a class="gshot" href="../assets/screens/pt/aprs_station_text.png" data-name="aprs_station_text"><img src="../assets/screens/pt/aprs_station_text.png" width="225" height="180" loading="lazy" alt="aprs station text"><span>aprs station text</span></a>
+<a class="gshot" href="../assets/screens/pt/aprs_station_evicted.png" data-name="aprs_station_evicted"><img src="../assets/screens/pt/aprs_station_evicted.png" width="225" height="180" loading="lazy" alt="aprs station evicted"><span>aprs station evicted</span></a>
+<a class="gshot" href="../assets/screens/pt/satellite_passes.png" data-name="satellite_passes"><img src="../assets/screens/pt/satellite_passes.png" width="225" height="180" loading="lazy" alt="satellite passes"><span>satellite passes</span></a>
+<a class="gshot" href="../assets/screens/pt/satellite.png" data-name="satellite"><img src="../assets/screens/pt/satellite.png" width="225" height="180" loading="lazy" alt="satellite"><span>satellite</span></a>
+<a class="gshot" href="../assets/screens/pt/satellite_passes_predicting.png" data-name="satellite_passes_predicting"><img src="../assets/screens/pt/satellite_passes_predicting.png" width="225" height="180" loading="lazy" alt="satellite passes predicting"><span>satellite passes predicting</span></a>
+<a class="gshot" href="../assets/screens/pt/satellite_tle_text.png" data-name="satellite_tle_text"><img src="../assets/screens/pt/satellite_tle_text.png" width="225" height="180" loading="lazy" alt="satellite tle text"><span>satellite tle text</span></a>
+<a class="gshot" href="../assets/screens/pt/position.png" data-name="position"><img src="../assets/screens/pt/position.png" width="225" height="180" loading="lazy" alt="position"><span>position</span></a>
+<a class="gshot" href="../assets/screens/pt/gps_sky.png" data-name="gps_sky"><img src="../assets/screens/pt/gps_sky.png" width="225" height="180" loading="lazy" alt="gps sky"><span>gps sky</span></a>
+<a class="gshot" href="../assets/screens/pt/gps_signal.png" data-name="gps_signal"><img src="../assets/screens/pt/gps_signal.png" width="225" height="180" loading="lazy" alt="gps signal"><span>gps signal</span></a>
+<a class="gshot" href="../assets/screens/pt/gps_grid.png" data-name="gps_grid"><img src="../assets/screens/pt/gps_grid.png" width="225" height="180" loading="lazy" alt="gps grid"><span>gps grid</span></a>
+</div>
+<h2 id="g-tools">Ferramentas e hotspot</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/hub.png" data-name="hub"><img src="../assets/screens/pt/hub.png" width="225" height="180" loading="lazy" alt="hub"><span>hub</span></a>
+<a class="gshot" href="../assets/screens/pt/tools.png" data-name="tools"><img src="../assets/screens/pt/tools.png" width="225" height="180" loading="lazy" alt="tools"><span>tools</span></a>
+<a class="gshot" href="../assets/screens/pt/hotspot_info.png" data-name="hotspot_info"><img src="../assets/screens/pt/hotspot_info.png" width="225" height="180" loading="lazy" alt="hotspot info"><span>hotspot info</span></a>
+<a class="gshot" href="../assets/screens/pt/diagnostics.png" data-name="diagnostics"><img src="../assets/screens/pt/diagnostics.png" width="225" height="180" loading="lazy" alt="diagnostics"><span>diagnostics</span></a>
+<a class="gshot" href="../assets/screens/pt/roaming.png" data-name="roaming"><img src="../assets/screens/pt/roaming.png" width="225" height="180" loading="lazy" alt="roaming"><span>roaming</span></a>
+<a class="gshot" href="../assets/screens/pt/analyzer_signal.png" data-name="analyzer_signal"><img src="../assets/screens/pt/analyzer_signal.png" width="225" height="180" loading="lazy" alt="analyzer signal"><span>analyzer signal</span></a>
+<a class="gshot" href="../assets/screens/pt/analyzer_tone.png" data-name="analyzer_tone"><img src="../assets/screens/pt/analyzer_tone.png" width="225" height="180" loading="lazy" alt="analyzer tone"><span>analyzer tone</span></a>
+<a class="gshot" href="../assets/screens/pt/analyzer_spectrum.png" data-name="analyzer_spectrum"><img src="../assets/screens/pt/analyzer_spectrum.png" width="225" height="180" loading="lazy" alt="analyzer spectrum"><span>analyzer spectrum</span></a>
+<a class="gshot" href="../assets/screens/pt/dmr_id.png" data-name="dmr_id"><img src="../assets/screens/pt/dmr_id.png" width="225" height="180" loading="lazy" alt="dmr id"><span>dmr id</span></a>
+<a class="gshot" href="../assets/screens/pt/dmr_id_entry.png" data-name="dmr_id_entry"><img src="../assets/screens/pt/dmr_id_entry.png" width="225" height="180" loading="lazy" alt="dmr id entry"><span>dmr id entry</span></a>
+<a class="gshot" href="../assets/screens/pt/hotspot.png" data-name="hotspot"><img src="../assets/screens/pt/hotspot.png" width="225" height="180" loading="lazy" alt="hotspot"><span>hotspot</span></a>
+</div>
+<h2 id="g-settings">Ajustes</h2><div class="gallery">
+<a class="gshot" href="../assets/screens/pt/settings.png" data-name="settings"><img src="../assets/screens/pt/settings.png" width="225" height="180" loading="lazy" alt="settings"><span>settings</span></a>
+<a class="gshot" href="../assets/screens/pt/settings_sound.png" data-name="settings_sound"><img src="../assets/screens/pt/settings_sound.png" width="225" height="180" loading="lazy" alt="settings sound"><span>settings sound</span></a>
+<a class="gshot" href="../assets/screens/pt/settings_sound_tones.png" data-name="settings_sound_tones"><img src="../assets/screens/pt/settings_sound_tones.png" width="225" height="180" loading="lazy" alt="settings sound tones"><span>settings sound tones</span></a>
+<a class="gshot" href="../assets/screens/pt/settings_display.png" data-name="settings_display"><img src="../assets/screens/pt/settings_display.png" width="225" height="180" loading="lazy" alt="settings display"><span>settings display</span></a>
+<a class="gshot" href="../assets/screens/pt/settings_editor.png" data-name="settings_editor"><img src="../assets/screens/pt/settings_editor.png" width="225" height="180" loading="lazy" alt="settings editor"><span>settings editor</span></a>
+<a class="gshot" href="../assets/screens/pt/settings_freq_trim.png" data-name="settings_freq_trim"><img src="../assets/screens/pt/settings_freq_trim.png" width="225" height="180" loading="lazy" alt="settings freq trim"><span>settings freq trim</span></a>
+<a class="gshot" href="../assets/screens/pt/freq_trim.png" data-name="freq_trim"><img src="../assets/screens/pt/freq_trim.png" width="225" height="180" loading="lazy" alt="freq trim"><span>freq trim</span></a>
+<a class="gshot" href="../assets/screens/pt/freq_trim_typing.png" data-name="freq_trim_typing"><img src="../assets/screens/pt/freq_trim_typing.png" width="225" height="180" loading="lazy" alt="freq trim typing"><span>freq trim typing</span></a>
+<a class="gshot" href="../assets/screens/pt/settings_signaling.png" data-name="settings_signaling"><img src="../assets/screens/pt/settings_signaling.png" width="225" height="180" loading="lazy" alt="settings signaling"><span>settings signaling</span></a>
+<a class="gshot" href="../assets/screens/pt/signaling_steps.png" data-name="signaling_steps"><img src="../assets/screens/pt/signaling_steps.png" width="225" height="180" loading="lazy" alt="signaling steps"><span>signaling steps</span></a>
+<a class="gshot" href="../assets/screens/pt/signaling_step_edit.png" data-name="signaling_step_edit"><img src="../assets/screens/pt/signaling_step_edit.png" width="225" height="180" loading="lazy" alt="signaling step edit"><span>signaling step edit</span></a>
+<a class="gshot" href="../assets/screens/pt/settings_advanced.png" data-name="settings_advanced"><img src="../assets/screens/pt/settings_advanced.png" width="225" height="180" loading="lazy" alt="settings advanced"><span>settings advanced</span></a>
+<a class="gshot" href="../assets/screens/pt/factory_reset.png" data-name="factory_reset"><img src="../assets/screens/pt/factory_reset.png" width="225" height="180" loading="lazy" alt="factory reset"><span>factory reset</span></a>
+<a class="gshot" href="../assets/screens/pt/about.png" data-name="about"><img src="../assets/screens/pt/about.png" width="225" height="180" loading="lazy" alt="about"><span>about</span></a>
+<a class="gshot" href="../assets/screens/pt/crash_log.png" data-name="crash_log"><img src="../assets/screens/pt/crash_log.png" width="225" height="180" loading="lazy" alt="crash log"><span>crash log</span></a>
+<a class="gshot" href="../assets/screens/pt/crash_prompt.png" data-name="crash_prompt"><img src="../assets/screens/pt/crash_prompt.png" width="225" height="180" loading="lazy" alt="crash prompt"><span>crash prompt</span></a>
+<a class="gshot" href="../assets/screens/pt/crash_send_to.png" data-name="crash_send_to"><img src="../assets/screens/pt/crash_send_to.png" width="225" height="180" loading="lazy" alt="crash send to"><span>crash send to</span></a>
+</div></article>
+</main>
+
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">O QRV Radio é uma edição não oficial do RadioFoundry, feita pela comunidade. Não tem o aval da Baofeng, do RadioFoundry nem de nenhum fabricante. Gravar firmware pode anular a garantia; o uso é por sua conta e risco. Transmita só onde a sua licença de radioamador (ou outra autorização) permite.</p>
+    <p>QRV Radio por PU2TQF e colaboradores. Feito sobre o <a href="https://radiofoundry.org">RadioFoundry</a> (MIT), de The RadioFoundry Authors. Sem cookies, sem rastreamento, sem fontes externas.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../pt/community.html">Comunidade</a> · <a href="../pt/downloads.html">Downloads</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+<script src="../assets/js/lightbox.js" defer></script>
+</body>
+</html>

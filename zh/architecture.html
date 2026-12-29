@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-prefix="../" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>架构 | QRV Radio</title>
+<meta name="description" content="QRV Radio 的构成：分层、FreeRTOS 任务、电台状态机、DSP 和编解码器、DM-1701 闪存布局和性能数据。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="架构 | QRV Radio">
+<meta property="og:description" content="QRV Radio 的构成：分层、FreeRTOS 任务、电台状态机、DSP 和编解码器、DM-1701 闪存布局和性能数据。">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/architecture.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/architecture.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/architecture.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/architecture.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/architecture.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/architecture.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../zh/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="菜单"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="菜单">
+      <a href="../zh/index.html">首页</a><a href="../zh/instalar.html">安装程序</a><a href="../zh/codeplug.html">码表</a><a href="../zh/manual/index.html">手册</a><a href="../zh/screens.html">画面</a><a href="../zh/simulator.html">模拟器</a><a href="../zh/shortcuts.html">快捷键</a>
+      <details class="dd"><summary>更多</summary><div class="ddm"><a href="../zh/install.html">手动安装</a><a href="../zh/architecture.html" aria-current="page">架构</a><a href="../zh/compare.html">对比</a><a href="../zh/limitations.html">局限</a><a href="../zh/downloads.html">下载</a><a href="../zh/videos.html">视频</a><a href="../zh/community.html">社区</a><a href="../zh/reference/index.html">完整参考（上游）</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="搜索" title="搜索 (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="语言">中文</summary><div class="ddm"><a href="../en/architecture.html" hreflang="en" lang="en">English</a><a href="../pt/architecture.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../es/architecture.html" hreflang="es" lang="es">Español</a><a href="../fr/architecture.html" hreflang="fr" lang="fr">Français</a><a href="../it/architecture.html" hreflang="it" lang="it">Italiano</a><a href="../zh/architecture.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="浅色或深色主题" title="浅色或深色主题"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="搜索">
+    <input type="search" placeholder="搜索手册，例如 M17、扫描、热点" aria-label="搜索" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">回车打开，方向键移动，Esc 关闭。在任何位置按 / 即可搜索。</p>
+  </div>
+</div>
+<div class="layout with-toc">
+
+<main id="main" class="content">
+<article class="prose"><h1>架构</h1>
+<p>QRV Radio 沿用 RadioFoundry 的设计：<strong>一个与电台无关的核心</strong>运行在每款电台上，每款电台再加一层很薄的板级层。核心从不包含板级头文件，也从不判断电台宏定义；各电台的差异在运行时通过板级描述符 <code>board_t</code> 传给核心。</p>
+<h2 id="分层">分层</h2>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-label="Firmware layers: core, hal, boards, drivers, platform, third_party">
+<style>.b{fill:var(--bg3);stroke:var(--line);stroke-width:1.5}.v{fill:color-mix(in srgb,#7c3aed 30%,var(--bg3));stroke:#7c3aed}.c{fill:color-mix(in srgb,#50e6ff 18%,var(--bg3));stroke:#50e6ff}.t{fill:var(--fg);font-size:15px;font-weight:700}.s{fill:var(--fg2);font-size:12px}.a{stroke:var(--mut);stroke-width:1.5;fill:none;marker-end:url(#ar)}</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--mut)"/></marker></defs>
+<rect class="b v" x="20" y="14" width="720" height="70" rx="10"/><text class="t" x="36" y="40">core/</text>
+<text class="s" x="36" y="60">radio state machine, DMR stack, P25, NXDN, M17, UI, codeplug, settings, storage, hotspot (MMDVM),</text>
+<text class="s" x="36" y="76">host link, CPS, debug link, APRS, satellite, IP services (TCP, HTTP, mDNS, TFTP, SNMP), voice prompts</text>
+<path class="a" d="M380 84v22"/><text class="s" x="390" y="100">calls only hal/*.h and board.&lt;field&gt;</text>
+<rect class="b c" x="20" y="108" width="720" height="54" rx="10"/><text class="t" x="36" y="132">hal/</text>
+<text class="s" x="36" y="150">headers only: board_t, radio, DMR modem, audio, vocoder, display, input, flash, power, stream, netif</text>
+<path class="a" d="M200 162v22"/><path class="a" d="M560 162v22"/>
+<rect class="b" x="20" y="186" width="350" height="76" rx="10"/><text class="t" x="36" y="210">boards/dm1701/</text>
+<text class="s" x="36" y="228">board_t, pins, key map, power tables,</text><text class="s" x="36" y="244">codec hosting (AMBE+2 from stock image)</text>
+<rect class="b" x="390" y="186" width="350" height="76" rx="10"/><text class="t" x="406" y="210">drivers/</text>
+<text class="s" x="406" y="228">AT1846S, HR_C6000, ST7735 LCD, SPI NOR,</text><text class="s" x="406" y="244">key matrix, USB, NMEA GPS, battery math</text>
+<path class="a" d="M380 262v22"/>
+<rect class="b" x="20" y="286" width="720" height="50" rx="10"/><text class="t" x="36" y="310">platform/stm32f4/</text>
+<text class="s" x="200" y="310">start-up, clocks (72 or 144 MHz), interrupts, FreeRTOS port, memory layout</text>
+<rect class="b" x="20" y="346" width="720" height="40" rx="10"/><text class="t" x="36" y="371">third_party/</text>
+<text class="s" x="160" y="371">FreeRTOS, TinyUSB, ST HAL, CMSIS (permissive licenses)</text>
+</svg>
+</div>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>目录</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core/</code></td>
+<td>可移植的 C 代码：电台状态机、DMR 协议栈、P25、NXDN、M17、界面、电台频率、设置、存储、热点、主机链路、CPS、调试链路、APRS、卫星、IP 服务。主机测试无需修改即可编译它</td>
+</tr>
+<tr>
+<td><code>hal/</code></td>
+<td>只有头文件：核心与板级之间的函数指针结构体和数据类型</td>
+</tr>
+<tr>
+<td><code>boards/</code></td>
+<td>唯一了解具体电台的地方：<code>board_t</code>、引脚、按键映射、功率表、编解码器托管</td>
+</tr>
+<tr>
+<td><code>drivers/</code></td>
+<td>每个芯片一个：AT1846S 射频、HR_C6000 DMR 调制解调器、LCD 控制器、SPI NOR、按键矩阵、USB、GPS</td>
+</tr>
+<tr>
+<td><code>platform/</code></td>
+<td>SoC：启动、时钟、中断、FreeRTOS 移植、内存布局（DM-1701 为 STM32F405）</td>
+</tr>
+<tr>
+<td><code>third_party/</code></td>
+<td>FreeRTOS、TinyUSB、ST HAL 和 CMSIS，均为宽松许可证</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="任务">任务</h2>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-label="FreeRTOS tasks and how they talk to the radio core">
+<style>.b{fill:var(--bg3);stroke:var(--line);stroke-width:1.5}.r{fill:color-mix(in srgb,#7c3aed 32%,var(--bg3));stroke:#7c3aed;stroke-width:2}.t{fill:var(--fg);font-size:14px;font-weight:700}.s{fill:var(--fg2);font-size:11.5px}.a{stroke:#50e6ff;stroke-width:1.6;fill:none;marker-end:url(#ar2)}.d{stroke:var(--mut);stroke-width:1.4;fill:none;stroke-dasharray:4 3;marker-end:url(#ar3)}</style>
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#50e6ff"/></marker><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--mut)"/></marker></defs>
+<rect class="r" x="280" y="120" width="200" height="90" rx="12"/><text class="t" x="300" y="146">radio task</text>
+<text class="s" x="300" y="166">state machine, squelch, PTT,</text><text class="s" x="300" y="182">RSSI poll every 25 ms,</text><text class="s" x="300" y="198">call stack tick, scan</text>
+<rect class="b" x="20" y="20" width="200" height="60" rx="10"/><text class="t" x="36" y="44">ui task</text><text class="s" x="36" y="64">frame pacing, drawing, menus</text>
+<rect class="b" x="20" y="135" width="200" height="60" rx="10"/><text class="t" x="36" y="159">input task</text><text class="s" x="36" y="179">key scan; PTT straight to radio</text>
+<rect class="b" x="20" y="250" width="200" height="60" rx="10"/><text class="t" x="36" y="274">host task</text><text class="s" x="36" y="294">MMDVM hotspot, CPS, debug link</text>
+<rect class="b" x="540" y="20" width="200" height="60" rx="10"/><text class="t" x="556" y="44">dmr task</text><text class="s" x="556" y="64">HR_C6000 modem events</text>
+<rect class="b" x="540" y="135" width="200" height="60" rx="10"/><text class="t" x="556" y="159">audio task</text><text class="s" x="556" y="179">PCM blocks, AMBE+2 / Codec2</text>
+<rect class="b" x="540" y="250" width="200" height="60" rx="10"/><text class="t" x="556" y="274">housekeeping / usb</text><text class="s" x="556" y="294">power switch, saves, TinyUSB</text>
+<path class="a" d="M220 50 C 260 60, 290 100, 320 120"/><path class="a" d="M220 165 H 280"/><path class="a" d="M220 280 C 260 270, 290 230, 320 210"/>
+<path class="d" d="M440 120 C 470 100, 500 70, 540 50"/><path class="d" d="M480 165 H 540"/><path class="d" d="M440 210 C 470 230, 500 270, 540 280"/>
+<text class="s" x="232" y="112">radio_req_* (queued, never waits)</text><text class="s" x="232" y="236">radio_view_t (a copy of state)</text>
+</svg>
+</div>
+<p>各任务只通过<strong>请求</strong>（<code>radio_req_*</code>，排队，从不等待）与电台核心通信，并读取其<strong>状态副本</strong>（<code>radio_view_t</code>）。界面的行为代码从不调用 RTOS，正因如此，完全相同的界面代码可以在主机模拟器和你的浏览器中运行。</p>
+<h2 id="电台状态机">电台状态机</h2>
+<p>电台任务拥有射频芯片和调制解调器。它处理来自其他任务的请求，每 <strong>25 ms</strong> 轮询一次接收信号强度，执行静噪、PTT 和发射超时，驱动 DMR 呼叫协议栈并控制扫描。QRV Radio 在这里扩展了扫描：扫描全部区域、全部信道、通过 VFO 扫描频段预设，以及最近停留列表。</p>
+<h2 id="dsp-和编解码器">DSP 和编解码器</h2>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>模式</th>
+<th>语音编解码器</th>
+<th>运行位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DMR</td>
+<td>AMBE+2</td>
+<td>厂家的编解码器，安装时从你的原厂固件复制到闪存顶部扇区；由音频任务调用。本项目从不分发</td>
+</tr>
+<tr>
+<td>M17</td>
+<td>Codec 2 3200（c2fx）</td>
+<td>开放、定点，内置于固件。在 DM-1701 上编码器需要 CPU 运行在 144 MHz</td>
+</tr>
+<tr>
+<td>P25</td>
+<td>IMBE</td>
+<td><code>core/mbe</code> 中的开放实现</td>
+</tr>
+<tr>
+<td>NXDN</td>
+<td>AMBE+2（半速率）</td>
+<td>与 DMR 相同的托管编解码器</td>
+</tr>
+<tr>
+<td>Fusion DN</td>
+<td>AMBE+2</td>
+<td>同一个托管编解码器</td>
+</tr>
+<tr>
+<td>语音提示</td>
+<td>IMBE</td>
+<td>由固件自己的 IMBE 通路编码短语，在电台上解码</td>
+</tr>
+</tbody>
+</table></div>
+<p>开放模式的空中接口通过软调制解调器（<code>core/air</code>）运行，它在软件中完成成帧、交织和纠错。FEC 辅助函数（Golay、Hamming、BPTC、CRC）位于 <code>core/fec</code>。</p>
+<h2 id="闪存布局dm-1701">闪存布局（DM-1701）</h2>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="DM-1701 flash map: internal 1 MB and external 16 MB SPI flash">
+<style>.b{fill:var(--bg3);stroke:var(--line);stroke-width:1.2}.t{fill:var(--fg);font-size:14px;font-weight:700}.s{fill:var(--fg2);font-size:11.5px}.m{fill:var(--mut);font-size:10.5px;font-family:ui-monospace,Menlo,monospace}</style>
+<text class="t" x="20" y="22">Internal flash, STM32F405 (1 MB)</text>
+<rect x="20" y="34" width="52" height="56" rx="4" style="fill:#475569"/><text class="s" x="25" y="66" style="fill:#fff">boot</text>
+<rect x="72" y="34" width="480" height="56" rx="4" style="fill:#7c3aed"/><text class="s" x="84" y="58" style="fill:#fff;font-weight:700">QRV Radio application (sectors 3 to 9, 720 KB)</text><text class="s" x="84" y="76" style="fill:#e9d5ff">about 96% used in the M17 build</text>
+<rect x="552" y="34" width="188" height="56" rx="4" style="fill:#0e7490"/><text class="s" x="562" y="58" style="fill:#fff;font-weight:700">AMBE+2 codec</text><text class="s" x="562" y="76" style="fill:#cffafe">from your stock image</text>
+<text class="m" x="20" y="104">0x08000000</text><text class="m" x="72" y="104">0x0800C000</text><text class="m" x="552" y="104">0x080C0000</text><text class="m" x="672" y="104">0x080FFFFF</text>
+<text class="s" x="20" y="124">The bootloader (0x08000000 to 0x0800BFFF) is never erased: the radio can always be recovered.</text>
+<text class="t" x="20" y="168">External SPI NOR data flash (16 MB)</text>
+<rect x="20" y="180" width="300" height="56" rx="4" class="b"/><text class="s" x="30" y="204" style="font-weight:700;fill:var(--fg)">calibration, settings, codeplug</text><text class="s" x="30" y="222">channels, zones, contacts</text>
+<rect x="320" y="180" width="140" height="56" rx="4" style="fill:#8b5cf6"/><text class="s" x="330" y="204" style="fill:#fff;font-weight:700">voice pack</text><text class="s" x="330" y="222" style="fill:#ede9fe">0xC00000, ~1.6 MB</text>
+<rect x="460" y="180" width="280" height="56" rx="4" style="fill:#155e75"/><text class="s" x="470" y="204" style="fill:#fff;font-weight:700">DMR ID database</text><text class="s" x="470" y="222" style="fill:#cffafe">callsign, name, city (RadioID)</text>
+<text class="m" x="20" y="250">0x000000</text><text class="m" x="320" y="250">0xC00000</text><text class="m" x="460" y="250">0xD8F000</text><text class="m" x="680" y="250">0xFFFFFF</text>
+<text class="s" x="20" y="282">RAM: 128 KB SRAM + 64 KB CCM. Typical free heap while running: 11 to 13 KB.</text>
+<text class="s" x="20" y="302">CPU: 72 MHz (builds without M17 voice) or 144 MHz (M17 voice, Codec2 encoder needs the headroom).</text>
+<text class="s" x="20" y="322">Addresses of the voice pack and ID database are those of the reference DM-1701 build; check your release notes.</text>
+</svg>
+</div>
+<h2 id="性能数据">性能数据</h2>
+<p>在带 M17 的 DM-1701 参考版本上测得：</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>应用区占用</td>
+<td>720 KB 区域的约 96%</td>
+</tr>
+<tr>
+<td>运行时空闲堆</td>
+<td>约 11 到 13 KB</td>
+</tr>
+<tr>
+<td>RSSI 轮询周期</td>
+<td>25 ms</td>
+</tr>
+<tr>
+<td>CPU 时钟</td>
+<td>带 M17 语音时 144 MHz，不带时 72 MHz</td>
+</tr>
+<tr>
+<td>通过 stub 方式升级</td>
+<td>约 12 到 15 秒（只写改动的扇区，CRC 校验）</td>
+</tr>
+<tr>
+<td>语音包</td>
+<td>约 1.6 MB，3032 个短语和词，位于 0xC00000</td>
+</tr>
+<tr>
+<td>DMR ID 数据库</td>
+<td>约 319,000 条带城市的记录，位于数据闪存</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="测试">测试</h2>
+<p>项目的主机测试套件为电脑编译核心并运行数百项测试：协议栈、电台频率、按按键次数预算检查的界面流程，以及遍历每个画面的爬取测试。<a href="screens.html">画面图库</a>和<a href="simulator.html">浏览器模拟器</a>所用的界面模拟器就是该套件的一部分。</p>
+</article>
+</main>
+<nav class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="l2"><a href="#分层">分层</a></li><li class="l2"><a href="#任务">任务</a></li><li class="l2"><a href="#电台状态机">电台状态机</a></li><li class="l2"><a href="#dsp-和编解码器">DSP 和编解码器</a></li><li class="l2"><a href="#闪存布局dm-1701">闪存布局（DM-1701）</a></li><li class="l2"><a href="#性能数据">性能数据</a></li><li class="l2"><a href="#测试">测试</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio 是 RadioFoundry 的非官方社区定制版。它未获得宝锋、RadioFoundry 或任何厂家的认可。刷写固件可能使保修失效，使用风险自负。只在你的业余无线电执照（或其他授权）允许的范围内发射。</p>
+    <p>QRV Radio 由 PU2TQF 及贡献者制作。基于 The RadioFoundry Authors 的 <a href="https://radiofoundry.org">RadioFoundry</a>（MIT）。无 Cookie，无跟踪，无外部字体。</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../zh/community.html">社区</a> · <a href="../zh/downloads.html">下载</a> · MIT</p>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+
+</body>
+</html>

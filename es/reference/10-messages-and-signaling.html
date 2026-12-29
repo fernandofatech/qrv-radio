@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es" data-prefix="../../" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messages, Call Alert and Radio Check | QRV Radio</title>
+<meta name="description" content="El manual de usuario upstream de RadioFoundry, la referencia completa que hereda QRV Radio.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Messages, Call Alert and Radio Check | QRV Radio">
+<meta property="og:description" content="El manual de usuario upstream de RadioFoundry, la referencia completa que hereda QRV Radio.">
+<meta property="og:image" content="https://qrv-radio.moretes.com/assets/img/og.png">
+<link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="alternate" hreflang="en" href="https://qrv-radio.moretes.com/en/reference/10-messages-and-signaling.html"><link rel="alternate" hreflang="pt-BR" href="https://qrv-radio.moretes.com/pt/reference/10-messages-and-signaling.html"><link rel="alternate" hreflang="es" href="https://qrv-radio.moretes.com/es/reference/10-messages-and-signaling.html"><link rel="alternate" hreflang="fr" href="https://qrv-radio.moretes.com/fr/reference/10-messages-and-signaling.html"><link rel="alternate" hreflang="it" href="https://qrv-radio.moretes.com/it/reference/10-messages-and-signaling.html"><link rel="alternate" hreflang="zh-CN" href="https://qrv-radio.moretes.com/zh/reference/10-messages-and-signaling.html">
+<script>try{var t=localStorage.getItem("qrv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../es/index.html" aria-label="QRV Radio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" class="logo" aria-hidden="true"><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#qg)" stroke="#a78bfa" stroke-width="2"/><g fill="none" stroke="#50e6ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 12c-3 3-3 8 0 11"/><path d="M17 9c-5 5-5 12 0 17"/><path d="M42 12c3 3 3 8 0 11"/><path d="M47 9c5 5 5 12 0 17"/></g><rect x="35" y="9" width="2.6" height="12" rx="1" fill="#fde68a"/><rect x="24" y="20" width="16" height="30" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><rect x="27" y="24" width="10" height="7" rx="1" fill="#1e1b4b"/><g fill="#f59e0b"><rect x="27" y="34" width="10" height="2" rx="1"/><rect x="27" y="38" width="10" height="2" rx="1"/><rect x="27" y="42" width="10" height="2" rx="1"/></g></svg>
+<span>QRV <b>Radio</b></span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Menú"><span></span><span></span><span></span></button>
+    <nav id="mainnav" class="mainnav" aria-label="Menú">
+      <a href="../../es/index.html">Inicio</a><a href="../../es/instalar.html">Instalador</a><a href="../../es/codeplug.html">Codeplug</a><a href="../../es/manual/index.html">Manual</a><a href="../../es/screens.html">Pantallas</a><a href="../../es/simulator.html">Simulador</a><a href="../../es/shortcuts.html">Atajos</a>
+      <details class="dd"><summary>Más</summary><div class="ddm"><a href="../../es/install.html">Instalación manual</a><a href="../../es/architecture.html">Arquitectura</a><a href="../../es/compare.html">Comparación</a><a href="../../es/limitations.html">Limitaciones</a><a href="../../es/downloads.html">Descargas</a><a href="../../es/videos.html">Videos</a><a href="../../es/community.html">Comunidad</a><a href="../../es/reference/index.html" aria-current="page">Referencia completa (upstream)</a></div></details>
+    </nav>
+    <div class="tools">
+      <button class="search-btn" type="button" aria-label="Buscar" title="Buscar (/)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <details class="dd lang"><summary aria-label="Idioma">Español</summary><div class="ddm"><a href="../../en/reference/10-messages-and-signaling.html" hreflang="en" lang="en">English</a><a href="../../pt/reference/10-messages-and-signaling.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="../../es/reference/10-messages-and-signaling.html" hreflang="es" lang="es" aria-current="true">Español</a><a href="../../fr/reference/10-messages-and-signaling.html" hreflang="fr" lang="fr">Français</a><a href="../../it/reference/10-messages-and-signaling.html" hreflang="it" lang="it">Italiano</a><a href="../../zh/reference/10-messages-and-signaling.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></details>
+      <button class="theme-btn" type="button" aria-label="Tema claro u oscuro" title="Tema claro u oscuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="search-pop" hidden>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar">
+    <input type="search" placeholder="Busca en el manual, p. ej. M17, escaneo, hotspot" aria-label="Buscar" autocomplete="off">
+    <ol class="search-res"></ol>
+    <p class="search-hint">Enter abre, las flechas mueven, Esc cierra. Pulsa / en cualquier parte para buscar.</p>
+  </div>
+</div>
+<div class="layout with-side with-toc">
+<aside class="side" aria-label="Capítulos"><h2><a href="index.html">Referencia completa (upstream)</a></h2><ol class='chapters'><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-installing.html">Installing</a></li><li><a href="03-first-boot.html">First Boot</a></li><li><a href="04-programming.html">Programming the Radio</a></li><li><a href="05-keys-and-navigation.html">Keys and Navigation</a></li><li><a href="06-home-screen.html">The Home Screen</a></li><li><a href="07-channels-zones-vfo.html">Channels, Zones and the VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html" aria-current="page">Messages, Call Alert and Radio Check</a></li><li><a href="11-emergency.html">Emergency</a></li><li><a href="12-scan.html">Scan and Dual Watch</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">Hotspot Mode</a></li><li><a href="15-usb-network.html">USB Network Mode</a></li><li><a href="16-battery-and-power.html">Battery and Power</a></li><li><a href="17-settings.html">Settings</a></li><li><a href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></li><li><a href="18-satellite.html">Satellite Tracking</a></li><li><a href="19-moving-from-stock-dm32.html">Moving from Stock DM-32UV Firmware</a></li><li><a href="20-troubleshooting.html">Troubleshooting</a></li><li><a href="21-faq.html">FAQ</a></li><li><a href="22-glossary.html">Glossary</a></li><li><a href="23-radios.html">Radio Reference</a></li><li><a href="24-m17.html">M17</a></li></ol></aside>
+<main id="main" class="content">
+<article class="prose"><div class="callout small">Este es el manual upstream de RadioFoundry (MIT), sin cambios y en inglés. Todo lo que dice vale también para QRV Radio; lo que agrega QRV (M17 en la DM-1701, avisos de voz, escaneo de todas las zonas y canales, bandas predefinidas, la tarjeta del llamante) está descrito en el <a href="../manual/index.html">manual de QRV</a>.</div><h1>Messages, Call Alert and Radio Check</h1>
+<p>DMR text messages, call alert and radio check work on DMR channels. M17 text messages can be sent and received on
+supported M17 channels. APRS text messages can also be sent over FM on builds with an AFSK transmit path. The
+<a href="23-radios.html">Radio reference</a> says which radios have each path verified; the <a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/feature-matrix.md">feature matrix</a>
+says which builds include M17 packet messaging (<code>CONFIG_M17_PACKET</code>). None of them needs the codec. DMR sending
+needs a DMR channel you may transmit on and your DMR ID; M17 sending needs a valid M17 callsign and a
+transmit-capable M17 channel or VFO (<a href="24-m17.html#set-your-callsign">M17</a>); APRS sending needs a valid callsign in
+<strong>Settings &gt; My radio</strong>, an amateur APRS frequency and a board with AFSK transmit.</p>
+<h2 id="receiving-a-message">Receiving a message</h2>
+<p>When a message arrives, the radio shows a banner with the sender and the first words for 8 s. Press <strong>#</strong> while the
+banner is up to open the message. The radio plays a short three-note tone with the banner unless <strong>Settings &gt; Sound &gt;
+Message tone</strong> is off. On a radio with a vibration motor it also vibrates twice, unless <strong>Settings &gt; Sound &gt; Vibrate</strong>
+is off. A call alert or a private call to you gives one long vibration, an emergency four.</p>
+<img src="../../assets/screens/es/banner_message.png" width="225" alt="banner_message">
+<p>After the banner, the status line shows &quot;M&quot; and the number of unread messages, and the hub shows &quot;1 new&quot; next to
+Messages.</p>
+<h2 id="reading-messages">Reading messages</h2>
+<ol>
+<li>
+<p>Press <strong>OK</strong>, <strong>2</strong> (Messages). The newest message is first. Unread messages are highlighted.</p>
+</li>
+<li>
+<p>Focus a message and press <strong>OK</strong>. The radio shows the sender, how long ago it arrived and the text. It marks the
+message read.</p>
+</li>
+<li>
+<p>Below the text:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Row</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full message</td>
+<td>Shows the whole text on its own page. <strong>Up</strong> and <strong>Down</strong> scroll it, <strong>Back</strong> returns. When the text is too long for the screen, which ends it with &quot;…&quot;, or stored M17 text was truncated</td>
+</tr>
+<tr>
+<td>Reply &quot;OK&quot;</td>
+<td>Sends &quot;OK&quot; to the sender</td>
+</tr>
+<tr>
+<td>Reply &quot;On my way&quot;</td>
+<td>Sends &quot;On my way&quot; to the sender</td>
+</tr>
+<tr>
+<td>Call</td>
+<td>Makes the sender the talk target for now</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Deletes the message. There is no undo</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+</ol>
+<p><strong>#</strong> on a DMR message opens the actions for its sender. <strong>PTT</strong> in an open DMR message calls the sender. The Call
+action is unavailable for APRS messages, whose sender is a callsign. <strong>#</strong> on an APRS message opens a composer addressed
+to that callsign. An M17 message shows the sender callsign. When the selected M17 channel can transmit, the open
+message offers Reply &quot;OK&quot;, Reply &quot;On my way&quot;, <strong>Write...</strong> and Delete, and <strong>#</strong> replies to that sender. Otherwise
+it offers Full message and Delete; Call and sender PTT stay unavailable. A <strong>[Stored text truncated]</strong> marker means the received text exceeded storage, independently of the screen preview.</p>
+<img src="../../assets/screens/es/messages.png" width="225" alt="messages">
+<img src="../../assets/screens/es/message_view.png" width="225" alt="message_view">
+<img src="../../assets/screens/es/message_long.png" width="225" alt="message_long">
+<img src="../../assets/screens/es/message_read.png" width="225" alt="message_read">
+<img src="../../assets/screens/es/m17_message_view.png" width="225" alt="m17_message_view">
+<p>The radio keeps DMR, APRS and M17 messages in memory. They are lost when the radio turns off.</p>
+<h2 id="sending-a-message">Sending a message</h2>
+<ol>
+<li>Open the actions for the person or talkgroup. Press <strong>#</strong> on Home for the last caller, or <strong>#</strong> on a contact.</li>
+<li>Press <strong>3</strong> (Message).</li>
+<li>Pick a preset (&quot;OK&quot;, &quot;On my way&quot;, &quot;Call me&quot; or &quot;Can't talk now&quot;), or choose <strong>Write...</strong> to type your own text.
+Press <strong>OK</strong> to send. Presets are sent in the radio's language (Settings &gt; Display &gt; Language).</li>
+</ol>
+<img src="../../assets/screens/es/compose.png" width="225" alt="compose">
+<p>The radio shows &quot;Sending to ...&quot; and returns to Home. A message to a person asks for a confirmation. When none comes, the radio tries again, in every format. The result
+comes as a banner:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Banner</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Delivered to ...&quot;</td>
+<td>The person's radio confirmed the message</td>
+</tr>
+<tr>
+<td>&quot;No answer from ...&quot;, with &quot;Not delivered: send it again&quot;</td>
+<td>No confirmation came. The message isn't kept for a retry. Send it again from the actions</td>
+</tr>
+<tr>
+<td>&quot;Sent to ...&quot;</td>
+<td>A message to a talkgroup has gone out. Talkgroup messages have no confirmation</td>
+</tr>
+</tbody>
+</table></div>
+<p>With confirmed IP data turned off (<code>tools/rfoundry_debug.py data ip-settings auto off</code>), ETSI messages to a person also go
+once, with &quot;Sent to&quot;.</p>
+<p>In <strong>Write...</strong>, use the number keys to enter letters, <strong>#</strong> to switch between ABC, 123 and abc, and <strong>Back</strong> to
+delete. A DMR message can hold up to 143 characters. Messages you send aren't stored in the radio.</p>
+<h3 id="sending-over-aprs">Sending over APRS</h3>
+<ol>
+<li>Open <strong>Messages &gt; New APRS message</strong> when APRS is built and your callsign is set. You can also open <strong>Stations heard</strong>,
+select a station and choose <strong>Message</strong> to fill its callsign.</li>
+<li>Select <strong>To callsign</strong> and enter the recipient's callsign, with an optional
+SSID (for example, <code>K1ABC-9</code>). Press <strong>OK</strong> to keep it.</li>
+<li>Choose <strong>Request acknowledgment</strong> and <strong>Include position</strong> if needed, then pick a preset or <strong>Write...</strong> and press
+<strong>OK</strong> to send. Both choices apply only to this message. APRS messages hold up to 67 characters. Presets use the
+radio's language; accented letters are sent without accents to keep the AX.25 text printable. The radio queues
+the APRS message on the configured FM frequency. &quot;Sending to ...&quot; means queued, not delivered.</li>
+</ol>
+<p><strong>Request acknowledgment</strong> starts on. The radio retries while waiting for a reply. Turn it off for a one-shot message
+that needs no delivery confirmation. <strong>Include position</strong> starts off. When on, the radio adds the current GPS, computer
+or fixed position as decimal coordinates to the message text. It refuses to send if no position is available or the
+text plus coordinates exceeds 67 characters. The position is part of the message body, not a separate position beacon.</p>
+<p>The APRS destination is a callsign, not a DMR ID. A new outgoing message replaces one still awaiting an acknowledgment.
+Sending is refused if the callsign or text is invalid or the APRS RF path is unavailable. <strong>Tools &gt; APRS</strong> shows the
+configured frequency and any blocking reason. Received APRS messages appear in Messages; replies go over APRS.</p>
+<h3 id="sending-and-replying-over-m17">Sending and replying over M17</h3>
+<p>Sending needs a valid M17 callsign (<a href="24-m17.html#set-your-callsign">Set your callsign</a>) and the selected M17 channel
+or VFO able to transmit, not receive-only. A build without <code>CONFIG_M17_PACKET</code> (<a href="https://github.com/fernandofatech/qrv-radio/blob/main/docs/feature-matrix.md">feature matrix</a>)
+has no M17 text messaging at all, sending or receiving; <strong>New M17 message</strong> doesn't appear without a selected M17
+channel either.</p>
+<ol>
+<li>Select an M17 channel or VFO that can transmit, then open <strong>Messages &gt; New M17 message</strong>. The destination field
+opens on that channel's programmed address; a temporary <strong>Talk to</strong> choice from Quick settings is not used.
+Clear the field, or enter <code>ALL</code>, to send to everyone; the radio shows that as <strong>All</strong>. Addresses use the
+callsign alphabet (A-Z, 0-9, <code>-</code>, <code>/</code>, <code>.</code>, and spaces inside the address, as in <code>M17-M17 A</code>); one it can't use
+shows <strong>Not an M17 address</strong> and stays in the editor.</li>
+<li>Pick a preset or <strong>Write...</strong> (up to 143 characters) and press <strong>OK</strong>. The radio sends what you typed as up to
+821 bytes of text on the air; a received message that exceeds the 143 characters the radio stores gets the
+<strong>[Stored text truncated]</strong> marker described above.</li>
+<li>To reply, open the M17 message and choose a reply, or press <strong>#</strong> on its row in the list. The reply addresses
+the sender's verified callsign privately, even when the original message was broadcast to <strong>All</strong>.</li>
+</ol>
+<img src="../../assets/screens/es/m17_message_to.png" width="225" alt="m17_message_to">
+<img src="../../assets/screens/es/m17_message_reply.png" width="225" alt="m17_message_reply">
+<p>The radio shows &quot;Sending to ...&quot; and returns to Home. &quot;Sent to ...&quot; means the message went out on the air: M17
+defines no delivery receipt, so the radio never says &quot;Delivered&quot; for one. A blank message is not sent. None of
+the failures below falls through to sending over DMR or APRS instead:</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Banner</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Channel busy: try again&quot;</td>
+<td>The channel was busy when the radio checked for a clear slot before keying up (CSMA). The composer stays open; <strong>OK</strong> tries again</td>
+</tr>
+<tr>
+<td>&quot;Radio refused the message&quot;</td>
+<td>The transmitter refused to key up</td>
+</tr>
+<tr>
+<td>&quot;Channel changed&quot;</td>
+<td>The channel or its destination changed between opening the composer and pressing <strong>OK</strong></td>
+</tr>
+<tr>
+<td>&quot;M17: set your callsign&quot;</td>
+<td>No valid M17 callsign is set</td>
+</tr>
+<tr>
+<td>&quot;M17: receive only&quot;</td>
+<td>The radio's M17 hardware path can't transmit</td>
+</tr>
+<tr>
+<td>&quot;Message was not sent&quot;</td>
+<td>The transmission failed, timed out, or was cut off</td>
+</tr>
+</tbody>
+</table></div>
+<p>A receive-only channel refuses sooner, with the shared <strong>This channel is RX only</strong>.</p>
+<h2 id="message-formats">Message formats</h2>
+<p><strong>Settings &gt; Connections &gt; Message format</strong> picks the encoding of new DMR messages. The setting does not affect
+reception. Canned inbox replies use the received format where available. Text sent from the composer uses the
+selected setting.</p>
+<div class="tblwrap"><table class="tbl">
+<thead>
+<tr>
+<th>Format</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Automatic (default)</td>
+<td>Uses Tier III control-channel short data for up to 23 characters on a Tier III channel without data privacy. Longer messages and messages on other channels use ETSI IP text.</td>
+</tr>
+<tr>
+<td>ETSI</td>
+<td>The standard DMR text message (ETSI IP text). Radios and dispatch software set to &quot;DMR standard&quot; text read it. Delivery to a person is confirmed</td>
+</tr>
+<tr>
+<td>ETSI short</td>
+<td>Radios that only show ETSI short data messages. Delivery is confirmed</td>
+</tr>
+<tr>
+<td>TMS</td>
+<td>Commercial radios and dispatch software set to TMS text messages. Delivery is confirmed. Not in builds made without TMS support</td>
+</tr>
+</tbody>
+</table></div>
+<p>If your radio was set up before ETSI became the default and its data settings were saved, the radio keeps sending TMS
+messages until you change the setting.</p>
+<h2 id="call-alert">Call alert</h2>
+<p>A call alert pages another radio. It rings there, even when that radio's user isn't listening to your talkgroup.</p>
+<ol>
+<li>Open the actions for the person (<strong>#</strong> on Home, or <strong>#</strong> on a contact).</li>
+<li>Press <strong>5</strong> (Call alert). The radio shows &quot;Call alert to ...&quot; and returns to Home.</li>
+<li>The radio tries up to 3 times. The result is a banner: &quot;... answered the alert&quot; or &quot;No answer from ...&quot;.</li>
+</ol>
+<p>When someone sends you a call alert, the radio rings twice and shows &quot;Call alert from ...&quot; with &quot;PTT replies&quot;. A
+radio with a vibration motor also vibrates once, unless <strong>Settings &gt; Sound &gt; Vibrate</strong> is off. The ring has no setting
+of its own: <strong>Settings &gt; Sound &gt; Tone volume</strong> sets the ring's loudness, and 0 silences every tone. Press <strong>#</strong> while
+the banner is up for the caller's actions. Your radio acknowledges the alert unless <strong>Settings &gt; Connections &gt; Answer call
+alerts</strong> is off.</p>
+<img src="../../assets/screens/es/banner_call_alert.png" width="225" alt="banner_call_alert">
+<h2 id="radio-check">Radio check</h2>
+<p>A radio check asks another radio to answer, without its user doing anything. It shows whether that radio is on and in
+range.</p>
+<ol>
+<li>Open the actions for the person.</li>
+<li>Press <strong>4</strong> (Radio check). The radio shows &quot;Checking ...&quot;.</li>
+<li>The radio tries up to 3 times. The result is a banner. &quot;... answered (0.8 s)&quot; gives the round-trip time. &quot;...: no
+answer&quot; comes with &quot;Off, out of range or elsewhere&quot;.</li>
+</ol>
+<img src="../../assets/screens/es/banner_radio_check.png" width="225" alt="banner_radio_check">
+<p>Your radio answers radio checks from others while <strong>Settings &gt; Connections &gt; Answer radio checks</strong> is on, the default.
+An answer is a short transmission the radio makes without you pressing PTT; turn the setting off if you don't want that.</p>
+<p>Radio checks work both ways with commercial DMR portables. Radio checks between a newer and an older RadioFoundry
+build get no answer until both radios are updated.</p>
+<h2 id="registration-ars-and-location-lrrp">Registration (ARS) and location (LRRP)</h2>
+<p>ARS registers the radio with a presence server at power-up and after a channel change. It is off until a server ID is
+set: <strong>Settings &gt; Connections &gt; Data services &gt; ARS server</strong>. Type the server's DMR ID and press <strong>OK</strong>; 0 turns ARS
+off. The screen shows the registration: Registering, Registered, Refused or No answer. The ID is saved in the
+codeplug, so the <a href="04-programming.html">Codeplug Editor</a> can set it too.</p>
+<p>LRRP answers location requests from a dispatcher. A radio without GPS (<a href="23-radios.html">Radio reference</a>) answers &quot;no
+fix&quot;. Periodic reports go 30 s to 1 day apart, whatever the dispatcher asks. <strong>Settings &gt; Location &gt; Answer GPS
+requests</strong> turns the answers off.</p>
+</article>
+</main>
+<nav class="toc" aria-label="En esta página"><h2>En esta página</h2><ul><li class="l2"><a href="#receiving-a-message">Receiving a message</a></li><li class="l2"><a href="#reading-messages">Reading messages</a></li><li class="l2"><a href="#sending-a-message">Sending a message</a></li><li class="l3"><a href="#sending-over-aprs">Sending over APRS</a></li><li class="l3"><a href="#sending-and-replying-over-m17">Sending and replying over M17</a></li><li class="l2"><a href="#message-formats">Message formats</a></li><li class="l2"><a href="#call-alert">Call alert</a></li><li class="l2"><a href="#radio-check">Radio check</a></li><li class="l2"><a href="#registration-ars-and-location-lrrp">Registration (ARS) and location (LRRP)</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="disclaimer">QRV Radio es una edición personalizada no oficial de RadioFoundry, hecha por la comunidad. No está respaldada por Baofeng, RadioFoundry ni ningún fabricante. Grabar un firmware puede anular la garantía; lo usas bajo tu propio riesgo. Transmite solo donde tu licencia de radioaficionado (u otra autorización) lo permita.</p>
+    <p>QRV Radio por PU2TQF y colaboradores. Basado en <a href="https://radiofoundry.org">RadioFoundry</a> (MIT) de The RadioFoundry Authors. Sin cookies, sin rastreo, sin fuentes externas.</p>
+    <p class="small"><a href="https://github.com/fernandofatech/qrv-radio">GitHub</a> · <a href="../../es/community.html">Comunidad</a> · <a href="../../es/downloads.html">Descargas</a> · MIT</p>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+
+</body>
+</html>
